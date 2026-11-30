@@ -219,7 +219,7 @@
             { name: "t2", role: "輔助", phy: 0, mag: 10, def: 5, spd: 5, skill: "補丁", trigger: "被動", desc: "普攻時將50%魔攻轉治療最慢隊友；若自身技窮則全隊治療並為恐懼目標加深恐懼", ctrl: "恐懼" },
             { name: "受擊嘲諷坦克修正版", role: "坦克", phy: 0, mag: 10, def: 10, spd: 0, skill: "受擊反制修正版", trigger: "被動", desc: "受擊時將傷害轉為魔攻並附加嘲諷", ctrl: "嘲諷" },
             { name: "魔攻治療支援修正版", role: "回復", phy: 0, mag: 7, def: 1, spd: 10, skill: "魔攻治療修正版", trigger: "回合技", desc: "利用魔法攻擊力回復自己或任一隊友高額生命", ctrl: "無" },
-            { name: "露娜", role: "輔助", phy: 10, mag: 10, def: 0, spd: 0, skill: "活下去", trigger: "被動", desc: "入場嘲諷對手。死亡時將自身全數值全數疊加給己方存活隊友；若隊伍中存在「炎拳」則優先疊加給「炎拳」，否則隨機選擇一名存活隊友", ctrl: "嘲諷" },
+            { name: "露娜", role: "輔助", phy: 10, mag: 10, def: 0, spd: 0, skill: "活下去", trigger: "被動", desc: "入場嘲諷對手。死亡時將自身物攻、魔攻、防禦、速度全數疊加給存活的「炎拳」；若沒有存活的「炎拳」，則無人承接", ctrl: "嘲諷" },
             { name: "t王", role: "輸出", phy: 9, mag: 9, def: 2, spd: 0, skill: "欲戴王冠 必承其重", trigger: "回合技", desc: "溢出治療轉為[王冠]。回合開始時將物魔及王冠總值轉為強攻，重擊帶恐懼之敵", ctrl: "無" },
             { name: "隨機風險角色修正版", role: "輔助", phy: 2, mag: 8, def: 5, spd: 8, skill: "隨機風險判定修正版", trigger: "回合技", desc: "回合開始時進行隨機判定：20%退場、30%限制行動、50%傷害提升", ctrl: "無" },
             { name: "薩恩", role: "輸出", phy: 2, mag: 8, def: 4, spd: 6, skill: "神罰「炎拳」", trigger: "主動", desc: "隨機選擇一名其他存活隊友，處死並完全吸收其數值；處死後立即以該隊員的技能永久替換「神罰「炎拳」」，之後不再保留原技能", ctrl: "無" },
@@ -239,7 +239,7 @@
             { name: "雙層嘲諷戰士修正版", role: "全能", phy: 3, mag: 8, def: 9, spd: 1, skill: "雙層嘲諷魔法修正版", trigger: "主動", desc: "施加嘲諷與恐懼；對累積2層嘲諷之目標發動專屬大招【真‧雙層嘲諷降臨修正版】(800魔傷+奪取50%攻擊力+混亂)", ctrl: "恐懼/混亂" },
             { name: "柯文哲", role: "輸出", phy: 0, mag: 10, def: 3, spd: 7, skill: "民進黨才是共匪", trigger: "主動", desc: "造成250%魔攻基準的無視防禦魔法傷害並施加背信罪，滿2層觸發【監禁】2回合", ctrl: "監禁" },
             { name: "晨晨", role: "回復", phy: 0, mag: 3, def: 7, spd: 10, skill: "靠我力量", trigger: "被動", desc: "我方任一成員受傷時，魔攻提升200並反擊；依反擊傷害回復全隊70%生命、全隊速度提升50%並解除負面", ctrl: "無" },
-            { name: "竹子", role: "輔助", phy: 10, mag: 0, def: 5, spd: 5, skill: "雨後春筍", trigger: "被動", desc: "受到單次500點以上傷害且仍存活時觸發「蔓延」：對攻擊者造成此次實際所受傷害30%的無視防禦傷害，並回復自身200點生命", ctrl: "虛弱" },
+            { name: "竹子", role: "輔助", phy: 10, mag: 0, def: 5, spd: 5, skill: "雨後春筍", trigger: "被動", desc: "受到單次500點以上傷害時觸發「蔓延」：對攻擊者造成此次實際所受傷害30%的無視防禦傷害，並回復自身200點生命", ctrl: "虛弱" },
             { name: "Chance", role: "全能", phy: 5, mag: 5, def: 5, spd: 5, skill: "叮！up up up", trigger: "回合技", desc: "多項獨立機率效果：傷害、虛弱、嘲諷、追加攻擊、團隊治療與強化，並含極低機率特殊效果", ctrl: "無" },
             { name: "假面騎士Chalice", role: "輸出", phy: 10, mag: 0, def: 5, spd: 5, skill: "Wild Form 狂野型態", trigger: "被動", desc: "受擊累積紅心(13張)變身狂野型態(數值2倍)，解鎖主動技能 Wild Cyclone", ctrl: "無" },
             { name: "假面騎士blade", role: "全能", phy: 10, mag: 0, def: 2, spd: 8, skill: "King Form 皇帝形態", trigger: "被動", desc: "受擊累積黑桃，任三花色滿13張變身皇帝形態(數值5倍)，解鎖 Royal Straight Flush", ctrl: "無" },
@@ -747,7 +747,7 @@
             if(attacker){const at=attacker.team==="alpha"?battleState.alpha:battleState.beta;at._roundDamageDealt=(at._roundDamageDealt||0)+finalDmg;attacker._damageDealt=(attacker._damageDealt||0)+finalDmg;}
             logMsg(`  💥 ${attacker?(attacker.displayName||attacker.name):"環境"} 對 ${defender.displayName||defender.name} 造成 ${finalDmg} 點${dmgType}！`);
             triggerPassiveSkills("damaged",attacker,defender,{damage:finalDmg});checkKamenRiderCounters(defender,battleState);
-            if(defender.name==="竹子"&&!opts.skipBambooSpread&&finalDmg>=500&&defender.hp>0&&attacker&&attacker.hp>0){const spreadDamage=Math.floor(finalDmg*0.3);dealRaw(defender,attacker,spreadDamage,"蔓延反擊",{ignoreDefense:true,skipBambooSpread:true});heal(defender,200,"蔓延");}
+            if(defender.name==="竹子"&&!opts.skipBambooSpread&&finalDmg>=500&&attacker&&attacker.hp>0){const spreadDamage=Math.floor(finalDmg*0.3);dealRaw(defender,attacker,spreadDamage,"蔓延反擊",{ignoreDefense:true,skipBambooSpread:true});heal(defender,200,"蔓延");}
             
             if(defender.hp<=0)resolveFighterDefeat(defender,dmgType);
             battleState.fighters.filter(x=>x.hp>0).forEach(checkAllIn);
@@ -758,8 +758,8 @@
             luna._lunaTransferred = true;
             const allies=teamOf(luna).filter(a=>a.hp>0&&a.id!==luna.id);
             if(!allies.length){logMsg(`  <span class="text-slate-400">${luna.name} 陣亡，但沒有存活隊友可承接數值。</span>`);return;}
-            const flamePunch=allies.find(a=>a.name==="炎拳");
-            const receiver=flamePunch||allies[Math.floor(Math.random()*allies.length)];
+            const receiver=allies.find(a=>a.name==="炎拳");
+            if(!receiver){logMsg(`  <span class="text-slate-400">${luna.name} 陣亡，但沒有存活的「炎拳」可承接數值。</span>`);return;}
             receiver.phy+=luna.phy; receiver.mag+=luna.mag; receiver.def+=luna.def; receiver.spd+=luna.spd;
             logMsg(`  <span class="text-orange-400 font-bold">🔥 ${luna.name} 觸發【活下去】，將物攻、魔攻、防禦、速度全數疊加給${receiver.name}！</span>`);
         }
