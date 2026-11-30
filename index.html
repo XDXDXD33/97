@@ -254,10 +254,13 @@
             { name: "戰斬", role: "坦克", phy: 5, mag: 4, def: 5, spd: 6, skill: "焙樋咎逝鷂樋茴覷", trigger: "被動", desc: "我方單回合累積受到超過1000點傷害時，對造成傷害的敵方發動反擊，傷害為我方全隊物理攻擊屬性總和×50", ctrl: "無" }
         ];
 
+        // 依角色表中「發動本身有機率門檻」的觸發描述列入；
+        // 只有效果結果隨機、但技能每次都會發動者，不列入。
         const PROBABILITY_BASED_INTRINSIC_SKILLS = new Set([
-            "高風險攤販修正版", "薩恩", "黑手", "高機率傷害控制免疫坦克修正版",
-            "裝甲壓制單位修正版", "國士無雙", "牢大科比", "謝羿捷",
-            "雙層嘲諷戰士修正版", "柯文哲", "劉偉建", "假面騎士Garren", "陳守琦"
+            "炎拳", "重裝穿透單位修正版", "破盾重擊者修正版", "薩恩",
+            "黑手", "高機率傷害控制免疫坦克修正版", "裝甲壓制單位修正版",
+            "國士無雙", "牢大科比", "謝羿捷", "雙層嘲諷戰士修正版",
+            "柯文哲", "劉偉建", "假面騎士Garren", "陳守琦"
         ]);
 
         const RAW_SKILLS = [
@@ -1045,7 +1048,7 @@
             if(owner==="高風險攤販修正版"&&event==="afterAttack"&&actor===f){const a=slowestAlly(f);if(a)heal(a,statPower(f,"mag")*0.5,"攤販治療");}
             if(owner==="黃伯超"&&event==="afterAttack"&&actor===f&&target&&target.hp>0&&!f.yellowSkillUsed){f.yellowSkillUsed=true;const a=slowestAlly(f);if(a&&a.id!==f.id&&a.hp>100)dealRaw(f,a,100,"隊友生命消耗");f.phy*=3;dealRaw(f,target,statPower(f,"phy"),"超派鐵拳",{ignoreDefense:true});}
             if(owner==="消波塊"&&event==="turn"&&actor===f&&!f.selfSacrificeUsed){f.selfSacrificeUsed=true;const t=getValidTarget(f,battleState);if(t)executeIntrinsicSkill(f,t);}
-            if(owner==="戰斬"&&event==="damaged"&&target&&target.team===f.team&&actor&&actor.team!==f.team&&(teamOf(f)._roundDamage||0)>1000&&!f._roundCounterTriggered){f._roundCounterTriggered=true;const teamPhysical=teamOf(f).filter(a=>a.hp>0).reduce((sum,a)=>sum+Math.max(0,Number(a.phy)||0),0);const counterDamage=teamPhysical*50;if(counterDamage>0&&actor.hp>0){logMsg(`  <span class="text-amber-300">⚔️ 戰斬觸發反擊！全隊物攻屬性總和 ${teamPhysical} × 50，對 ${actor.name} 造成 ${counterDamage} 點物理傷害。</span>`);dealRaw(f,actor,counterDamage,"戰斬全隊反擊");}}
+            if(owner==="戰斬"&&event==="damaged"&&target&&target.team===f.team&&actor&&actor.team!==f.team&&(teamOf(f)._roundDamage||0)>1000&&!f._roundCounterTriggered){f._roundCounterTriggered=true;const teamPhysical=teamOf(f).reduce((sum,a)=>sum+Math.max(0,Number(a.phy)||0),0);const counterDamage=teamPhysical*50;if(counterDamage>0&&actor.hp>0){logMsg(`  <span class="text-amber-300">⚔️ 戰斬觸發反擊！全隊物攻屬性總和 ${teamPhysical} × 50，對 ${actor.name} 造成 ${counterDamage} 點物理傷害。</span>`);dealRaw(f,actor,counterDamage,"戰斬全隊反擊");}}
         }
         function executeIntrinsicChase(f,target,context={}) {
             if(!f||f.hp<=0||!target||target.hp<=0)return;
