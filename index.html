@@ -958,7 +958,7 @@
             })) return;
 
             if (special("薩恩",()=>{
-                const candidates=alive(teamOf(f)).filter(x=>x.id!==f.id);
+                const candidates=alive(teamOf(f)).filter(x=>x!==f&&x.id!==f.id);
                 const victim=randomAlive(candidates);
                 if(victim){
                     f.phy+=victim.phy; f.mag+=victim.mag; f.def+=victim.def; f.spd+=victim.spd;
