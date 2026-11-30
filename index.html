@@ -733,7 +733,7 @@
             if(attacker&&attacker.statuses.damageDown>0)finalDmg=Math.floor(finalDmg*0.8);
             if(defender.name==="防禦盾")finalDmg*=8;
             if(Number.isFinite(opts.multiplier)&&opts.multiplier>0)finalDmg=Math.floor(finalDmg*opts.multiplier);
-            if(defender.pendingLethalImmune&&finalDmg>=defender.hp){defender.pendingLethalImmune=false;defender.usedLethalGuard=true;defender.hp=defender.pendingLethalFullHeal?defender.maxHp:Math.max(1,Math.floor(defender.maxHp*0.5));defender.pendingLethalFullHeal=false;return 0;}
+            if(defender.pendingLethalImmune&&finalDmg>=defender.hp){defender.pendingLethalImmune=false;defender.usedLethalGuard=true;if(defender.pendingLethalFullHeal)defender.hp=defender.maxHp;defender.pendingLethalFullHeal=false;return 0;}
             defender.hp-=finalDmg;const dt=defender.team==="alpha"?battleState.alpha:battleState.beta;dt._roundDamage=(dt._roundDamage||0)+finalDmg;
             if(attacker){const at=attacker.team==="alpha"?battleState.alpha:battleState.beta;at._roundDamageDealt=(at._roundDamageDealt||0)+finalDmg;attacker._damageDealt=(attacker._damageDealt||0)+finalDmg;}
             logMsg(`  💥 ${attacker?(attacker.displayName||attacker.name):"環境"} 對 ${defender.displayName||defender.name} 造成 ${finalDmg} 點${dmgType}！`);
@@ -1113,7 +1113,7 @@
             if(s==="齒輪飛鏢"&&event==="debuff"&&target){if(actor===f&&target.team!==f.team){const enemies=alive(enemiesOf(f));const e=enemies[Math.floor(Math.random()*enemies.length)];if(e)dealRaw(f,e,statPower(f,"phy")*0.5,"齒輪飛鏢");}else if(target.team===f.team&&actor&&actor.team!==f.team){const enemies=alive(enemiesOf(f));if(enemies.length){const maxCount=Math.max(...enemies.map(negativeCount));const tied=enemies.filter(e=>negativeCount(e)===maxCount);const e=tied[Math.floor(Math.random()*tied.length)];if(e)dealRaw(f,e,(f.phy+f.spd)*50*0.75,"齒輪飛鏢反擊");}const a=slowestAlly(f);if(a)heal(a,statPower(f,"phy")*0.5,"齒輪飛鏢");}}
             if(s==="受擊防禦強化修正版"&&event==="damaged"&&target===f&&actor&&actor.team!==f.team&&Math.random()<0.65)f.def=Math.floor(f.def*1.6)+300;
             if(s==="我是L"&&(f.replacedSkillSource||f.name)!=="我是L"&&event==="damaged"&&target===f){f.damageTakenSinceL=(f.damageTakenSinceL||0)+(context.damage||0);if(!f.usedLethalGuard&&!f.pendingLethalImmune)f.pendingLethalImmune=true;while(f.damageTakenSinceL>=200){f.damageTakenSinceL-=200;const a=randomAlive(teamOf(f));if(a){a.spd+=10;a.def+=1;}}}
-            if(s==="再契象 五星級飯店收據"&&event==="damaged"&&target&&target.team===f.team&&(context.damage||0)>600)heal(f,300,"受傷回復反擊修正版");
+            if(s==="再契象 五星級飯店收據"&&event==="damaged"&&target&&target.team===f.team&&(context.damage||0)>=600)heal(f,300,"受傷回復反擊修正版");
             if(s==="把經書撿起來"&&event==="afterAttack"&&actor&&actor.team===f.team&&target&&target.team!==f.team){const top=teamOf(f).filter(x=>x.hp>0).sort((a,b)=>(b._damageDealt||0)-(a._damageDealt||0))[0];if(actor===top&&context.damage>0&&Math.random()<0.45){addStatus(target,"weakness",1,99,f);addStatus(target,"fear",1,99,f);}}
         }
         function executeGenericChase(f,target,context={}){
@@ -1140,7 +1140,7 @@
             if(roll<0.3)enemiesOf(f).filter(e=>e.hp>0).forEach(e=>dealRaw(f,e,statPower(f,"phy")*0.75,"板手",{ignoreDefense:true}));
             else if(roll<0.6){const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,statPower(f,"mag")*1.5,"靜思語");const keys=["fear","weakness","disarm","imprisoned","confusion","shieldBreak"];for(let i=0;i<2;i++)addStatus(t,keys[Math.floor(Math.random()*keys.length)],1,99,f);}}
             else if(roll<0.9){const t=randomAlive(enemiesOf(f));if(t)dealRaw(f,t,statPower(f,"phy")*2,"鐵鏟",{ignoreDefense:true});}
-            else{f.phy*=2;f.mag*=2;f.def*=2;f.spd*=2;const t=randomAlive(enemiesOf(f));if(t)dealRaw(f,t,offensivePower(f),"強化後攻擊");}
+            else{f.phy*=2;f.mag*=2;f.def*=2;f.spd*=2;enemiesOf(f).filter(e=>e.hp>0).forEach(e=>dealRaw(f,e,statPower(f,"phy")*0.75,"三角錐・全體物理效果",{ignoreDefense:true}));const quoteTarget=randomAlive(enemiesOf(f));if(quoteTarget){dealRaw(f,quoteTarget,statPower(f,"mag")*1.5,"三角錐・魔法效果");const keys=["fear","weakness","disarm","imprisoned","confusion","shieldBreak"];for(let i=0;i<2;i++)addStatus(quoteTarget,keys[Math.floor(Math.random()*keys.length)],1,99,f);}const shovelTarget=randomAlive(enemiesOf(f));if(shovelTarget)dealRaw(f,shovelTarget,statPower(f,"phy")*2,"三角錐・單體物理效果",{ignoreDefense:true});}
         }
         function executeProbabilitySkill(f) {
             let lowest=1;for(let i=0;i<40;i++)lowest=Math.min(lowest,Math.random());
