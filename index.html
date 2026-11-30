@@ -303,7 +303,7 @@
             { name: "Royal Straight Flush（皇家同花順）", trigger: "主動", desc: "對敵方全體造成高額物理傷害" },
             { name: "孤注一擲", trigger: "主動", desc: "扣100血，使謝羿捷重新抽一次能力" },
             { name: "半夜吃火鍋", trigger: "回合技", desc: "固定恢復自身100點生命值" },
-            { name: "ALL IN", trigger: "被動", desc: "血量<250且有敵<500發動：立即行動施展主動技，若無敵死則自爆" },
+            { name: "ALL IN", trigger: "被動", desc: "血量≤250且有敵人低於500時發動：立即行動並必定使用主動技能一次；若本回合沒有敵人死亡，則耗盡自身剩餘生命" },
             { name: "火球術", trigger: "主動", desc: "造成200點傷害並附加焚燒" },
             { name: "Explosion", trigger: "主動", desc: "對除自己外所有角色造成700點傷害；自身繳械2回合" },
             { name: "噴水", trigger: "追擊", desc: "解除隊伍所有人的焚燒效果" },
@@ -1180,7 +1180,7 @@
         }
         function checkAllIn(f){
             if(f.name!=="謝羿捷"&&f.genericSkill!=="ALL IN")return;const before=alive(enemiesOf(f));
-            if(f.hp>=250||!before.some(e=>e.hp<500)||f.allInTriggered)return;f.allInTriggered=true;
+            if(f.hp>250||!before.some(e=>e.hp<500)||f.allInTriggered)return;f.allInTriggered=true;
             logMsg(`  <span class="text-rose-400 font-bold">🎰 ${f.name} 觸發【ALL IN】！</span>`);
             const t=getValidTarget(f,battleState);if(t)executeIntrinsicSkill(f,t);
             if(alive(enemiesOf(f)).length>=before.length)defeatFighter(f,"ALL IN未能擊倒敵人而自爆",true);
