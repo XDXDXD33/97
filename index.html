@@ -211,10 +211,10 @@
     <script>
         // Database definitions
         const RAW_CHARACTERS = [
-            { name: "炎拳", role: "輸出", phy: 10, mag: 5, def: 0, spd: 5, skill: "炎拳", trigger: "主動", desc: "必須要在焚燒狀態才可使用，使用過後防禦歸零", ctrl: "焚燒" },
-            { name: "重裝穿透單位修正版", role: "全能", phy: 9, mag: 0, def: 5, spd: 6, skill: "穿透打擊修正版", trigger: "主動", desc: "以自身物攻為基準，造成300%物攻基準的無視防禦物理傷害，並附加焚燒", ctrl: "焚燒" },
+            { name: "炎拳", role: "輸出", phy: 10, mag: 5, def: 0, spd: 5, skill: "炎拳", trigger: "主動", desc: "自身有焚燒時，65%機率發動自帶技能；使用過後防禦歸零", ctrl: "焚燒" },
+            { name: "重裝穿透單位修正版", role: "全能", phy: 9, mag: 0, def: 5, spd: 6, skill: "穿透打擊修正版", trigger: "主動", desc: "45%機率觸發；造成300%物攻基準無視防禦物理傷害，並附加焚燒", ctrl: "焚燒" },
             { name: "t3", role: "輸出", phy: 7, mag: 0, def: 3, spd: 10, skill: "擲骰", trigger: "被動", desc: "普攻時隨機增傷10%~60%。為60%時施加恐懼；為10%或自身受到技窮效果而無法發動時，使我方隨機角色技窮並增傷60%", ctrl: "恐懼" },
-            { name: "破盾重擊者修正版", role: "輸出", phy: 10, mag: 0, def: 4, spd: 8, skill: "破盾重擊修正版", trigger: "主動", desc: "造成高額物理傷害並破盾", ctrl: "破盾" },
+            { name: "破盾重擊者修正版", role: "輸出", phy: 10, mag: 0, def: 4, spd: 8, skill: "破盾重擊修正版", trigger: "主動", desc: "55%機率發動；造成140%物攻基準傷害並破盾", ctrl: "破盾" },
             { name: "高風險攤販修正版", role: "輸出", phy: 0, mag: 10, def: 0, spd: 10, skill: "高風險事件判定修正版", trigger: "回合技", desc: "20%機率受到限制行動，否則造成魔法傷害並施加虛弱", ctrl: "虛弱" },
             { name: "t2", role: "輔助", phy: 0, mag: 10, def: 5, spd: 5, skill: "補丁", trigger: "被動", desc: "普攻時將50%魔攻轉治療最慢隊友；若自身技窮則全隊治療並為恐懼目標加深恐懼", ctrl: "恐懼" },
             { name: "受擊嘲諷坦克修正版", role: "坦克", phy: 0, mag: 10, def: 10, spd: 0, skill: "受擊反制修正版", trigger: "被動", desc: "受擊時將傷害轉為魔攻並附加嘲諷", ctrl: "嘲諷" },
@@ -222,7 +222,7 @@
             { name: "露娜", role: "輔助", phy: 10, mag: 10, def: 0, spd: 0, skill: "活下去", trigger: "被動", desc: "入場嘲諷對手。死亡時將自身物攻、魔攻、防禦、速度全數疊加給存活的「炎拳」；若沒有存活的「炎拳」，則無人承接", ctrl: "嘲諷" },
             { name: "t王", role: "輸出", phy: 9, mag: 9, def: 2, spd: 0, skill: "欲戴王冠 必承其重", trigger: "回合技", desc: "溢出治療轉為[王冠]。回合開始時將物魔及王冠總值轉為強攻，重擊帶恐懼之敵", ctrl: "無" },
             { name: "隨機風險角色修正版", role: "輔助", phy: 2, mag: 8, def: 5, spd: 8, skill: "隨機風險判定修正版", trigger: "回合技", desc: "回合開始時進行隨機判定：20%退場、30%限制行動、50%傷害提升", ctrl: "無" },
-            { name: "薩恩", role: "輸出", phy: 2, mag: 8, def: 4, spd: 6, skill: "神罰「炎拳」", trigger: "主動", desc: "隨機選擇一名其他存活隊友，處死並完全吸收其數值；處死後立即以該隊員的技能永久替換「神罰「炎拳」」，之後不再保留原技能", ctrl: "無" },
+            { name: "薩恩", role: "輸出", phy: 2, mag: 8, def: 4, spd: 6, skill: "神罰「炎拳」", trigger: "主動", desc: "40%機率觸發；隨機選擇一名其他存活隊友，處死並完全吸收其數值，永久替換自帶技能", ctrl: "無" },
             { name: "黑手", role: "輸出", phy: 10, mag: 10, def: 3, spd: 7, skill: "見沒見過黑社會", trigger: "追擊", desc: "普攻後30%機率打出黑閃（基礎傷害+200%）", ctrl: "無" },
             { name: "高機率傷害控制免疫坦克修正版", role: "坦克", phy: 0, mag: 0, def: 10, spd: 0, skill: "高機率免疫嘲諷修正版", trigger: "被動", desc: "75%機率無視傷害與控制，並持續吸引敵方攻擊", ctrl: "嘲諷" },
             { name: "裝甲壓制單位修正版", role: "輸出", phy: 8, mag: 0, def: 8, spd: 4, skill: "單體壓制修正版", trigger: "主動", desc: "75%使目標速度歸零且無法行動/使用技能，25%直接擊倒目標", ctrl: "繳械" },
@@ -230,26 +230,26 @@
             { name: "召喚支援者修正版", role: "輔助", phy: 0, mag: 10, def: 0, spd: 10, skill: "召喚支援修正版", trigger: "被動", desc: "召喚100HP/100SPD支援單位，立即行動並對敵方施加恐懼", ctrl: "恐懼" },
             { name: "國士無雙", role: "輔助", phy: 0, mag: 10, def: 8, spd: 2, skill: "十三面", trigger: "被動", desc: "開局4回合無法行動/無法被選中。隨後聽牌摸牌，25%胡牌（即死）或自摸480魔傷", ctrl: "無" },
             { name: "黃伯超", role: "輸出", phy: 10, mag: 0, def: 5, spd: 5, skill: "超派鐵拳", trigger: "被動", desc: "扣除最慢隊友100生命，使自身物攻3倍，並以物攻基準造成高額無視防禦物理傷害", ctrl: "破盾" },
-            { name: "劉偉建", role: "回復", phy: 6, mag: 10, def: 4, spd: 0, skill: "超甲組的醋飯超難吃", trigger: "追擊", desc: "扣除我方隊友100生命，獲得嘲諷且魔攻翻3倍；以翻倍後魔攻為基準造成高額魔法傷害", ctrl: "嘲諷" },
+            { name: "劉偉建", role: "回復", phy: 6, mag: 10, def: 4, spd: 0, skill: "超甲組的醋飯超難吃", trigger: "追擊", desc: "普攻後75%機率追擊：我方全體各扣100生命(最低保留1)，自身魔攻翻3倍、獲得嘲諷並造成魔法傷害", ctrl: "嘲諷" },
             { name: "消波塊", role: "全能", phy: 10, mag: 0, def: 10, spd: 0, skill: "裡面的人", trigger: "被動", desc: "造成單體現有血量80%傷害，全體監禁1回合，隨後自身退場", ctrl: "無" },
             { name: "謝新達", role: "輔助", phy: 10, mag: 0, def: 5, spd: 5, skill: "豬大哥沒死", trigger: "被動", desc: "血量折半但有2條命。首次死亡變身「中華民國總統」，物攻2倍且全體繳械", ctrl: "繳械" },
             { name: "牢大科比", role: "坦克", phy: 10, mag: 0, def: 0, spd: 10, skill: "牢大想你了", trigger: "被動", desc: "受擊時50%機率完全免疫所有傷害", ctrl: "無" },
             { name: "謝羿捷", role: "全能", phy: 10, mag: 5, def: 2, spd: 3, skill: "奇蹟大獎", trigger: "主動", desc: "抽獎：扳手(75%物傷)、靜思語(150%魔傷+2控制)、鐵鏟(200%破盾物傷)、三角錐(數值翻倍+全發動)", ctrl: "破盾" },
             { name: "防禦盾", role: "坦克", phy: 10, mag: 0, def: 10, spd: 0, skill: "防禦盾10%", trigger: "被動", desc: "受傷8倍、獲得嘲諷；血量固定100但擁有10條命", ctrl: "嘲諷" },
-            { name: "雙層嘲諷戰士修正版", role: "全能", phy: 3, mag: 8, def: 9, spd: 1, skill: "雙層嘲諷魔法修正版", trigger: "主動", desc: "施加嘲諷與恐懼；對累積2層嘲諷之目標發動專屬大招【真‧雙層嘲諷降臨修正版】(800魔傷+奪取50%攻擊力+混亂)", ctrl: "恐懼/混亂" },
-            { name: "柯文哲", role: "輸出", phy: 0, mag: 10, def: 3, spd: 7, skill: "民進黨才是共匪", trigger: "主動", desc: "造成250%魔攻基準的無視防禦魔法傷害並施加背信罪，滿2層觸發【監禁】2回合", ctrl: "監禁" },
+            { name: "雙層嘲諷戰士修正版", role: "全能", phy: 3, mag: 8, def: 9, spd: 1, skill: "雙層嘲諷魔法修正版", trigger: "主動", desc: "60%機率發動；施加嘲諷與恐懼；雙層時造成400%魔攻基準傷害、奪取50%物攻與魔攻並施加混亂", ctrl: "恐懼/混亂" },
+            { name: "柯文哲", role: "輸出", phy: 0, mag: 10, def: 3, spd: 7, skill: "民進黨才是共匪", trigger: "主動", desc: "45%機率發動；造成250%魔攻基準無視防禦傷害，滿2層背信罪觸發監禁2回合", ctrl: "監禁" },
             { name: "晨晨", role: "回復", phy: 0, mag: 3, def: 7, spd: 10, skill: "靠我力量", trigger: "被動", desc: "我方任一成員受傷時，魔攻提升200並反擊；依反擊傷害回復全隊70%生命、全隊速度提升50%並解除負面", ctrl: "無" },
             { name: "竹子", role: "輔助", phy: 10, mag: 0, def: 5, spd: 5, skill: "雨後春筍", trigger: "被動", desc: "受到單次500點以上傷害且傷後仍存活時觸發「蔓延」：對攻擊者造成此次實際所受傷害30%的無視防禦傷害，並回復自身200點生命", ctrl: "虛弱" },
             { name: "Chance", role: "全能", phy: 5, mag: 5, def: 5, spd: 5, skill: "叮！up up up", trigger: "回合技", desc: "多項獨立機率效果：傷害、虛弱、嘲諷、追加攻擊、團隊治療與強化，並含極低機率特殊效果", ctrl: "無" },
             { name: "假面騎士Chalice", role: "輸出", phy: 10, mag: 0, def: 5, spd: 5, skill: "Wild Form 狂野型態", trigger: "被動", desc: "受擊累積紅心(13張)變身狂野型態(數值2倍)，解鎖主動技能 Wild Cyclone", ctrl: "無" },
             { name: "假面騎士blade", role: "全能", phy: 10, mag: 0, def: 2, spd: 8, skill: "King Form 皇帝形態", trigger: "被動", desc: "受擊累積黑桃，任三花色滿13張變身皇帝形態(數值5倍)，解鎖 Royal Straight Flush", ctrl: "無" },
-            { name: "假面騎士Garren", role: "輔助", phy: 10, mag: 0, def: 10, spd: 0, skill: "橘前輩！難道你背叛我們了嗎", trigger: "追擊", desc: "不分敵我50%傷害，敵受傷1.2倍並混亂；13張方塊進入Jack Form(防禦2倍+嘲諷)", ctrl: "混亂" },
+            { name: "假面騎士Garren", role: "輔助", phy: 10, mag: 0, def: 10, spd: 0, skill: "橘前輩！難道你背叛我們了嗎", trigger: "追擊", desc: "普攻後70%機率追擊：對場上其他角色造成50%物攻基準傷害，敵方傷害倍率1.2倍並混亂；13張方塊進入Jack Form(防禦2倍+嘲諷)", ctrl: "混亂" },
             { name: "假面騎士Leangle", role: "回復", phy: 1, mag: 9, def: 6, spd: 4, skill: "完全封印", trigger: "被動", desc: "受擊累積梅花(13張)進行完全封印：自身攻擊砍半，敵方全體繳械2回合", ctrl: "繳械" },
             { name: "機率判定者修正版", role: "輸出", phy: 5, mag: 0, def: 5, spd: 10, skill: "機率判定修正版", trigger: "回合技", desc: "連續進行40次隨機判定並取最低結果：1%強化、2%全屬性提升、其餘結果施加負面效果", ctrl: "無" },
             { name: "巧克力", role: "輔助", phy: 0, mag: 0, def: 10, spd: 10, skill: "老大該吃巧克力了", trigger: "主動", desc: "扣200血使最強物攻隊友立即行動一次（機率型隊友行動兩次），獲得嘲諷", ctrl: "嘲諷" },
             { name: "梁念容LV.999", role: "全能", phy: 10, mag: 10, def: 10, spd: 10, skill: "別管問就是全能", trigger: "回合技", desc: "秒殺敵方全體、滿血恢復我方、賦予全負面、可復活10次", ctrl: "無" },
             { name: "陳星偉", role: "輔助", phy: 10, mag: 10, def: 0, spd: 0, skill: "持續傷害增幅修正版", trigger: "被動", desc: "每次自己行動回合，傷害累積乘1.5倍", ctrl: "無" },
-            { name: "陳守琦", role: "全能", phy: 10, mag: 0, def: 9, spd: 1, skill: "全負面重擊修正版", trigger: "追擊", desc: "重擊敵方物攻最高者，賦予全負面1回合且無視防禦；我方全體各恢復400點生命值", ctrl: "全負面" },
+            { name: "陳守琦", role: "全能", phy: 10, mag: 0, def: 9, spd: 1, skill: "全負面重擊修正版", trigger: "追擊", desc: "普攻後25%機率追擊：對敵方物攻最高者隨機施加恐懼、虛弱、繳械、技窮、破盾、嘲諷中的三種", ctrl: "隨機三種負面" },
             { name: "陳米荻", role: "輸出", phy: 0, mag: 10, def: 5, spd: 5, skill: "詭異貓叫", trigger: "回合技", desc: "可愛的喵一下，造成150%魔攻基準的魔法傷害，並恢復造成傷害的2倍生命", ctrl: "無" },
             { name: "戰斬", role: "坦克", phy: 5, mag: 4, def: 5, spd: 6, skill: "焙樋咎逝鷂樋茴覷", trigger: "被動", desc: "我方單回合累積受到超過1000點傷害時，對造成傷害的敵方發動反擊，傷害為我方全隊物理攻擊屬性總和×50", ctrl: "無" }
         ];
@@ -257,9 +257,9 @@
         // 依角色表中「發動本身有機率門檻」的觸發描述列入；
         // 只有效果結果隨機、但技能每次都會發動者，不列入。
         const PROBABILITY_BASED_INTRINSIC_SKILLS = new Set([
+            // 僅列入自帶技能本身是否發動取決於機率者，不含結果隨機但必定發動的技能。
             "炎拳", "重裝穿透單位修正版", "破盾重擊者修正版", "薩恩",
-            "黑手", "高機率傷害控制免疫坦克修正版", "裝甲壓制單位修正版",
-            "國士無雙", "牢大科比", "謝羿捷", "雙層嘲諷戰士修正版",
+            "黑手", "國士無雙", "雙層嘲諷戰士修正版",
             "柯文哲", "劉偉建", "假面騎士Garren", "陳守琦"
         ]);
 
@@ -642,6 +642,7 @@
             if(!target||target.hp<=0||!(key in target.statuses))return false;
             if(target.name==="高機率傷害控制免疫坦克修正版"&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown"].includes(key)&&Math.random()<0.75){logMsg(`  <span class="text-emerald-400">🛡️ ${target.name} 無視了【${key}】效果！</span>`);return false;}
             const before=target.statuses[key]||0;target.statuses[key]=Math.min(max,before+turns);const applied=target.statuses[key]>before;
+            if(key==="taunt"&&applied&&source){target._tauntSourceId=source.id;target._tauntSourceTeam=source.team;}
             if(applied&&key==="burn"&&source)target._burnSourcePower=Math.max(target._burnSourcePower||0,source.phy||0,source.mag||0);
             if(applied&&["burn","imprisoned","fear","weakness","disarm","silence","confusion","shieldBreak","fatigue","damageDown"].includes(key))triggerPassiveSkills("debuff",source,target,{status:key});
             return applied;
@@ -709,7 +710,7 @@
             const type = f.phy >= f.mag ? "物理傷害" : "魔法傷害";
             const dmg = dealRaw(f, target, base, type);
             triggerPassiveSkills("afterAttack", f, target, {damage:dmg});
-            if (allowChase && target.hp > 0) doChaseSkills(f, target, {damage:dmg});
+            if (allowChase && target.hp > 0) doChaseSkills(f, target, {damage:dmg,source:"basic"});
             return dmg;
         }
         function chooseSkillTarget(f, preferEnemy=true) {
@@ -723,7 +724,7 @@
         function decrementStatusesForFighter(f,snapshot={}) {
             if(!f||f.hp<=0)return;
             ["imprisoned","fear","weakness","disarm","silence","taunt","shieldBreak","confidence","confusion","damageDown","damageUp","fatigue"].forEach(k=>{
-                if((snapshot[k]||0)>0&&(f.statuses[k]||0)>0)f.statuses[k]=Math.max(0,f.statuses[k]-1);
+                if((snapshot[k]||0)>0&&(f.statuses[k]||0)>0){f.statuses[k]=Math.max(0,f.statuses[k]-1);if(k==="taunt"&&f.statuses.taunt<=0){f._tauntSourceId=null;f._tauntSourceTeam=null;}}
             });
             if(f._hardControlBuff&&(f.statuses.imprisoned||0)<=0){f.phy=f._hardControlBuff.phy;f.mag=f._hardControlBuff.mag;f._hardControlBuff=null;}
         }
@@ -841,6 +842,12 @@
             const aliveEnemies = enemies.filter(isTargetable);
             if (aliveEnemies.length === 0) return null;
 
+            // 被施加嘲諷者優先攻擊施加者；施加者陣亡後才恢復一般選敵。
+            if((attacker.statuses.taunt||0)>0&&attacker._tauntSourceId){
+                const tauntSource=aliveEnemies.find(e=>e.id===attacker._tauntSourceId);
+                if(tauntSource)return tauntSource;
+            }
+            // 自帶嘲諷或嘲諷自己者會吸引敵方攻擊自己。
             const tauntingEnemy = aliveEnemies.find(e => e.statuses.taunt > 0);
             if (tauntingEnemy) return tauntingEnemy;
 
@@ -886,6 +893,13 @@
             });
         }
 
+        // 自帶主動技能的發動率；未觸發時改為普通攻擊。炎拳另須先有焚燒。
+        function shouldTriggerIntrinsicActiveSkill(f, sourceName){
+            const rates={"重裝穿透單位修正版":0.45,"破盾重擊者修正版":0.55,"薩恩":0.40,"雙層嘲諷戰士修正版":0.60,"柯文哲":0.45};
+            if(sourceName==="炎拳")return (f.statuses.burn||0)>0&&Math.random()<0.65;
+            return Object.prototype.hasOwnProperty.call(rates,sourceName)?Math.random()<rates[sourceName]:true;
+        }
+
         function executeFighterTurnCore(f) {
             if(!f||f.hp<=0)return;
             processMahjongActionDraws();
@@ -910,7 +924,7 @@
             const meta=RAW_CHARACTERS.find(c=>c.name===sourceName);
             const riderSkillReady=f.transformed&&(f.intrinsicSkill==="Wild Cyclone（狂嘯疾風）"||f.intrinsicSkill==="Royal Straight Flush（皇家同花順）");
             if(f.statuses.silence>0)performBasicAttack(f,target);
-            else if(riderSkillReady||(meta&&meta.trigger==="主動")){
+            else if(riderSkillReady||(meta&&meta.trigger==="主動"&&shouldTriggerIntrinsicActiveSkill(f,sourceName))){
                 const hp=target.hp;executeIntrinsicSkill(f,target);
                 const dealt=Math.max(0,hp-target.hp);if(dealt>0&&target.hp>0)doChaseSkills(f,target,{damage:dealt,source:"intrinsic"});
             }else performBasicAttack(f,target);
@@ -1054,12 +1068,12 @@
             if(!f||f.hp<=0||!target||target.hp<=0)return;
             const owner=f.replacedSkillSource||f.name;
             if(owner==="黑手"&&Math.random()<0.3)dealRaw(f,target,Math.max(100,Math.max(f.phy,f.mag)*50)*3,"黑閃");
-            if(owner==="陳守琦"){
+            if(owner==="陳守琦"&&context.source==="basic"&&Math.random()<0.25){
                 const e=strongestEnemyPhysical(f);
-                if(e){addAllNegative(e,1);dealRaw(f,e,statPower(f,"phy")*2.5,"無視防禦重擊",{ignoreDefense:true});teamOf(f).forEach(a=>heal(a,400,"陳守琦"));}
+                if(e){const debuffs=["fear","weakness","disarm","silence","shieldBreak","taunt"];const picked=[];while(picked.length<3){const k=debuffs[Math.floor(Math.random()*debuffs.length)];if(!picked.includes(k))picked.push(k);}picked.forEach(k=>addStatus(e,k,1,99,f));logMsg(`  <span class="text-amber-300">🧩 陳守琦追擊成功，對 ${e.name} 施加三種隨機負面效果：${picked.join("、")}。</span>`);}
             }
-            if(owner==="劉偉建"){teamOf(f).filter(x=>x.hp>0).forEach(x=>x.hp=Math.max(1,x.hp-100));addStatus(f,"taunt",1,99,f);f.mag*=3;dealRaw(f,target,statPower(f,"mag"),"醋飯反擊");}
-            if(owner==="假面騎士Garren"&&Math.random()<0.5){
+            if(owner==="劉偉建"&&context.source==="basic"&&Math.random()<0.75){teamOf(f).filter(x=>x.hp>0).forEach(x=>x.hp=Math.max(1,x.hp-100));addStatus(f,"taunt",1,99,f);f.mag*=3;dealRaw(f,target,statPower(f,"mag"),"醋飯反擊");}
+            if(owner==="假面騎士Garren"&&context.source==="basic"&&Math.random()<0.70){
                 battleState.fighters.filter(x=>x.hp>0&&x.id!==f.id).forEach(u=>{dealRaw(f,u,statPower(f,"phy")*0.5*(u.team!==f.team?1.2:1),"Garren追擊");if(u.team!==f.team&&u.hp>0)addStatus(u,"confusion",1);});
             }
         }
