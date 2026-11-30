@@ -711,14 +711,12 @@
             const s=f.genericSkill;if(s&&s!=="無額外通用技能")executeGenericTurnSkill(f);
             executeIntrinsicTurnSkill(f);
         }
-        function decrementStatuses() {
-            battleState.fighters.forEach(f => {
-                if (f.hp <= 0) return;
-                ["imprisoned","fear","weakness","disarm","silence","taunt","shieldBreak","confidence","confusion","damageDown","damageUp","fatigue"].forEach(k => {
-                    if (f.statuses[k] > 0) f.statuses[k]--;
-                });
-                if(f._hardControlBuff && battleState.round >= f._hardControlBuff.expiresRound){f.phy=f._hardControlBuff.phy;f.mag=f._hardControlBuff.mag;f._hardControlBuff=null;}
+        function decrementStatusesForFighter(f,snapshot={}) {
+            if(!f||f.hp<=0)return;
+            ["imprisoned","fear","weakness","disarm","silence","taunt","shieldBreak","confidence","confusion","damageDown","damageUp","fatigue"].forEach(k=>{
+                if((snapshot[k]||0)>0&&(f.statuses[k]||0)>0)f.statuses[k]=Math.max(0,f.statuses[k]-1);
             });
+            if(f._hardControlBuff&&(f.statuses.imprisoned||0)<=0){f.phy=f._hardControlBuff.phy;f.mag=f._hardControlBuff.mag;f._hardControlBuff=null;}
         }
 
                 function applyDamage(attacker,defender,rawDmg,dmgType,battleState,opts={}){
@@ -848,7 +846,7 @@
             if(isGameOver()){checkGameOver();return;}if(!battleState.turnQueue)battleState.turnQueue=[];
             const startRound=()=>{logMsg(`<span class="text-slate-400 font-bold">--- 第 ${battleState.round} 回合開始 ---</span>`);processStartOfRoundSkills();battleState.turnQueue=battleState.fighters.filter(f=>f.hp>0).sort((a,b)=>b.spd-a.spd).map(f=>f.id);battleState.turnIndex=0;};
             if(!battleState.roundStarted){battleState.roundStarted=true;battleState.round=1;startRound();}
-            else if(battleState.turnIndex>=battleState.turnQueue.length){processEndOfRoundSkills();decrementStatuses();if(isGameOver()){checkGameOver();return;}battleState.round++;battleState.alpha._roundDamage=0;battleState.beta._roundDamage=0;battleState.alpha._roundDamageDealt=0;battleState.beta._roundDamageDealt=0;battleState.fighters.forEach(f=>{f._roundCounterTriggered=false;f._damageDealt=0;});startRound();}
+            else if(battleState.turnIndex>=battleState.turnQueue.length){processEndOfRoundSkills();if(isGameOver()){checkGameOver();return;}battleState.round++;battleState.alpha._roundDamage=0;battleState.beta._roundDamage=0;battleState.alpha._roundDamageDealt=0;battleState.beta._roundDamageDealt=0;battleState.fighters.forEach(f=>{f._roundCounterTriggered=false;f._damageDealt=0;});startRound();}
             if(isGameOver()){checkGameOver();return;}const id=battleState.turnQueue[battleState.turnIndex++],fighter=battleState.fighters.find(f=>f.id===id);if(fighter&&fighter.hp>0)executeFighterTurn(fighter);renderFighterCards();checkGameOver();
         }
                 function processStartOfRoundSkills(){
@@ -879,7 +877,7 @@
             });
         }
 
-        function executeFighterTurn(f) {
+        function executeFighterTurnCore(f) {
             if(!f||f.hp<=0)return;
             processMahjongActionDraws();
             if(f.hp<=0)return;
@@ -913,7 +911,13 @@
             }
             checkAllIn(f);
         }
-                function executeIntrinsicSkill(f, target) {
+                function executeFighterTurn(f){
+            if(!f||f.hp<=0)return;
+            const statusSnapshot={...f.statuses};
+            try{return executeFighterTurnCore(f);}
+            finally{decrementStatusesForFighter(f,statusSnapshot);}
+        }
+        function executeIntrinsicSkill(f, target) {
             if (!f || f.hp <= 0 || !target || target.hp <= 0) return;
             if(f.transformed&&f.intrinsicSkill==="Wild Cyclone（狂嘯疾風）"){const strong=f.spd>=target.spd&&f.def>=target.def&&f.phy>=target.phy;dealRaw(f,target,statPower(f,"phy")*(strong?2:1),"Wild Cyclone");return;}
             if(f.transformed&&f.intrinsicSkill==="Royal Straight Flush（皇家同花順）"){enemiesOf(f).filter(e=>e.hp>0).forEach(e=>dealRaw(f,e,statPower(f,"phy")*1.6,"Royal Straight Flush"));return;}
@@ -1070,7 +1074,7 @@
                 case "修補": heal(f,100,"修補"); break;
                 case "支援": { const t=slowestAlly(f); if(t)heal(t,100,"支援"); break; }
                 case "攻擊": dealRaw(f,target,100,"攻擊"); break;
-                case "硬控": { if(!target._hardControlBuff)target._hardControlBuff={phy:target.phy,mag:target.mag,expiresRound:battleState.round||1};else target._hardControlBuff.expiresRound=battleState.round||1;target.phy=target._hardControlBuff.phy*10;target.mag=target._hardControlBuff.mag*10;const had=target.statuses.imprisoned||0;target.statuses.imprisoned=Math.max(1,had);if(!had)triggerPassiveSkills("debuff",f,target,{status:"imprisoned",bypassImmunity:true});break; }
+                case "硬控": { if(!target._hardControlBuff)target._hardControlBuff={phy:target.phy,mag:target.mag};target.phy=target._hardControlBuff.phy*10;target.mag=target._hardControlBuff.mag*10;const had=target.statuses.imprisoned||0;target.statuses.imprisoned=Math.max(1,had);if(!had)triggerPassiveSkills("debuff",f,target,{status:"imprisoned",bypassImmunity:true});break; }
                 case "全隊增幅修正版": { const t=randomAlive(teamOf(f)); if(t){t.baseDamageMult=(t.baseDamageMult||1)*2;t.spd+=35;} break; }
                 case "速度與生命削弱修正版": target.spd=Math.floor(target.spd*0.5); addStatus(target,"damageDown",1); target.maxHp=Math.max(100,Math.floor(target.maxHp*0.4)); target.hp=Math.min(target.hp,target.maxHp); break;
                 case "魔法打擊修正版": dealRaw(f,target,150,"魔法傷害"); break;
