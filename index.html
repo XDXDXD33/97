@@ -213,7 +213,7 @@
         const RAW_CHARACTERS = [
             { name: "炎拳", role: "輸出", phy: 10, mag: 5, def: 0, spd: 5, skill: "炎拳", trigger: "主動", desc: "必須要在焚燒狀態才可使用，使用過後防禦歸零", ctrl: "焚燒" },
             { name: "重裝穿透單位修正版", role: "全能", phy: 9, mag: 0, def: 5, spd: 6, skill: "穿透打擊修正版", trigger: "主動", desc: "以自身物攻為基準，造成300%物攻基準的無視防禦物理傷害，並附加焚燒", ctrl: "焚燒" },
-            { name: "t3", role: "輸出", phy: 7, mag: 0, def: 3, spd: 10, skill: "擲骰", trigger: "被動", desc: "普攻時隨機增傷10%~60%。為60%時施加恐懼；為10%或失敗時使我方技窮並增傷60%", ctrl: "恐懼" },
+            { name: "t3", role: "輸出", phy: 7, mag: 0, def: 3, spd: 10, skill: "擲骰", trigger: "被動", desc: "普攻時隨機增傷10%~60%。為60%時施加恐懼；為10%或自身受到技窮效果而無法發動時，使我方隨機角色技窮並增傷60%", ctrl: "恐懼" },
             { name: "破盾重擊者修正版", role: "輸出", phy: 10, mag: 0, def: 4, spd: 8, skill: "破盾重擊修正版", trigger: "主動", desc: "造成高額物理傷害並破盾", ctrl: "破盾" },
             { name: "高風險攤販修正版", role: "輸出", phy: 0, mag: 10, def: 0, spd: 10, skill: "高風險事件判定修正版", trigger: "回合技", desc: "20%機率受到限制行動，否則造成魔法傷害並施加虛弱", ctrl: "虛弱" },
             { name: "t2", role: "輔助", phy: 0, mag: 10, def: 5, spd: 5, skill: "補丁", trigger: "被動", desc: "普攻時將50%魔攻轉治療最慢隊友；若自身技窮則全隊治療並為恐懼目標加深恐懼", ctrl: "恐懼" },
@@ -222,7 +222,7 @@
             { name: "露娜", role: "輔助", phy: 10, mag: 10, def: 0, spd: 0, skill: "活下去", trigger: "被動", desc: "入場嘲諷對手。死亡時將自身全數值全數疊加給己方存活隊友；若隊伍中存在「炎拳」則優先疊加給「炎拳」，否則隨機選擇一名存活隊友", ctrl: "嘲諷" },
             { name: "t王", role: "輸出", phy: 9, mag: 9, def: 2, spd: 0, skill: "欲戴王冠 必承其重", trigger: "回合技", desc: "溢出治療轉為[王冠]。回合開始時將物魔及王冠總值轉為強攻，重擊帶恐懼之敵", ctrl: "無" },
             { name: "隨機風險角色修正版", role: "輔助", phy: 2, mag: 8, def: 5, spd: 8, skill: "隨機風險判定修正版", trigger: "回合技", desc: "回合開始時進行隨機判定：20%退場、30%限制行動、50%傷害提升", ctrl: "無" },
-            { name: "薩恩", role: "輸出", phy: 2, mag: 8, def: 4, spd: 6, skill: "神罰「炎拳」", trigger: "主動", desc: "可處死我方存活隊員，完全吸收其數值；處死後立即以該隊員的技能永久替換「神罰「炎拳」」，之後不再保留原技能", ctrl: "無" },
+            { name: "薩恩", role: "輸出", phy: 2, mag: 8, def: 4, spd: 6, skill: "神罰「炎拳」", trigger: "主動", desc: "隨機選擇一名其他存活隊友，處死並完全吸收其數值；處死後立即以該隊員的技能永久替換「神罰「炎拳」」，之後不再保留原技能", ctrl: "無" },
             { name: "黑手", role: "輸出", phy: 10, mag: 10, def: 3, spd: 7, skill: "見沒見過黑社會", trigger: "追擊", desc: "普攻後30%機率打出黑閃（基礎傷害+200%）", ctrl: "無" },
             { name: "高機率傷害控制免疫坦克修正版", role: "坦克", phy: 0, mag: 0, def: 10, spd: 0, skill: "高機率免疫嘲諷修正版", trigger: "被動", desc: "75%機率無視傷害與控制，並持續吸引敵方攻擊", ctrl: "嘲諷" },
             { name: "裝甲壓制單位修正版", role: "輸出", phy: 8, mag: 0, def: 8, spd: 4, skill: "單體壓制修正版", trigger: "主動", desc: "75%使目標速度歸零且無法行動/使用技能，25%直接擊倒目標", ctrl: "繳械" },
@@ -239,7 +239,7 @@
             { name: "雙層嘲諷戰士修正版", role: "全能", phy: 3, mag: 8, def: 9, spd: 1, skill: "雙層嘲諷魔法修正版", trigger: "主動", desc: "施加嘲諷與恐懼；對累積2層嘲諷之目標發動專屬大招【真‧雙層嘲諷降臨修正版】(800魔傷+奪取50%攻擊力+混亂)", ctrl: "恐懼/混亂" },
             { name: "柯文哲", role: "輸出", phy: 0, mag: 10, def: 3, spd: 7, skill: "民進黨才是共匪", trigger: "主動", desc: "造成250%魔攻基準的無視防禦魔法傷害並施加背信罪，滿2層觸發【監禁】2回合", ctrl: "監禁" },
             { name: "晨晨", role: "回復", phy: 0, mag: 3, def: 7, spd: 10, skill: "靠我力量", trigger: "被動", desc: "我方任一成員受傷時，魔攻提升200並反擊；依反擊傷害回復全隊70%生命、全隊速度提升50%並解除負面", ctrl: "無" },
-            { name: "竹子", role: "輔助", phy: 10, mag: 0, def: 5, spd: 5, skill: "雨後春筍", trigger: "被動", desc: "受到500點以上傷害時觸發蔓延並對攻擊者施加虛弱；額外傷害效果因原始資料截斷而待補", ctrl: "虛弱" },
+            { name: "竹子", role: "輔助", phy: 10, mag: 0, def: 5, spd: 5, skill: "雨後春筍", trigger: "被動", desc: "受到單次500點以上傷害且仍存活時觸發「蔓延」：對攻擊者造成此次實際所受傷害30%的無視防禦傷害，並回復自身200點生命", ctrl: "虛弱" },
             { name: "Chance", role: "全能", phy: 5, mag: 5, def: 5, spd: 5, skill: "叮！up up up", trigger: "回合技", desc: "多項獨立機率效果：傷害、虛弱、嘲諷、追加攻擊、團隊治療與強化，並含極低機率特殊效果", ctrl: "無" },
             { name: "假面騎士Chalice", role: "輸出", phy: 10, mag: 0, def: 5, spd: 5, skill: "Wild Form 狂野型態", trigger: "被動", desc: "受擊累積紅心(13張)變身狂野型態(數值2倍)，解鎖主動技能 Wild Cyclone", ctrl: "無" },
             { name: "假面騎士blade", role: "全能", phy: 10, mag: 0, def: 2, spd: 8, skill: "King Form 皇帝形態", trigger: "被動", desc: "受擊累積黑桃，任三花色滿13張變身皇帝形態(數值5倍)，解鎖 Royal Straight Flush", ctrl: "無" },
@@ -251,8 +251,14 @@
             { name: "陳星偉", role: "輔助", phy: 10, mag: 10, def: 0, spd: 0, skill: "持續傷害增幅修正版", trigger: "被動", desc: "每次自己行動回合，傷害累積乘1.5倍", ctrl: "無" },
             { name: "陳守琦", role: "全能", phy: 10, mag: 0, def: 9, spd: 1, skill: "全負面重擊修正版", trigger: "追擊", desc: "重擊敵方物攻最高者，賦予全負面1回合且無視防禦；我方全體各恢復400點生命值", ctrl: "全負面" },
             { name: "陳米荻", role: "輸出", phy: 0, mag: 10, def: 5, spd: 5, skill: "詭異貓叫", trigger: "回合技", desc: "可愛的喵一下，造成150%魔攻基準的魔法傷害，並恢復造成傷害的2倍生命", ctrl: "無" },
-            { name: "戰斬", role: "坦克", phy: 5, mag: 4, def: 5, spd: 6, skill: "焙樋咎逝鷂樋茴覷", trigger: "被動", desc: "我方單回合累積受到超過1000點傷害時觸發；後續效果未見於原始資料", ctrl: "無" }
+            { name: "戰斬", role: "坦克", phy: 5, mag: 4, def: 5, spd: 6, skill: "焙樋咎逝鷂樋茴覷", trigger: "被動", desc: "我方單回合累積受到超過1000點傷害時，對造成傷害的敵方發動反擊，傷害為我方全隊物理攻擊屬性總和×50", ctrl: "無" }
         ];
+
+        const PROBABILITY_BASED_INTRINSIC_SKILLS = new Set([
+            "高風險攤販修正版", "薩恩", "黑手", "高機率傷害控制免疫坦克修正版",
+            "裝甲壓制單位修正版", "國士無雙", "牢大科比", "謝羿捷",
+            "雙層嘲諷戰士修正版", "柯文哲", "劉偉建", "假面騎士Garren", "陳守琦"
+        ]);
 
         const RAW_SKILLS = [
             { name: "無額外通用技能", trigger: "無", desc: "僅使用角色天生技能" },
@@ -696,7 +702,7 @@
             if (f.statuses.damageUp > 0) base *= 2;
             if (f.statuses.damageDown > 0) base *= 0.8;
             const owner=f.replacedSkillSource||f.name;
-            if(owner==="t3"){const roll=(Math.floor(Math.random()*6)+1)*10;if(roll===60)addStatus(target,"fear",1,99,f);if(roll===10){const ally=randomAlive(teamOf(f));if(ally)addStatus(ally,"silence",1,99,f);base=Math.floor(base*1.6);}else base=Math.floor(base*(1+roll/100));}
+            if(owner==="t3"){if(f.statuses.silence>0){const ally=randomAlive(teamOf(f));if(ally)addStatus(ally,"silence",1,99,f);base=Math.floor(base*1.6);logMsg(`  <span class="text-violet-300">🎲 t3 受到技窮，擲骰技能無法發動，改以60%增傷並使我方隨機角色技窮！</span>`);}else{const roll=(Math.floor(Math.random()*6)+1)*10;if(roll===60)addStatus(target,"fear",1,99,f);if(roll===10){const ally=randomAlive(teamOf(f));if(ally)addStatus(ally,"silence",1,99,f);base=Math.floor(base*1.6);}else base=Math.floor(base*(1+roll/100));}}
             const type = f.phy >= f.mag ? "物理傷害" : "魔法傷害";
             const dmg = dealRaw(f, target, base, type);
             triggerPassiveSkills("afterAttack", f, target, {damage:dmg});
@@ -738,7 +744,7 @@
             if(attacker){const at=attacker.team==="alpha"?battleState.alpha:battleState.beta;at._roundDamageDealt=(at._roundDamageDealt||0)+finalDmg;attacker._damageDealt=(attacker._damageDealt||0)+finalDmg;}
             logMsg(`  💥 ${attacker?(attacker.displayName||attacker.name):"環境"} 對 ${defender.displayName||defender.name} 造成 ${finalDmg} 點${dmgType}！`);
             triggerPassiveSkills("damaged",attacker,defender,{damage:finalDmg});checkKamenRiderCounters(defender,battleState);
-            if(defender.name==="竹子"&&finalDmg>=500&&defender.hp>0&&attacker&&attacker.hp>0){addStatus(attacker,"weakness",1,99,defender);}
+            if(defender.name==="竹子"&&!opts.skipBambooSpread&&finalDmg>=500&&defender.hp>0&&attacker&&attacker.hp>0){const spreadDamage=Math.floor(finalDmg*0.3);dealRaw(defender,attacker,spreadDamage,"蔓延反擊",{ignoreDefense:true,skipBambooSpread:true});heal(defender,200,"蔓延");}
             
             if(defender.hp<=0)resolveFighterDefeat(defender,dmgType);
             battleState.fighters.filter(x=>x.hp>0).forEach(checkAllIn);
@@ -887,7 +893,7 @@
             if(f.statuses.imprisoned>0){logMsg(`  <span class="text-purple-400">🔒 ${f.name} 處於【監禁】狀態，無法行動！</span>`);return;}
             if(f.statuses.fatigue>0){logMsg(`  <span class="text-slate-400">😴 ${f.name} 處於【疲勞】狀態，跳過本回合！</span>`);return;}
             const sourceName=f.replacedSkillSource||f.name;
-            if(sourceName==="巧克力"&&!f.chocolateUsed){f.chocolateUsed=true;f.hp-=200;addStatus(f,"disarm",1,99,f);addStatus(f,"taunt",1,99,f);if(f.hp<=0){defeatFighter(f,"巧克力技能生命代價",true);return;}const ally=teamOf(f).filter(a=>a.hp>0&&a.id!==f.id).sort((a,b)=>b.phy-a.phy)[0];if(ally)executeFighterTurn(ally);return;}
+            if(sourceName==="巧克力"&&!f.chocolateUsed){f.chocolateUsed=true;f.hp-=200;addStatus(f,"disarm",1,99,f);addStatus(f,"taunt",1,99,f);if(f.hp<=0){defeatFighter(f,"巧克力技能生命代價",true);return;}const ally=teamOf(f).filter(a=>a.hp>0&&a!==f&&a.id!==f.id).sort((a,b)=>b.phy-a.phy)[0];if(ally){const allySource=ally.replacedSkillSource||ally.name;const immediateActions=PROBABILITY_BASED_INTRINSIC_SKILLS.has(allySource)?2:1;logMsg(`  <span class="text-amber-300">🍫 巧克力使 ${ally.name} 立即行動${immediateActions}次${immediateActions===2?"（自帶技能為機率發動型）":""}！</span>`);for(let i=0;i<immediateActions&&ally.hp>0;i++)executeFighterTurn(ally);}return;}
             if(sourceName==="國士無雙"&&(f.roundsInBattle||0)<=4){logMsg(`  <span class="text-slate-400">🀄 國士無雙仍在開局四回合封印期，無法行動也無法被選中。</span>`);return;}
             if(f.statuses.silence<=0&&f.genericSkill&&f.genericSkill!=="無額外通用技能"){
                 const gm=RAW_SKILLS.find(x=>x.name===f.genericSkill);
@@ -1039,7 +1045,7 @@
             if(owner==="高風險攤販修正版"&&event==="afterAttack"&&actor===f){const a=slowestAlly(f);if(a)heal(a,statPower(f,"mag")*0.5,"攤販治療");}
             if(owner==="黃伯超"&&event==="afterAttack"&&actor===f&&target&&target.hp>0&&!f.yellowSkillUsed){f.yellowSkillUsed=true;const a=slowestAlly(f);if(a&&a.id!==f.id&&a.hp>100)dealRaw(f,a,100,"隊友生命消耗");f.phy*=3;dealRaw(f,target,statPower(f,"phy"),"超派鐵拳",{ignoreDefense:true});}
             if(owner==="消波塊"&&event==="turn"&&actor===f&&!f.selfSacrificeUsed){f.selfSacrificeUsed=true;const t=getValidTarget(f,battleState);if(t)executeIntrinsicSkill(f,t);}
-            if(owner==="戰斬"&&event==="damaged"&&target&&target.team===f.team&&(teamOf(f)._roundDamage||0)>1000&&!f._roundCounterTriggered){f._roundCounterTriggered=true;logMsg("戰斬已達成單回合團隊受傷門檻；原始角色資料未提供後續效果，暫不追加未定義效果。");}
+            if(owner==="戰斬"&&event==="damaged"&&target&&target.team===f.team&&actor&&actor.team!==f.team&&(teamOf(f)._roundDamage||0)>1000&&!f._roundCounterTriggered){f._roundCounterTriggered=true;const teamPhysical=teamOf(f).filter(a=>a.hp>0).reduce((sum,a)=>sum+Math.max(0,Number(a.phy)||0),0);const counterDamage=teamPhysical*50;if(counterDamage>0&&actor.hp>0){logMsg(`  <span class="text-amber-300">⚔️ 戰斬觸發反擊！全隊物攻屬性總和 ${teamPhysical} × 50，對 ${actor.name} 造成 ${counterDamage} 點物理傷害。</span>`);dealRaw(f,actor,counterDamage,"戰斬全隊反擊");}}
         }
         function executeIntrinsicChase(f,target,context={}) {
             if(!f||f.hp<=0||!target||target.hp<=0)return;
