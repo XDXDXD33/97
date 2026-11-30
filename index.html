@@ -652,7 +652,7 @@
             if(!f||f.hp>0)return false;
             if(f.lives>1){f.lives--;f.hp=f.maxHp;f._deathResolved=false;logMsg(`  <span class="text-amber-400 font-bold">✨ ${f.displayName||f.name} 倒下後復活！剩餘生命: ${f.lives}</span>`);
                 if(f.name==="謝新達"){f.phy*=2;f.formName="中華民國總統";f.displayName="謝新達（中華民國總統形態）";enemiesOf(f).forEach(e=>addStatus(e,"disarm",1,99,f));logMsg(`  <span class="text-amber-300 font-bold">👑 謝新達變身為中華民國總統，物攻翻倍，敵方全體繳械！</span>`);}return false;}
-            if(f._deathResolved)return true;f.hp=0;f._deathResolved=true;ALL_STATUS_KEYS.forEach(k=>{if(f.statuses[k]!==undefined)f.statuses[k]=0;});
+            if(f._deathResolved)return true;if(f._hardControlBuff){f.phy=f._hardControlBuff.phy;f.mag=f._hardControlBuff.mag;f._hardControlBuff=null;}f.hp=0;f._deathResolved=true;ALL_STATUS_KEYS.forEach(k=>{if(f.statuses[k]!==undefined)f.statuses[k]=0;});
             logMsg(`  <span class="text-rose-500 font-bold">💀 ${f.displayName||f.name} 陣亡！${reason?`（${reason}）`:""}</span>`);
             if((f.replacedSkillSource||f.name)==="露娜")transferLunaInheritance(f);return true;
         }
@@ -714,6 +714,7 @@
                 ["imprisoned","fear","weakness","disarm","silence","taunt","shieldBreak","confidence","confusion","damageDown","damageUp","fatigue"].forEach(k => {
                     if (f.statuses[k] > 0) f.statuses[k]--;
                 });
+                if(f._hardControlBuff && battleState.round >= f._hardControlBuff.expiresRound){f.phy=f._hardControlBuff.phy;f.mag=f._hardControlBuff.mag;f._hardControlBuff=null;}
             });
         }
 
@@ -1069,10 +1070,10 @@
                 case "修補": heal(f,100,"修補"); break;
                 case "支援": { const t=slowestAlly(f); if(t)heal(t,100,"支援"); break; }
                 case "攻擊": dealRaw(f,target,100,"攻擊"); break;
-                case "硬控": target.phy*=10; target.mag*=10; addStatus(target,"imprisoned",1,99,f); break;
+                case "硬控": { if(!target._hardControlBuff)target._hardControlBuff={phy:target.phy,mag:target.mag,expiresRound:battleState.round||1};else target._hardControlBuff.expiresRound=battleState.round||1;target.phy=target._hardControlBuff.phy*10;target.mag=target._hardControlBuff.mag*10;const had=target.statuses.imprisoned||0;target.statuses.imprisoned=Math.max(1,had);if(!had)triggerPassiveSkills("debuff",f,target,{status:"imprisoned",bypassImmunity:true});break; }
                 case "全隊增幅修正版": { const t=randomAlive(teamOf(f)); if(t){t.baseDamageMult=(t.baseDamageMult||1)*2;t.spd+=35;} break; }
                 case "速度與生命削弱修正版": target.spd=Math.floor(target.spd*0.5); addStatus(target,"damageDown",1); target.maxHp=Math.max(100,Math.floor(target.maxHp*0.4)); target.hp=Math.min(target.hp,target.maxHp); break;
-                case "魔法打擊修正版": dealRaw(f,target,statPower(f,"mag")*1.5,"魔法傷害"); break;
+                case "魔法打擊修正版": dealRaw(f,target,150,"魔法傷害"); break;
                 case "恐懼破盾修正版": addStatus(target,"fear",1); addStatus(target,"shieldBreak",1); break;
                 case "破盾魔法打擊修正版": addStatus(target,"shieldBreak",1,99,f); dealRaw(f,target,500,"魔法破盾傷害",{ignoreDefense:true}); break;
                 case "全負面重擊修正版":
