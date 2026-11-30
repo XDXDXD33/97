@@ -657,7 +657,7 @@
             logMsg(`  <span class="text-rose-500 font-bold">💀 ${f.displayName||f.name} 陣亡！${reason?`（${reason}）`:""}</span>`);
             if((f.replacedSkillSource||f.name)==="露娜")transferLunaInheritance(f);return true;
         }
-        function defeatFighter(f,reason="",force=false){if(!f||(f.hp<=0&&f._deathResolved))return false;f.hp=0;return resolveFighterDefeat(f,reason);}
+        function defeatFighter(f,reason="",force=false){if(!f||(f.hp<=0&&f._deathResolved))return false;if(force)f.lives=1;f.hp=0;return resolveFighterDefeat(f,reason);}
         function dealRaw(attacker, target, amount, type="物理傷害", opts={}) {
             if (!target || target.hp <= 0) return 0;
             return applyDamage(attacker, target, amount, type, battleState, opts);
@@ -695,6 +695,8 @@
             base = Math.floor(base * (f.baseDamageMult || 1));
             if (f.statuses.damageUp > 0) base *= 2;
             if (f.statuses.damageDown > 0) base *= 0.8;
+            const owner=f.replacedSkillSource||f.name;
+            if(owner==="t3"){const roll=(Math.floor(Math.random()*6)+1)*10;if(roll===60)addStatus(target,"fear",1,99,f);if(roll===10){const ally=randomAlive(teamOf(f));if(ally)addStatus(ally,"silence",1,99,f);base=Math.floor(base*1.6);}else base=Math.floor(base*(1+roll/100));}
             const type = f.phy >= f.mag ? "物理傷害" : "魔法傷害";
             const dmg = dealRaw(f, target, base, type);
             triggerPassiveSkills("afterAttack", f, target, {damage:dmg});
@@ -733,13 +735,13 @@
             if(attacker&&attacker.statuses.damageDown>0)finalDmg=Math.floor(finalDmg*0.8);
             if(defender.name==="防禦盾")finalDmg*=8;
             if(Number.isFinite(opts.multiplier)&&opts.multiplier>0)finalDmg=Math.floor(finalDmg*opts.multiplier);
-            if(defender.pendingLethalImmune&&finalDmg>=defender.hp){defender.pendingLethalImmune=false;defender.usedLethalGuard=true;defender.hp=Math.max(1,Math.floor(defender.maxHp*0.5));return 0;}
+            if(defender.pendingLethalImmune&&finalDmg>=defender.hp){defender.pendingLethalImmune=false;defender.usedLethalGuard=true;defender.hp=defender.pendingLethalFullHeal?defender.maxHp:Math.max(1,Math.floor(defender.maxHp*0.5));defender.pendingLethalFullHeal=false;return 0;}
             defender.hp-=finalDmg;const dt=defender.team==="alpha"?battleState.alpha:battleState.beta;dt._roundDamage=(dt._roundDamage||0)+finalDmg;
             if(attacker){const at=attacker.team==="alpha"?battleState.alpha:battleState.beta;at._roundDamageDealt=(at._roundDamageDealt||0)+finalDmg;attacker._damageDealt=(attacker._damageDealt||0)+finalDmg;}
             logMsg(`  💥 ${attacker?(attacker.displayName||attacker.name):"環境"} 對 ${defender.displayName||defender.name} 造成 ${finalDmg} 點${dmgType}！`);
             triggerPassiveSkills("damaged",attacker,defender,{damage:finalDmg});checkKamenRiderCounters(defender,battleState);
             if(defender.name==="竹子"&&finalDmg>=500&&defender.hp>0&&attacker&&attacker.hp>0){const reflected=dealRaw(defender,attacker,200,"蔓延反擊");teamOf(defender).filter(a=>a.hp>0).forEach(a=>heal(a,Math.floor(reflected*0.7),"竹子蔓延"));if(attacker.hp>0)addStatus(attacker,"weakness",1,99,defender);}
-            if(defender.name==="晨晨"&&defender.hp>0&&attacker&&attacker.team!==defender.team){defender.mag+=200;const h=randomAlive(teamOf(defender));if(h)heal(h,Math.floor(finalDmg*0.7),"晨晨");const c=randomAlive(enemiesOf(defender));if(c)dealRaw(defender,c,Math.max(100,defender.mag*50),"晨晨反擊");teamOf(defender).forEach(a=>{a.spd=Math.floor(a.spd*1.5);});teamOf(defender).forEach(a=>STATUS_KEYS.forEach(k=>{if(a.statuses[k]!==undefined)a.statuses[k]=0;}));}
+            
             if(defender.hp<=0)resolveFighterDefeat(defender,dmgType);
             battleState.fighters.filter(x=>x.hp>0).forEach(checkAllIn);
             renderFighterCards();return finalDmg;
@@ -872,7 +874,7 @@
             mahjongs.forEach(f=>{
                 if(Math.random()>=0.25)return;
                 if(Math.random()<0.5){const target=randomAlive(enemiesOf(f));if(target)defeatFighter(target,"國士無雙胡牌",true);}
-                else enemiesOf(f).filter(e=>e.hp>0).forEach(e=>dealRaw(f,e,statPower(f,"mag")*0.96,"十三面自摸"));
+                else enemiesOf(f).filter(e=>e.hp>0).forEach(e=>dealRaw(f,e,480,"十三面自摸"));
                 defeatFighter(f,"國士無雙摸牌後退場",true);
             });
         }
@@ -934,12 +936,7 @@
                 addStatus(target,"shieldBreak",1); dealRaw(f,target,statPower(f,"phy")*1.4,"家暴神拳");
             })) return;
 
-            if (special("t3",()=>{
-                const roll=(Math.floor(Math.random()*6)+1)*10;
-                const mult=1+roll/100;
-                if(roll===60) addStatus(target,"fear",1,99,f);
-                dealRaw(f,target,statPower(f,"phy")*mult,"擲骰普攻");
-            })) return;
+            if (special("t3",()=>{})) return; // 擲骰效果已整合至普攻傷害計算
 
             if (special("高風險攤販修正版",()=>{})) return; // handled at round start
 
@@ -962,8 +959,8 @@
             })) return;
 
             if (special("裝甲壓制單位修正版",()=>{
-                if(Math.random()<0.25){ defeatFighter(target,"技能直接擊倒",true); logMsg(`  <span class="text-rose-500 font-bold">💥 裝甲壓制單位修正版 直接摧毀 ${target.name}！</span>`); }
-                else { target.spd=0; addStatus(target,"silence",1,99,f); addStatus(target,"imprisoned",1,99,f); dealRaw(f,target,f.phy*60,"壓制射擊修正版"); }
+                if(Math.random()<0.25){ defeatFighter(target,"技能直接擊倒",true); logMsg(`  <span class="text-rose-500 font-bold">💥 裝甲壓制單位修正版 直接擊倒 ${target.name}！</span>`); }
+                else { target.spd=0; addStatus(target,"silence",1,99,f); addStatus(target,"imprisoned",1,99,f); }
             })) return;
 
             if (special("國士無雙",()=>{})) return;
@@ -1028,6 +1025,7 @@
 
         function executeIntrinsicPassive(f,event,actor,target,context={}){
             if(!f||f.hp<=0)return;const owner=f.replacedSkillSource||f.name;
+            if(owner==="晨晨"&&event==="damaged"&&target&&target.team===f.team&&actor&&actor.team!==f.team){f.mag+=200;const c=randomAlive(enemiesOf(f));const counterDamage=c?dealRaw(f,c,Math.max(100,statPower(f,"mag")),"晨晨反擊"):0;if(counterDamage>0)teamOf(f).filter(a=>a.hp>0).forEach(a=>heal(a,Math.floor(counterDamage*0.7),"晨晨"));teamOf(f).filter(a=>a.hp>0).forEach(a=>a.spd=Math.floor(a.spd*1.5));teamOf(f).forEach(a=>STATUS_KEYS.forEach(k=>{if(a.statuses[k]!==undefined)a.statuses[k]=0;}));}
             if(owner==="受擊嘲諷坦克修正版"&&event==="damaged"&&target===f){f.mag+=context.damage||0;addStatus(f,"taunt",2,99,f);}
             if(owner==="用覽趴共九陶"&&event==="damaged"&&target===f)addStatus(f,"taunt",2,99,f);
             if(owner==="陳星偉"&&event==="turn"&&actor===f)f.baseDamageMult=Math.min(20,(f.baseDamageMult||1)*1.5);
@@ -1035,9 +1033,9 @@
             if(owner==="t2"&&event==="afterAttack"&&actor===f){const a=slowestAlly(f);if(a)heal(a,statPower(f,"mag")*0.5,"補丁");}
             if(owner==="t2"&&event==="debuff"&&target===f&&context.status==="silence"){teamOf(f).filter(x=>x.hp>0).forEach(x=>heal(x,statPower(f,"mag")*0.75,"補丁"));const e=alive(enemiesOf(f)).find(x=>x.statuses.fear>0);if(e)addStatus(e,"fear",1,99,f);}
             if(owner==="高風險攤販修正版"&&event==="afterAttack"&&actor===f){const a=slowestAlly(f);if(a)heal(a,statPower(f,"mag")*0.5,"攤販治療");}
-            if(owner==="黃伯超"&&event==="afterAttack"&&actor===f&&target&&target.hp>0&&!f.yellowSkillUsed){f.yellowSkillUsed=true;const a=slowestAlly(f);if(a&&a.id!==f.id&&a.hp>100)dealRaw(f,a,100,"隊友生命消耗");f.phy*=3;dealRaw(f,target,statPower(f,"phy")*3,"超派鐵拳",{ignoreDefense:true});}
+            if(owner==="黃伯超"&&event==="afterAttack"&&actor===f&&target&&target.hp>0&&!f.yellowSkillUsed){f.yellowSkillUsed=true;const a=slowestAlly(f);if(a&&a.id!==f.id&&a.hp>100)dealRaw(f,a,100,"隊友生命消耗");f.phy*=3;dealRaw(f,target,statPower(f,"phy"),"超派鐵拳",{ignoreDefense:true});}
             if(owner==="消波塊"&&event==="turn"&&actor===f&&!f.selfSacrificeUsed){f.selfSacrificeUsed=true;const t=getValidTarget(f,battleState);if(t)executeIntrinsicSkill(f,t);}
-            if(owner==="戰斬"&&event==="damaged"&&target===f&&(teamOf(f)._roundDamage||0)>1000&&!f._roundCounterTriggered){f._roundCounterTriggered=true;const e=randomAlive(enemiesOf(f));if(e)dealRaw(f,e,(f.phy+f.mag)*80,"戰斬反擊");}
+            if(owner==="戰斬"&&event==="damaged"&&target&&target.team===f.team&&(teamOf(f)._roundDamage||0)>1000&&!f._roundCounterTriggered){f._roundCounterTriggered=true;logMsg("戰斬已達成單回合團隊受傷門檻；原始角色資料未提供後續效果，暫不追加未定義效果。");}
         }
         function executeIntrinsicChase(f,target,context={}) {
             if(!f||f.hp<=0||!target||target.hp<=0)return;
@@ -1047,8 +1045,9 @@
                 const e=strongestEnemyPhysical(f);
                 if(e){addAllNegative(e,1);dealRaw(f,e,statPower(f,"phy")*2.5,"無視防禦重擊",{ignoreDefense:true});teamOf(f).forEach(a=>heal(a,statPower(f,"phy")*0.8,"陳守琦"));}
             }
+            if(owner==="劉偉建"){teamOf(f).filter(x=>x.hp>0).forEach(x=>x.hp=Math.max(1,x.hp-100));addStatus(f,"taunt",1,99,f);f.mag*=3;dealRaw(f,target,statPower(f,"mag"),"醋飯反擊");}
             if(owner==="假面騎士Garren"&&Math.random()<0.5){
-                battleState.fighters.filter(x=>x.hp>0&&x.id!==f.id).forEach(u=>{dealRaw(f,u,statPower(f,"phy")*0.5,"Garren追擊");if(u.team!==f.team&&u.hp>0)addStatus(u,"confusion",1);});
+                battleState.fighters.filter(x=>x.hp>0&&x.id!==f.id).forEach(u=>{dealRaw(f,u,statPower(f,"phy")*0.5*(u.team!==f.team?1.2:1),"Garren追擊");if(u.team!==f.team&&u.hp>0)addStatus(u,"confusion",1);});
             }
         }
         function executeIntrinsicTurnSkill(f) {
@@ -1148,15 +1147,17 @@
         }
         function executeChanceRoll(f,allowBurst=true) {
             if(!f||f.hp<=0)return;
-            const r=Math.random();
-            if(r<0.25){const t=randomAlive(enemiesOf(f));if(t)dealRaw(f,t,offensivePower(f)*2,"Chance");}
-            if(r<0.25){const t=randomAlive(enemiesOf(f));if(t)addStatus(t,"weakness",1);}
-            if(r<0.1599)addStatus(f,"taunt",1);
-            if(r<0.10){const t=randomAlive(enemiesOf(f));if(t)performBasicAttack(f,t,false);}
-            if(r<0.05)teamOf(f).forEach(a=>heal(a,600,"Chance"));
-            if(r<0.05)teamOf(f).forEach(a=>a.baseDamageMult=Math.min(20,(a.baseDamageMult||1)*2));
-            if(allowBurst&&r<0.01){for(let i=0;i<10;i++)executeChanceRoll(f,false);teamOf(f).forEach(a=>a.hp=a.maxHp);const t=alive(enemiesOf(f)).find(x=>x.hp>1500);if(t)dealRaw(f,t,99999999999,"Chance特殊即死",{ignoreDefense:true});f.pendingLethalImmune=true;}
-            if(allowBurst&&r<0.0001)enemiesOf(f).slice().forEach(e=>defeatFighter(e,"Chance直接勝利",true));
+            if(Math.random()<0.25){const t=randomAlive(enemiesOf(f));if(t)dealRaw(f,t,500,"Chance");}
+            if(Math.random()<0.25){const t=randomAlive(enemiesOf(f));if(t)addStatus(t,"weakness",1,99,f);}
+            if(Math.random()<0.1599)addStatus(f,"taunt",1,99,f);
+            if(Math.random()<0.10){const t=randomAlive(enemiesOf(f));if(t){performBasicAttack(f,t,false);performBasicAttack(f,t,false);}}
+            if(Math.random()<0.05)teamOf(f).forEach(a=>heal(a,600,"Chance"));
+            if(Math.random()<0.05)teamOf(f).forEach(a=>a.baseDamageMult=Math.min(20,(a.baseDamageMult||1)*2));
+            if(allowBurst&&Math.random()<0.01){for(let i=0;i<10;i++)executeChanceRoll(f,false);}
+            if(allowBurst&&Math.random()<0.01){teamOf(f).forEach(a=>a.hp=a.maxHp);executeChanceRoll(f,false);}
+            if(allowBurst&&Math.random()<0.01){const t=alive(enemiesOf(f)).find(x=>x.hp>1500);if(t)dealRaw(f,t,1e20,"Chance特殊傷害",{ignoreDefense:true});executeChanceRoll(f,false);}
+            if(allowBurst&&Math.random()<0.01){f.pendingLethalImmune=true;f.pendingLethalFullHeal=true;}
+            if(allowBurst&&Math.random()<0.0001)enemiesOf(f).slice().forEach(e=>defeatFighter(e,"Chance直接勝利",true));
         }
         function executeChanceSkill(f){executeChanceRoll(f,true);}
         function executeUltimateAll(f){
