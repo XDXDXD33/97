@@ -263,6 +263,28 @@
             "雙層嘲諷戰士修正版", "柯文哲", "劉偉建", "假面騎士Garren", "陳守琦"
         ]);
 
+        // 技能以能力識別碼繼承，不依賴繼承者本人的角色名稱。
+        const CHARACTER_SKILL_TRAITS = Object.freeze({
+            "高機率傷害控制免疫坦克修正版": ["damageControlImmunity"],
+            "謝新達": ["twoLivesPresident"],
+            "防禦盾": ["defenseShield"],
+            "牢大科比": ["kobeDamageImmunity"],
+            "露娜": ["lunaTransfer"],
+            "假面騎士Chalice": ["chaliceHearts"],
+            "假面騎士blade": ["bladeKingForm"],
+            "假面騎士Garren": ["garrenJackForm"],
+            "假面騎士Leangle": ["leangleCompleteSeal"],
+            "竹子": ["bambooSpread"]
+        });
+        const PROBABILITY_BASED_INTRINSIC_ACTIONS = new Set(["炎拳","重裝穿透單位修正版","破盾重擊者修正版","薩恩","雙層嘲諷戰士修正版","柯文哲"]);
+        const PROBABILITY_BASED_GENERIC_SKILLS = new Set(["魔法封鎖追擊修正版","把經書撿起來","物理追擊修正版","團隊傷害追擊修正版","追加攻擊修正版","全負面重擊修正版","關我屁事阿","興許是迴圈"]);
+        function getCharacterSkillTraits(name){return [...(CHARACTER_SKILL_TRAITS[name]||[])];}
+        function hasSkillTrait(f,trait){return !!f&&Array.isArray(f.skillTraits)&&f.skillTraits.includes(trait);}
+        function canActivateSkill(f,probabilityBased=false){if(!f||(f.statuses?.imprisoned||0)>0)return false;if(probabilityBased&&(f.statuses?.silence||0)>0)return false;if(!probabilityBased&&(f.statuses?.fatigue||0)>0)return false;return true;}
+        function isProbabilityBasedGenericSkill(f){return !!f&&PROBABILITY_BASED_GENERIC_SKILLS.has(f.genericSkill);}
+        function isProbabilityBasedIntrinsicAction(f){return PROBABILITY_BASED_INTRINSIC_ACTIONS.has(f?.replacedSkillSource||f?.name);}
+        function isProbabilityBasedPassiveSkill(f){if(!f)return false;if(hasSkillTrait(f,"damageControlImmunity")||hasSkillTrait(f,"kobeDamageImmunity"))return true;if(PROBABILITY_BASED_GENERIC_SKILLS.has(f.genericSkill))return true;return ["黑手","劉偉建","陳守琦","假面騎士Garren"].includes(f.replacedSkillSource||f.name);}
+
         const RAW_SKILLS = [
             { name: "無額外通用技能", trigger: "無", desc: "僅使用角色天生技能" },
             { name: "在將對方燒成灰燼前不會停下來的火焰", trigger: "被動", desc: "回合結束無焚燒則+1層；攻擊或受擊時100%為對方附上1~3層【焚燒】(最多15層)" },
@@ -598,17 +620,20 @@
 
         // Core Combat Engine
         function createFighter(charObj,genericSkillName,team,id){
-            const baseMaxHp=charObj.name==="防禦盾"?100:2000+charObj.def*100;
-            const maxHp=charObj.name==="謝新達"?Math.floor(baseMaxHp*0.5):baseMaxHp;
+            const skillTraits=getCharacterSkillTraits(charObj.name);
+            const hasShield=skillTraits.includes("defenseShield"),hasTwoLives=skillTraits.includes("twoLivesPresident");
+            const baseMaxHp=hasShield?100:2000+charObj.def*100;
+            const maxHp=hasTwoLives?Math.floor(baseMaxHp*0.5):baseMaxHp;
             return {id,name:charObj.name,displayName:charObj.name,team,role:charObj.role,phy:charObj.phy,mag:charObj.mag,def:charObj.def,spd:charObj.spd,
                 intrinsicSkill:charObj.skill,intrinsicDesc:charObj.desc,replacedSkillSource:null,skillReplaced:false,genericSkill:genericSkillName,
-                hp:maxHp,maxHp,lives:charObj.name==="謝新達"?2:((charObj.name==="防禦盾"||charObj.name==="梁念容LV.999")?10:1),
+                skillTraits,skillCounters:{hearts:0,spades:0,diamonds:0,clubs:0},
+                hp:maxHp,maxHp,lives:hasTwoLives?2:(hasShield||charObj.name==="梁念容LV.999"?10:1),
                 transformed:false,tauntStacks:0,statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0},
                 crown:0,strongAttack:0,baseDamageMult:1,pendingLethalImmune:false,damageTakenSinceL:0,allInTriggered:false,comboChance:0,skipBasicAttack:false,
                 temporaryBuffs:{},roundsInBattle:0,_deathResolved:false,_lunaTransferred:false,_damageDealt:0,_roundCounterTriggered:false,
                 _burnSourcePower:Math.max(charObj.phy,charObj.mag),_throneStoredDamage:0,_babySummoned:false,formName:null};
         }
-        function initializeSpecialFighterState(f){if(!f)return f;if(["防禦盾","露娜","高機率傷害控制免疫坦克修正版"].includes(f.name))f.statuses.taunt=999;if(f.name==="我是L")f.pendingLethalImmune=true;return f;}
+        function initializeSpecialFighterState(f){if(!f)return f;if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer")||hasSkillTrait(f,"damageControlImmunity"))f.statuses.taunt=999;if(f.name==="我是L")f.pendingLethalImmune=true;return f;}
         function restartBattle() {
             if (timerId) clearInterval(timerId);
 
@@ -636,7 +661,7 @@
             battleState.fighters = [...battleState.alpha, ...battleState.beta];
 
             // Show Rider Counter Panel if any Kamen Rider is present
-            const hasRider = battleState.fighters.some(f => f.name.includes("假面騎士"));
+            const hasRider = battleState.fighters.some(f => ["chaliceHearts","bladeKingForm","garrenJackForm","leangleCompleteSeal"].some(t=>hasSkillTrait(f,t)));
             document.getElementById('rider-counters-panel').classList.toggle('hidden', !hasRider);
             updateRiderCountersUI();
 
