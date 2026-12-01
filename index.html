@@ -1087,9 +1087,10 @@
 
                 function executeIntrinsicSkill(f, target) {
             if (!f || f.hp <= 0 || !target || target.hp <= 0) return;
+            const sourceName=f.replacedSkillSource||f.name;
+            if(!canActivateSkill(f,PROBABILITY_BASED_INTRINSIC_ACTIONS.has(sourceName)))return;
             if(f.transformed&&f.intrinsicSkill==="Wild Cyclone（狂嘯疾風）"){const strong=f.spd>=target.spd&&f.def>=target.def&&f.phy>=target.phy;dealRaw(f,target,statPower(f,"phy")*(strong?2:1),"Wild Cyclone");return;}
             if(f.transformed&&f.intrinsicSkill==="Royal Straight Flush（皇家同花順）"){enemiesOf(f).filter(e=>e.hp>0).forEach(e=>dealRaw(f,e,statPower(f,"phy")*1.6,"Royal Straight Flush"));return;}
-            const sourceName = f.replacedSkillSource || f.name;
             const special = (name, fn) => { if (sourceName === name) { fn(); return true; } return false; };
 
             if (special("炎拳",()=>{
