@@ -1237,13 +1237,13 @@
             const owner=f.replacedSkillSource||f.name;
             const probabilityBased=hasSkillTrait(f,"garrenJackForm")||["黑手","劉偉建","陳守琦"].includes(owner);
             if(!canActivateSkill(f,probabilityBased)||!["basic","loop"].includes(context.source))return;
-            if(owner==="黑手"&&context.source==="basic"&&target&&Math.random()<0.3)dealRaw(f,target,Math.max(100,Math.max(f.phy,f.mag)*50)*3,"黑閃");
-            if(owner==="陳守琦"&&context.source==="basic"&&Math.random()<0.25){
+            if(owner==="黑手"&&target&&Math.random()<0.3)dealRaw(f,target,Math.max(100,Math.max(f.phy,f.mag)*50)*3,"黑閃");
+            if(owner==="陳守琦"&&Math.random()<0.25){
                 const enemy=strongestEnemyPhysical(f);
                 if(enemy){const debuffs=["fear","weakness","disarm","silence","shieldBreak","taunt"];const picked=[];while(picked.length<3){const k=debuffs[Math.floor(Math.random()*debuffs.length)];if(!picked.includes(k))picked.push(k);}picked.forEach(k=>addStatus(enemy,k,1,99,f));logMsg("  🧩 "+f.name+" 追擊成功，對 "+enemy.name+" 施加三種隨機負面效果："+picked.join("、")+"。");}
             }
-            if(owner==="劉偉建"&&context.source==="basic"&&target&&Math.random()<0.75){teamOf(f).filter(x=>x.hp>0).forEach(x=>x.hp=Math.max(1,x.hp-100));addStatus(f,"taunt",1,99,f);f.mag*=3;dealRaw(f,target,statPower(f,"mag"),"醋飯反擊");}
-            if(hasSkillTrait(f,"garrenJackForm")&&context.source==="basic"&&Math.random()<0.70){
+            if(owner==="劉偉建"&&target&&Math.random()<0.75){teamOf(f).filter(x=>x.hp>0).forEach(x=>x.hp=Math.max(1,x.hp-100));addStatus(f,"taunt",1,99,f);f.mag*=3;dealRaw(f,target,statPower(f,"mag"),"醋飯反擊");}
+            if(hasSkillTrait(f,"garrenJackForm")&&Math.random()<0.70){
                 battleState.fighters.filter(x=>x.hp>0&&x.id!==f.id).forEach(u=>{dealRaw(f,u,statPower(f,"phy")*0.5*(u.team!==f.team?1.2:1),"Garren追擊");if(u.team!==f.team&&u.hp>0)addStatus(u,"confusion",1);});
             }
         }
