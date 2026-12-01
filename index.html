@@ -908,70 +908,49 @@
             receiver.phy+=luna.phy; receiver.mag+=luna.mag; receiver.def+=luna.def; receiver.spd+=luna.spd;
             logMsg(`  <span class="text-orange-400 font-bold">🔥 ${luna.name} 觸發【活下去】，將物攻、魔攻、防禦、速度全數疊加給${receiver.name}！</span>`);
         }
-        function checkKamenRiderCounters(defender, battleState) {
-            let countersUpdated = false;
-
-            const chalice = battleState.fighters.find(f => f.name === "假面騎士Chalice" && f.hp > 0);
-            if (chalice && defender.team === chalice.team) {
-                battleState.cardCounters.hearts++;
-                countersUpdated = true;
-                if (battleState.cardCounters.hearts >= 13 && !chalice.transformed) {
-                    chalice.transformed = true;
-                    chalice.phy *= 2;
-                    chalice.def *= 2;
-                    chalice.spd *= 2;
-                    chalice.intrinsicSkill = "Wild Cyclone（狂嘯疾風）";
-                    logMsg(`  <span class="text-rose-400 font-bold">♥️ 假面騎士Chalice 集滿13張紅心，進入【Wild Form 狂野型態】！數值翻倍並解鎖 Wild Cyclone！</span>`);
+        function checkKamenRiderCounters(defender,battleState){
+            let countersUpdated=false;
+            const holders=battleState.fighters.filter(f=>f.hp>0);
+            holders.forEach(holder=>{
+                if(!canActivateSkill(holder,false))return;
+                holder.skillCounters ||= {hearts:0,spades:0,diamonds:0,clubs:0};
+                if(hasSkillTrait(holder,"chaliceHearts")&&defender.team===holder.team){
+                    holder.skillCounters.hearts++;battleState.cardCounters.hearts++;countersUpdated=true;
+                    if(holder.skillCounters.hearts>=13&&!holder.transformed){
+                        holder.transformed=true;holder.phy*=2;holder.def*=2;holder.spd*=2;
+                        holder.intrinsicSkill="Wild Cyclone（狂嘯疾風）";
+                        logMsg("  ♥️ "+holder.name+" 集滿13張紅心，進入【Wild Form 狂野型態】！數值翻倍並解鎖 Wild Cyclone！");
+                    }
                 }
-            }
-
-            const blade = battleState.fighters.find(f => f.name === "假面騎士blade" && f.hp > 0);
-            if (blade) {
-                battleState.cardCounters.spades++;
-                countersUpdated = true;
-                const counts = [battleState.cardCounters.spades, battleState.cardCounters.diamonds, battleState.cardCounters.hearts, battleState.cardCounters.clubs];
-                const qualifiedSuits = counts.filter(c => c >= 13).length;
-                if (qualifiedSuits >= 3 && !blade.transformed) {
-                    blade.transformed = true;
-                    blade.phy *= 5;
-                    blade.mag *= 5;
-                    blade.def *= 5;
-                    blade.spd *= 5;
-                    blade.intrinsicSkill = "Royal Straight Flush（皇家同花順）";
-                    logMsg(`  <span class="text-amber-400 font-bold">♠️ 假面騎士blade 達到三花色滿13張，進入【King Form 皇帝形態】！全數值翻5倍，解鎖 皇家同花順！</span>`);
+                if(hasSkillTrait(holder,"bladeKingForm")){
+                    holder.skillCounters.spades++;battleState.cardCounters.spades++;countersUpdated=true;
+                    const counts=[battleState.cardCounters.spades,battleState.cardCounters.diamonds,battleState.cardCounters.hearts,battleState.cardCounters.clubs];
+                    if(counts.filter(v=>v>=13).length>=3&&!holder.transformed){
+                        holder.transformed=true;holder.phy*=5;holder.mag*=5;holder.def*=5;holder.spd*=5;
+                        holder.intrinsicSkill="Royal Straight Flush（皇家同花順）";
+                        logMsg("  ♠️ "+holder.name+" 達到三花色滿13張，進入【King Form 皇帝形態】！全數值翻5倍，解鎖皇家同花順！");
+                    }
                 }
-            }
-
-            const garren = battleState.fighters.find(f => f.name === "假面騎士Garren" && f.hp > 0);
-            if (garren) {
-                battleState.cardCounters.diamonds++;
-                countersUpdated = true;
-                if (battleState.cardCounters.diamonds >= 13 && !garren.transformed) {
-                    garren.transformed = true;
-                    garren.def *= 2;
-                    addStatus(garren,"taunt",3,99,garren);
-                    logMsg(`  <span class="text-amber-300 font-bold">♦️ 假面騎士Garren 集滿13張方塊，進入【Jack Form 騎士形態】！防禦2倍並強制嘲諷！</span>`);
+                if(hasSkillTrait(holder,"garrenJackForm")){
+                    holder.skillCounters.diamonds++;battleState.cardCounters.diamonds++;countersUpdated=true;
+                    if(holder.skillCounters.diamonds>=13&&!holder.transformed){
+                        holder.transformed=true;holder.def*=2;addStatus(holder,"taunt",3,99,holder);
+                        logMsg("  ♦️ "+holder.name+" 集滿13張方塊，進入【Jack Form 騎士形態】！防禦2倍並強制嘲諷！");
+                    }
                 }
-            }
-
-            const leangle = battleState.fighters.find(f => f.name === "假面騎士Leangle" && f.hp > 0);
-            if (leangle) {
-                battleState.cardCounters.clubs++;
-                countersUpdated = true;
-                if (battleState.cardCounters.clubs >= 13 && !leangle.transformed) {
-                    leangle.transformed = true;
-                    leangle.phy = Math.floor(leangle.phy / 2);
-                    leangle.mag = Math.floor(leangle.mag / 2);
-                    const enemies = leangle.team === 'alpha' ? battleState.beta : battleState.alpha;
-                    enemies.forEach(e => addStatus(e,"disarm",2,99,leangle));
-                    logMsg(`  <span class="text-emerald-400 font-bold">♣️ 假面騎士Leangle 集滿13張梅花，發動【完全封印】！自身攻擊砍半，敵方全體繳械2回合！</span>`);
+                if(hasSkillTrait(holder,"leangleCompleteSeal")){
+                    holder.skillCounters.clubs++;battleState.cardCounters.clubs++;countersUpdated=true;
+                    if(holder.skillCounters.clubs>=13&&!holder.transformed){
+                        holder.transformed=true;holder.phy=Math.floor(holder.phy/2);holder.mag=Math.floor(holder.mag/2);
+                        enemiesOf(holder).forEach(e=>addStatus(e,"disarm",2,99,holder));
+                        logMsg("  ♣️ "+holder.name+" 集滿13張梅花，發動【完全封印】！自身攻擊砍半，敵方全體繳械2回合！");
+                    }
                 }
-            }
-
-            if (countersUpdated) updateRiderCountersUI();
+            });
+            if(countersUpdated)updateRiderCountersUI();
         }
 
-        function getValidTarget(attacker, battleState) {
+                function getValidTarget(attacker, battleState) {
             const allies = attacker.team === 'alpha' ? battleState.alpha : battleState.beta;
             const enemies = attacker.team === 'alpha' ? battleState.beta : battleState.alpha;
 
