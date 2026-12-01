@@ -631,7 +631,7 @@
                 transformed:false,tauntStacks:0,statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0},
                 crown:0,strongAttack:0,baseDamageMult:1,pendingLethalImmune:genericSkillName==="我是L",usedLethalGuard:false,damageTakenSinceL:0,allInTriggered:false,
                 roundsInBattle:0,_deathResolved:false,_lunaTransferred:false,_damageDealt:0,_roundCounterTriggered:false,
-                _burnSourcePower:Math.max(charObj.phy,charObj.mag)*50,_babySummoned:false,formName:null};
+                _burnSourcePower:0,_babySummoned:false,formName:null};
         }
         function initializeSpecialFighterState(f){if(!f)return f;if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer")||hasSkillTrait(f,"damageControlImmunity"))f.statuses.taunt=999;if(f.name==="我是L"||f.genericSkill==="我是L"){f.pendingLethalImmune=true;f.usedLethalGuard=false;}return f;}
         function restartBattle() {
@@ -1133,7 +1133,7 @@
             if (special("重裝穿透單位修正版",()=>{
                 const dmg=statPower(f,"phy")*3;
                 dealRaw(f,target,dmg,"徹甲彈傷害",{ignoreDefense:true});
-                addStatus(target,"burn",2,15);
+                addStatus(target,"burn",2,15,f);
             })) return;
 
             if (special("破盾重擊者修正版",()=>{
