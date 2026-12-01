@@ -852,7 +852,7 @@
             }
             base=Math.floor(base*Math.max(1,Number(damageMultiplier)||1));
             const type = f.phy >= f.mag ? "物理傷害" : "魔法傷害";
-            const dmg = dealRaw(f, target, base, type);
+            const dmg = dealRaw(f, target, base, type, f.isSummon?{maxDamage:2000}:{});
             triggerPassiveSkills("afterAttack", f, target, {damage:dmg});
             if (allowChase) doChaseSkills(f, target, {damage:dmg,source:"basic"});
             return dmg;
@@ -893,7 +893,8 @@
             }
             if(hasSkillTrait(defender,"defenseShield"))finalDmg*=8;
             if(Number.isFinite(opts.multiplier)&&opts.multiplier>0)finalDmg=Math.floor(finalDmg*opts.multiplier);
-            if(defender.pendingLethalImmune&&finalDmg>=defender.hp){defender.pendingLethalImmune=false;defender.usedLethalGuard=true;if(defender.pendingLethalFullHeal)defender.hp=defender.maxHp;defender.pendingLethalFullHeal=false;return 0;}
+            if(Number.isFinite(opts.maxDamage)&&opts.maxDamage>=0)finalDmg=Math.min(finalDmg,opts.maxDamage);
+            if(defender.pendingLethalImmune&&canActivateSkill(defender,false)&&finalDmg>=defender.hp){defender.pendingLethalImmune=false;defender.usedLethalGuard=true;if(defender.pendingLethalFullHeal)defender.hp=defender.maxHp;defender.pendingLethalFullHeal=false;return 0;}
             defender.hp-=finalDmg;const dt=defender.team==="alpha"?battleState.alpha:battleState.beta;dt._roundDamage=(dt._roundDamage||0)+finalDmg;
             if(attacker){const at=attacker.team==="alpha"?battleState.alpha:battleState.beta;at._roundDamageDealt=(at._roundDamageDealt||0)+finalDmg;attacker._damageDealt=(attacker._damageDealt||0)+finalDmg;}
             logMsg("  💥 "+(attacker?(attacker.displayName||attacker.name):"環境")+" 對 "+(defender.displayName||defender.name)+" 造成 "+finalDmg+" 點"+dmgType+"！");
