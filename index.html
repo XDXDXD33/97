@@ -993,7 +993,7 @@
             order.forEach(f=>{f.roundsInBattle=(f.roundsInBattle||0)+1;});
             order.forEach(f=>{if(f.statuses.burn>0){const p=f._burnSourcePower||Math.max(f.phy,f.mag);dealRaw(null,f,Math.max(20,f.statuses.burn*Math.floor(p*0.4)),"焚燒傷害");}});
             order.filter(f=>f.hp>0).forEach(f=>executeTurnSkill(f));
-            order.filter(f=>f.hp>0).forEach(f=>{
+            order.filter(f=>f.hp>0&&canActivateSkill(f,false)).forEach(f=>{
                 const owner=f.replacedSkillSource||f.name;
                 if(owner==="高風險攤販修正版"){if(Math.random()<0.2)addStatus(f,"imprisoned",2,99,f);else{const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,statPower(f,"mag"),"魔法傷害");addStatus(t,"weakness",1,99,f);}}}
                 else if(owner==="隨機風險角色修正版"){const r=Math.random();if(r<0.2)defeatFighter(f,"隨機風險判定退場",true);else if(r<0.5)addStatus(f,"imprisoned",1,99,f);else addStatus(f,"confidence",1,99,f);}
@@ -1023,47 +1023,65 @@
             return Object.prototype.hasOwnProperty.call(rates,sourceName)?Math.random()<rates[sourceName]:true;
         }
 
-        function executeFighterTurnCore(f) {
+        function executeFighterTurnCore(f){
             if(!f||f.hp<=0)return;
             processMahjongActionDraws();
             if(f.hp<=0)return;
-            logMsg(`<span class="${f.team==="alpha"?"text-blue-400":"text-rose-400"} font-bold">▶ ${f.name} 的行動回合 (速:${f.spd})</span>`);
+            logMsg('<span class="'+(f.team==="alpha"?"text-blue-400":"text-rose-400")+' font-bold">▶ '+f.name+' 的行動回合 (速:'+f.spd+')</span>');
             triggerPassiveSkills("turn",f,f,{});
             if(f.hp<=0)return;
-            if(f.statuses.imprisoned>0){logMsg(`  <span class="text-purple-400">🔒 ${f.name} 處於【監禁】狀態，無法行動！</span>`);return;}
-            if(f.statuses.fatigue>0){logMsg(`  <span class="text-slate-400">😴 ${f.name} 處於【疲勞】狀態，跳過本回合！</span>`);return;}
+            if((f.statuses.imprisoned||0)>0){logMsg("  🔒 "+f.name+" 處於【監禁】，本回合普攻及所有技能均被封鎖！");return;}
             const sourceName=f.replacedSkillSource||f.name;
-            if(sourceName==="巧克力"&&!f.chocolateUsed){f.chocolateUsed=true;f.hp-=200;addStatus(f,"disarm",1,99,f);addStatus(f,"taunt",1,99,f);if(f.hp<=0){defeatFighter(f,"巧克力技能生命代價",true);return;}const ally=teamOf(f).filter(a=>a.hp>0&&a!==f&&a.id!==f.id).sort((a,b)=>b.phy-a.phy)[0];if(ally){const allySource=ally.replacedSkillSource||ally.name;const immediateActions=PROBABILITY_BASED_INTRINSIC_SKILLS.has(allySource)?2:1;logMsg(`  <span class="text-amber-300">🍫 巧克力使 ${ally.name} 立即行動${immediateActions}次${immediateActions===2?"（自帶技能為機率發動型）":""}！</span>`);for(let i=0;i<immediateActions&&ally.hp>0;i++)executeFighterTurn(ally);}return;}
-            if(sourceName==="國士無雙"&&(f.roundsInBattle||0)<=4){logMsg(`  <span class="text-slate-400">🀄 國士無雙仍在開局四回合封印期，無法行動也無法被選中。</span>`);return;}
-            if(f.statuses.silence<=0&&f.genericSkill&&f.genericSkill!=="無額外通用技能"){
+            if(sourceName==="巧克力"&&!f.chocolateUsed&&canActivateSkill(f,false)){
+                f.chocolateUsed=true;f.hp-=200;addStatus(f,"disarm",1,99,f);addStatus(f,"taunt",1,99,f);
+                if(f.hp<=0){defeatFighter(f,"巧克力技能生命代價",true);return;}
+                const ally=teamOf(f).filter(a=>a.hp>0&&a!==f&&a.id!==f.id).sort((a,b)=>b.phy-a.phy)[0];
+                if(ally){const allySource=ally.replacedSkillSource||ally.name;const immediateActions=PROBABILITY_BASED_INTRINSIC_SKILLS.has(allySource)?2:1;logMsg("  🍫 巧克力使 "+ally.name+" 立即行動"+immediateActions+"次！");for(let i=0;i<immediateActions&&ally.hp>0;i++)executeFighterTurn(ally);}
+                return;
+            }
+            if(sourceName==="國士無雙"&&(f.roundsInBattle||0)<=4){logMsg("  🀄 國士無雙仍在開局四回合封印期，無法行動也無法被選中。");return;}
+            if(f.genericSkill&&f.genericSkill!=="無額外通用技能"){
                 const gm=RAW_SKILLS.find(x=>x.name===f.genericSkill);
-                if(gm&&(gm.trigger==="主動"||gm.trigger==="特殊技")){
+                if(gm&&(gm.trigger==="主動"||gm.trigger==="特殊技")&&canActivateSkill(f,isProbabilityBasedGenericSkill(f))){
                     const gt=chooseSkillTarget(f,true);
-                    if(gt){const hp=gt.hp;executeGenericSkill(f,gt);const dealt=Math.max(0,hp-gt.hp);if(dealt>0&&gt.hp>0)doChaseSkills(f,gt,{damage:dealt,source:"generic"});}
+                    if(gt){const hp=gt.hp;executeGenericSkill(f,gt);const dealt=Math.max(0,hp-gt.hp);if(dealt>0)doChaseSkills(f,gt,{damage:dealt,source:"generic"});}
                 }
             }
             const target=getValidTarget(f,battleState);
             if(!target)return;
             const meta=RAW_CHARACTERS.find(c=>c.name===sourceName);
             const riderSkillReady=f.transformed&&(f.intrinsicSkill==="Wild Cyclone（狂嘯疾風）"||f.intrinsicSkill==="Royal Straight Flush（皇家同花順）");
-            if(f.statuses.silence>0)performBasicAttack(f,target);
-            else if(riderSkillReady||(meta&&meta.trigger==="主動"&&shouldTriggerIntrinsicActiveSkill(f,sourceName))){
-                const hp=target.hp;executeIntrinsicSkill(f,target);
-                const dealt=Math.max(0,hp-target.hp);if(dealt>0&&target.hp>0)doChaseSkills(f,target,{damage:dealt,source:"intrinsic"});
-            }else performBasicAttack(f,target);
-            if(f.genericSkill==="興許是迴圈"&&Math.random()<0.6&&target.hp>0){
-                logMsg(`  <span class="text-indigo-300">🔁 ${f.name} 觸發【興許是迴圈】，追加一次追擊！</span>`);
-                performBasicAttack(f,target,false);doChaseSkills(f,target,{combo:true,source:"loop"});
+            if(riderSkillReady&&canActivateSkill(f,false)){
+                const before=target.hp;executeIntrinsicSkill(f,target);
+                const dealt=Math.max(0,before-target.hp);if(dealt>0)doChaseSkills(f,target,{damage:dealt,source:"intrinsic"});
+            }else if(meta&&meta.trigger==="主動"&&canActivateSkill(f,isProbabilityBasedIntrinsicAction(f))&&shouldTriggerIntrinsicActiveSkill(f,sourceName)){
+                const before=target.hp;executeIntrinsicSkill(f,target);
+                const dealt=Math.max(0,before-target.hp);if(dealt>0)doChaseSkills(f,target,{damage:dealt,source:"intrinsic"});
+            }else{
+                // 技窮只限制機率型技能；疲勞只限制非機率型技能，普攻仍可執行。
+                performBasicAttack(f,target);
+            }
+            if(f.genericSkill==="興許是迴圈"&&canActivateSkill(f,true)&&Math.random()<0.6){
+                logMsg("  🔁 "+f.name+" 觸發【興許是迴圈】，追加一次追擊！");
+                const loopTarget=target.hp>0?target:randomAlive(enemiesOf(f));
+                if(loopTarget){performBasicAttack(f,loopTarget,false);doChaseSkills(f,loopTarget,{combo:true,source:"loop"});}
             }
             checkAllIn(f);
         }
-                function executeFighterTurn(f){
+
+        function executeFighterTurn(f){
             if(!f||f.hp<=0)return;
+            const previousTurn=battleState.activeCharacterTurn||null;
+            battleState.activeCharacterTurn={actorId:f.id,reactionCounts:Object.create(null)};
             const statusSnapshot={...f.statuses};
             try{return executeFighterTurnCore(f);}
-            finally{decrementStatusesForFighter(f,statusSnapshot);}
+            finally{
+                decrementStatusesForFighter(f,statusSnapshot);
+                battleState.activeCharacterTurn=previousTurn;
+            }
         }
-        function executeIntrinsicSkill(f, target) {
+
+                function executeIntrinsicSkill(f, target) {
             if (!f || f.hp <= 0 || !target || target.hp <= 0) return;
             if(f.transformed&&f.intrinsicSkill==="Wild Cyclone（狂嘯疾風）"){const strong=f.spd>=target.spd&&f.def>=target.def&&f.phy>=target.phy;dealRaw(f,target,statPower(f,"phy")*(strong?2:1),"Wild Cyclone");return;}
             if(f.transformed&&f.intrinsicSkill==="Royal Straight Flush（皇家同花順）"){enemiesOf(f).filter(e=>e.hp>0).forEach(e=>dealRaw(f,e,statPower(f,"phy")*1.6,"Royal Straight Flush"));return;}
@@ -1101,7 +1119,14 @@
                     f.phy+=victim.phy; f.mag+=victim.mag; f.def+=victim.def; f.spd+=victim.spd;
                     f.intrinsicSkill=victim.intrinsicSkill;
                     f.intrinsicDesc=victim.intrinsicDesc;
-                    f.replacedSkillSource=victim.name;
+                    f.skillTraits=[...(victim.skillTraits||getCharacterSkillTraits(victim.name))];
+                    f.skillCounters={...(victim.skillCounters||{hearts:0,spades:0,diamonds:0,clubs:0})};
+                    f.transformed=!!victim.transformed;
+                    f.lives=Math.max(1,Number(victim.lives)||1);
+                    f.tauntStacks=victim.tauntStacks||0;
+                    f.formName=victim.formName||null;
+                    f.replacedSkillSource=victim.replacedSkillSource||victim.name;
+                    if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer")||hasSkillTrait(f,"damageControlImmunity"))f.statuses.taunt=Math.max(1,f.statuses.taunt||0);
                     f.skillReplaced=true;
                     defeatFighter(victim,"薩恩處死",true);
                     logMsg(`  <span class="text-rose-400">☠️ 薩恩處死 ${victim.name}，完全吸收其數值；【神罰「炎拳」】永久替換為【${victim.intrinsicSkill}】！</span>`);
@@ -1334,7 +1359,9 @@
             teamOf(f).filter(a=>a.hp>0).forEach(a=>heal(a,a.maxHp,"梁念容LV.999"));
         }
         function checkAllIn(f){
-            if(f.name!=="謝羿捷"&&f.genericSkill!=="ALL IN")return;const before=alive(enemiesOf(f));
+            if(f.name!=="謝羿捷"&&f.genericSkill!=="ALL IN")return;
+            if(!canActivateSkill(f,false))return;
+            const before=alive(enemiesOf(f));
             if(f.hp>250||!before.some(e=>e.hp<500)||f.allInTriggered)return;f.allInTriggered=true;
             logMsg(`  <span class="text-rose-400 font-bold">🎰 ${f.name} 觸發【ALL IN】！</span>`);
             const t=getValidTarget(f,battleState);if(t)executeIntrinsicSkill(f,t);
