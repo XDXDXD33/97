@@ -283,7 +283,7 @@
         function canActivateSkill(f,probabilityBased=false){if(!f||(f.statuses?.imprisoned||0)>0)return false;if(probabilityBased&&(f.statuses?.silence||0)>0)return false;if(!probabilityBased&&(f.statuses?.fatigue||0)>0)return false;return true;}
         function isProbabilityBasedGenericSkill(f){return !!f&&PROBABILITY_BASED_GENERIC_SKILLS.has(f.genericSkill);}
         function isProbabilityBasedIntrinsicAction(f){return PROBABILITY_BASED_INTRINSIC_ACTIONS.has(f?.replacedSkillSource||f?.name);}
-        function isProbabilityBasedPassiveSkill(f){if(!f)return false;if(PROBABILITY_BASED_GENERIC_SKILLS.has(f.genericSkill))return true;return ["黑手","劉偉建","陳守琦","假面騎士Garren"].includes(f.replacedSkillSource||f.name);}
+        function isProbabilityBasedPassiveSkill(f){if(!f)return false;if(PROBABILITY_BASED_GENERIC_SKILLS.has(f.genericSkill))return true;return hasSkillTrait(f,"garrenJackForm")||["黑手","劉偉建","陳守琦"].includes(f.replacedSkillSource||f.name);}
 
         const RAW_SKILLS = [
             { name: "無額外通用技能", trigger: "無", desc: "僅使用角色天生技能" },
@@ -1235,9 +1235,9 @@
         function executeIntrinsicChase(f,target,context={}){
             if(!f||f.hp<=0)return;
             const owner=f.replacedSkillSource||f.name;
-            const probabilityBased=["黑手","劉偉建","陳守琦","假面騎士Garren"].includes(owner);
-            if(!canActivateSkill(f,probabilityBased))return;
-            if(owner==="黑手"&&target&&Math.random()<0.3)dealRaw(f,target,Math.max(100,Math.max(f.phy,f.mag)*50)*3,"黑閃");
+            const probabilityBased=hasSkillTrait(f,"garrenJackForm")||["黑手","劉偉建","陳守琦"].includes(owner);
+            if(!canActivateSkill(f,probabilityBased)||!["basic","loop"].includes(context.source))return;
+            if(owner==="黑手"&&context.source==="basic"&&target&&Math.random()<0.3)dealRaw(f,target,Math.max(100,Math.max(f.phy,f.mag)*50)*3,"黑閃");
             if(owner==="陳守琦"&&context.source==="basic"&&Math.random()<0.25){
                 const enemy=strongestEnemyPhysical(f);
                 if(enemy){const debuffs=["fear","weakness","disarm","silence","shieldBreak","taunt"];const picked=[];while(picked.length<3){const k=debuffs[Math.floor(Math.random()*debuffs.length)];if(!picked.includes(k))picked.push(k);}picked.forEach(k=>addStatus(enemy,k,1,99,f));logMsg("  🧩 "+f.name+" 追擊成功，對 "+enemy.name+" 施加三種隨機負面效果："+picked.join("、")+"。");}
@@ -1311,7 +1311,7 @@
             if(s==="把經書撿起來"&&event==="afterAttack"&&actor&&actor.team===f.team&&target&&target.team!==f.team){const top=teamOf(f).filter(x=>x.hp>0).sort((a,b)=>(b._damageDealt||0)-(a._damageDealt||0))[0];const chaseTarget=target.hp>0?target:randomAlive(enemiesOf(f));if(actor===top&&context.damage>0&&chaseTarget&&Math.random()<0.45){addStatus(chaseTarget,"weakness",1,99,f);addStatus(chaseTarget,"fear",1,99,f);}}
         }
         function executeGenericChase(f,target,context={}){
-            if(!f||f.hp<=0||!canActivateSkill(f,isProbabilityBasedGenericSkill(f)))return;
+            if(!f||f.hp<=0||!canActivateSkill(f,isProbabilityBasedGenericSkill(f))||!["basic","loop"].includes(context.source))return;
             if(f.genericSkill==="魔法封鎖追擊修正版"&&target&&Math.random()<0.65){dealRaw(f,target,400,"魔法追擊");if(target.hp>0)addStatus(target,"silence",1,99,f);}
             if(f.genericSkill==="物理追擊修正版"&&target&&Math.random()<0.70)dealRaw(f,target,250,"物理追擊");
             if(f.genericSkill==="團隊傷害追擊修正版"&&target&&Math.random()<0.65){const total=teamOf(f)._roundDamageDealt||0;if(total>0)dealRaw(f,target,total*0.5,"團隊追擊");}
