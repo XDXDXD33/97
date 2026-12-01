@@ -843,12 +843,12 @@
                 if(!canActivateSkill(f,true)){
                     const ally=randomAlive(teamOf(f));
                     if(ally){addStatus(ally,"silence",1,99,f);logMsg("  🎲 t3 的擲骰技能受到技窮限制，"+ally.name+" 獲得技窮；本次普攻改為+60%傷害！");}
-                    base=Math.floor(base*1.6);
+                    base=Math.floor(base*160/100);
                 }else{
                     const roll=(Math.floor(Math.random()*6)+1)*10;
                     if(roll===60)addStatus(target,"fear",1,99,f);
-                    if(roll===10){const ally=randomAlive(teamOf(f));if(ally){addStatus(ally,"silence",1,99,f);logMsg("  🎲 t3 擲出10%，"+ally.name+" 獲得技窮；本次普攻改為+60%傷害！");}base=Math.floor(base*1.6);}
-                    else base=Math.floor(base*(1+roll/100));
+                    if(roll===10){const ally=randomAlive(teamOf(f));if(ally){addStatus(ally,"silence",1,99,f);logMsg("  🎲 t3 擲出10%，"+ally.name+" 獲得技窮；本次普攻改為+60%傷害！");}base=Math.floor(base*160/100);}
+                    else base=Math.floor(base*(100+roll)/100);
                 }
             }
             base=Math.floor(base*Math.max(1,Number(damageMultiplier)||1));
