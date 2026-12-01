@@ -828,7 +828,7 @@
             executeIntrinsicChase(actor,chaseTarget,context);
         }
         function performBasicAttack(f, target, allowChase=true) {
-            if (!target || target.hp <= 0 || f.hp <= 0) return 0;
+            if (!target || target.hp <= 0 || f.hp <= 0 || (f.statuses.imprisoned||0)>0) return 0;
             if (f.statuses.disarm > 0) {
                 logMsg(`  <span class="text-slate-400">🛑 ${f.name} 處於【繳械】，本回合無法普攻！</span>`);
                 return 0;
@@ -1261,7 +1261,7 @@
 
                 function executeGenericSkill(f, target) {
             const sName = f.genericSkill;
-            if (!sName || sName === "無額外通用技能") return;
+            if (!sName || sName === "無額外通用技能" || !canActivateSkill(f,isProbabilityBasedGenericSkill(f))) return;
 
             switch(sName) {
                 case "破盾重擊修正版":
