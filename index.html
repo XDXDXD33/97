@@ -644,6 +644,7 @@
             battleState.alpha = [];
             battleState.beta = [];
             battleState.cardCounters = { hearts: 0, spades: 0, diamonds: 0, clubs: 0 };
+            battleState.activeCharacterTurn = null;
 
             for (let i = 0; i < currentMode; i++) {
                 const aName = document.getElementById(`alpha-char-${i}`).value;
@@ -1126,7 +1127,9 @@
                     f.tauntStacks=victim.tauntStacks||0;
                     f.formName=victim.formName||null;
                     f.replacedSkillSource=victim.replacedSkillSource||victim.name;
-                    if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer")||hasSkillTrait(f,"damageControlImmunity"))f.statuses.taunt=Math.max(1,f.statuses.taunt||0);
+                    if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer")||hasSkillTrait(f,"damageControlImmunity"))f.statuses.taunt=999;
+                    if(hasSkillTrait(f,"defenseShield")){f.maxHp=100;f.hp=100;}
+                    if(hasSkillTrait(f,"twoLivesPresident")){f.maxHp=Math.max(1,Math.floor(f.maxHp*0.5));f.hp=Math.min(f.hp,f.maxHp);}
                     f.skillReplaced=true;
                     defeatFighter(victim,"薩恩處死",true);
                     logMsg(`  <span class="text-rose-400">☠️ 薩恩處死 ${victim.name}，完全吸收其數值；【神罰「炎拳」】永久替換為【${victim.intrinsicSkill}】！</span>`);
