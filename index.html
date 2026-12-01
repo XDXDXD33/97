@@ -629,11 +629,11 @@
                 skillTraits,skillCounters:{hearts:0,spades:0,diamonds:0,clubs:0},
                 hp:maxHp,maxHp,lives:hasTwoLives?2:(hasShield||charObj.name==="梁念容LV.999"?10:1),
                 transformed:false,tauntStacks:0,statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0},
-                crown:0,strongAttack:0,baseDamageMult:1,pendingLethalImmune:false,damageTakenSinceL:0,allInTriggered:false,comboChance:0,skipBasicAttack:false,
-                temporaryBuffs:{},roundsInBattle:0,_deathResolved:false,_lunaTransferred:false,_damageDealt:0,_roundCounterTriggered:false,
-                _burnSourcePower:Math.max(charObj.phy,charObj.mag),_throneStoredDamage:0,_babySummoned:false,formName:null};
+                crown:0,strongAttack:0,baseDamageMult:1,pendingLethalImmune:genericSkillName==="我是L",usedLethalGuard:false,damageTakenSinceL:0,allInTriggered:false,comboChance:0,skipBasicAttack:false,
+                roundsInBattle:0,_deathResolved:false,_lunaTransferred:false,_damageDealt:0,_roundCounterTriggered:false,
+                _burnSourcePower:Math.max(charObj.phy,charObj.mag)*50,_throneStoredDamage:0,_babySummoned:false,formName:null};
         }
-        function initializeSpecialFighterState(f){if(!f)return f;if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer")||hasSkillTrait(f,"damageControlImmunity"))f.statuses.taunt=999;if(f.name==="我是L")f.pendingLethalImmune=true;return f;}
+        function initializeSpecialFighterState(f){if(!f)return f;if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer")||hasSkillTrait(f,"damageControlImmunity"))f.statuses.taunt=999;if(f.name==="我是L"||f.genericSkill==="我是L"){f.pendingLethalImmune=true;f.usedLethalGuard=false;}return f;}
         function restartBattle() {
             if (timerId) clearInterval(timerId);
 
@@ -772,14 +772,14 @@
         function addStatus(target,key,turns=1,max=99,source=null){
             if(!target||target.hp<=0||!(key in target.statuses))return false;
             if(hasSkillTrait(target,"damageControlImmunity")&&canActivateSkill(target,true)&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown"].includes(key)&&Math.random()<0.75){logMsg(`  <span class="text-emerald-400">🛡️ ${target.name} 無視了【${key}】效果！</span>`);return false;}
-            const before=target.statuses[key]||0;target.statuses[key]=Math.min(max,before+turns);const applied=target.statuses[key]>before;
+            const before=target.statuses[key]||0;const effectiveMax=key==="burn"?5:max;target.statuses[key]=Math.min(effectiveMax,before+turns);const applied=target.statuses[key]>before;
             if(key==="taunt"&&source){target._tauntSourceId=source.id;target._tauntSourceTeam=source.team;}
-            if(applied&&key==="burn"&&source)target._burnSourcePower=Math.max(target._burnSourcePower||0,source.phy||0,source.mag||0);
+            if(applied&&key==="burn"&&source)target._burnSourcePower=Math.max(target._burnSourcePower||0,Math.max(Number(source.phy)||0,Number(source.mag)||0)*50);
             if(applied&&["burn","imprisoned","fear","weakness","disarm","silence","confusion","shieldBreak","fatigue","damageDown"].includes(key))triggerPassiveSkills("debuff",source,target,{status:key});
             return applied;
         }
         function addAllNegative(target,turns=1,source=null){
-            ["burn","fear","weakness","disarm","silence","imprisoned","shieldBreak","confusion","fatigue","damageDown"].forEach(k=>addStatus(target,k,turns,99,source));
+            ["burn","fear","weakness","disarm","silence","imprisoned","shieldBreak","confusion","fatigue","damageDown","taunt"].forEach(k=>addStatus(target,k,turns,99,source));
         }
         function heal(target,amount,sourceName=""){
             if(!target||target.hp<=0)return 0;const requested=Math.max(0,Math.floor(Number(amount)||0)),before=target.hp;
@@ -827,7 +827,7 @@
             executeGenericChase(actor,chaseTarget,context);
             executeIntrinsicChase(actor,chaseTarget,context);
         }
-        function performBasicAttack(f, target, allowChase=true) {
+        function performBasicAttack(f, target, allowChase=true, damageMultiplier=1) {
             if (!target || target.hp <= 0 || f.hp <= 0 || (f.statuses.imprisoned||0)>0) return 0;
             if (f.statuses.disarm > 0) {
                 logMsg(`  <span class="text-slate-400">🛑 ${f.name} 處於【繳械】，本回合無法普攻！</span>`);
@@ -837,14 +837,20 @@
                 // target was already resolved by getValidTarget; no extra reroll needed.
             }
             let base = Math.max(100, Math.max(f.phy, f.mag) * 50);
+            if(f.isSummon)base=Math.min(2000,base);
             const owner=f.replacedSkillSource||f.name;
             // t3 的擲骰是必定觸發、結果隨機的被動：疲勞限制它，技窮不限制它。
-            if(owner==="t3"&&canActivateSkill(f,false)){
-                const roll=(Math.floor(Math.random()*6)+1)*10;
-                if(roll===60)addStatus(target,"fear",1,99,f);
-                if(roll===10){const ally=randomAlive(teamOf(f));if(ally)addStatus(ally,"silence",1,99,f);base=Math.floor(base*1.6);}
-                else base=Math.floor(base*(1+roll/100));
+            if(owner==="t3"){
+                const skillBlockedByFatigue=(f.statuses.fatigue||0)>0;
+                if(skillBlockedByFatigue){const ally=randomAlive(teamOf(f));if(ally){addStatus(ally,"silence",1,99,f);logMsg("  🎲 t3 的擲骰技能受到疲勞限制，"+ally.name+" 獲得技窮；本次普攻改為+60%傷害！");}base=Math.floor(base*1.6);}
+                else{
+                    const roll=(Math.floor(Math.random()*6)+1)*10;
+                    if(roll===60)addStatus(target,"fear",1,99,f);
+                    if(roll===10){const ally=randomAlive(teamOf(f));if(ally){addStatus(ally,"silence",1,99,f);logMsg("  🎲 t3 擲出10%，"+ally.name+" 獲得技窮；本次普攻改為+60%傷害！");}base=Math.floor(base*1.6);}
+                    else base=Math.floor(base*(1+roll/100));
+                }
             }
+            base=Math.floor(base*Math.max(1,Number(damageMultiplier)||1));
             const type = f.phy >= f.mag ? "物理傷害" : "魔法傷害";
             const dmg = dealRaw(f, target, base, type);
             triggerPassiveSkills("afterAttack", f, target, {damage:dmg});
@@ -891,7 +897,7 @@
             defender.hp-=finalDmg;const dt=defender.team==="alpha"?battleState.alpha:battleState.beta;dt._roundDamage=(dt._roundDamage||0)+finalDmg;
             if(attacker){const at=attacker.team==="alpha"?battleState.alpha:battleState.beta;at._roundDamageDealt=(at._roundDamageDealt||0)+finalDmg;attacker._damageDealt=(attacker._damageDealt||0)+finalDmg;}
             logMsg("  💥 "+(attacker?(attacker.displayName||attacker.name):"環境")+" 對 "+(defender.displayName||defender.name)+" 造成 "+finalDmg+" 點"+dmgType+"！");
-            triggerPassiveSkills("damaged",attacker,defender,{damage:finalDmg});checkKamenRiderCounters(defender,battleState);
+            triggerPassiveSkills("damaged",attacker,defender,{damage:finalDmg});checkKamenRiderCounters(defender,battleState,attacker);
             if(hasSkillTrait(defender,"bambooSpread")&&canActivateSkill(defender,false)&&!opts.skipBambooSpread&&finalDmg>=500&&defender.hp>0&&attacker&&attacker.hp>0){
                 const spreadDamage=Math.floor(finalDmg*0.3);
                 dealRaw(defender,attacker,spreadDamage,"蔓延反擊",{ignoreDefense:true,skipBambooSpread:true});
@@ -912,14 +918,16 @@
             receiver.phy+=luna.phy; receiver.mag+=luna.mag; receiver.def+=luna.def; receiver.spd+=luna.spd;
             logMsg(`  <span class="text-orange-400 font-bold">🔥 ${luna.name} 觸發【活下去】，將物攻、魔攻、防禦、速度全數疊加給${receiver.name}！</span>`);
         }
-        function checkKamenRiderCounters(defender,battleState){
+        function checkKamenRiderCounters(defender,battleState,attacker=null){
             let countersUpdated=false;
+            const eventLabel=(attacker?.displayName||attacker?.name||"環境傷害")+" → "+(defender?.displayName||defender?.name||"未知目標");
             const holders=battleState.fighters.filter(f=>f.hp>0);
             holders.forEach(holder=>{
                 if(!canActivateSkill(holder,false))return;
                 holder.skillCounters ||= {hearts:0,spades:0,diamonds:0,clubs:0};
                 if(hasSkillTrait(holder,"chaliceHearts")&&defender.team===holder.team){
                     holder.skillCounters.hearts++;battleState.cardCounters.hearts++;countersUpdated=true;
+                    logMsg("  ♥️ "+holder.name+" 因「"+eventLabel+"」受傷事件，紅心個人計數 "+holder.skillCounters.hearts+"/13（全場 "+battleState.cardCounters.hearts+"）。");
                     if(holder.skillCounters.hearts>=13&&!holder.transformed){
                         holder.transformed=true;holder.phy*=2;holder.def*=2;holder.spd*=2;
                         holder.intrinsicSkill="Wild Cyclone（狂嘯疾風）";
@@ -928,6 +936,7 @@
                 }
                 if(hasSkillTrait(holder,"bladeKingForm")){
                     holder.skillCounters.spades++;battleState.cardCounters.spades++;countersUpdated=true;
+                    logMsg("  ♠️ "+holder.name+" 因「"+eventLabel+"」受傷事件，黑桃全場計數 "+battleState.cardCounters.spades+"/13。");
                     const counts=[battleState.cardCounters.spades,battleState.cardCounters.diamonds,battleState.cardCounters.hearts,battleState.cardCounters.clubs];
                     if(counts.filter(v=>v>=13).length>=3&&!holder.transformed){
                         holder.transformed=true;holder.phy*=5;holder.mag*=5;holder.def*=5;holder.spd*=5;
@@ -937,6 +946,7 @@
                 }
                 if(hasSkillTrait(holder,"garrenJackForm")){
                     holder.skillCounters.diamonds++;battleState.cardCounters.diamonds++;countersUpdated=true;
+                    logMsg("  ♦️ "+holder.name+" 因「"+eventLabel+"」受傷事件，方塊全場計數 "+battleState.cardCounters.diamonds+"/13。");
                     if(holder.skillCounters.diamonds>=13&&!holder.transformed){
                         holder.transformed=true;holder.def*=2;addStatus(holder,"taunt",3,99,holder);
                         logMsg("  ♦️ "+holder.name+" 集滿13張方塊，進入【Jack Form 騎士形態】！防禦2倍並強制嘲諷！");
@@ -944,6 +954,7 @@
                 }
                 if(hasSkillTrait(holder,"leangleCompleteSeal")){
                     holder.skillCounters.clubs++;battleState.cardCounters.clubs++;countersUpdated=true;
+                    logMsg("  ♣️ "+holder.name+" 因「"+eventLabel+"」受傷事件，梅花全場計數 "+battleState.cardCounters.clubs+"/13。");
                     if(holder.skillCounters.clubs>=13&&!holder.transformed){
                         holder.transformed=true;holder.phy=Math.floor(holder.phy/2);holder.mag=Math.floor(holder.mag/2);
                         enemiesOf(holder).forEach(e=>addStatus(e,"disarm",2,99,holder));
@@ -998,7 +1009,7 @@
             try{
                 const order=battleState.fighters.filter(f=>f.hp>0).sort((a,b)=>b.spd-a.spd);
                 order.forEach(f=>{f.roundsInBattle=(f.roundsInBattle||0)+1;});
-                order.forEach(f=>{if(f.statuses.burn>0){const p=f._burnSourcePower||Math.max(f.phy,f.mag);dealRaw(null,f,Math.max(20,f.statuses.burn*Math.floor(p*0.4)),"焚燒傷害");}});
+                order.forEach(f=>{if(f.statuses.burn>0){const p=f._burnSourcePower||Math.max(f.phy,f.mag);dealRaw(null,f,Math.max(20,Math.floor(p*0.4)*Math.min(5,f.statuses.burn)),"焚燒傷害");}});
                 order.filter(f=>f.hp>0).forEach(f=>executeTurnSkill(f));
                 order.filter(f=>f.hp>0&&canActivateSkill(f,false)).forEach(f=>{
                     const owner=f.replacedSkillSource||f.name;
@@ -1009,8 +1020,12 @@
                     else if(owner==="Chance")executeChanceSkill(f);
                     else if(owner==="梁念容LV.999")executeUltimateAll(f);
                     else if(owner==="陳米荻"){const t=randomAlive(enemiesOf(f));if(t){const d=dealRaw(f,t,statPower(f,"mag")*1.5,"喵叫魔法傷害");heal(f,d*2,"詭異貓叫");}}
-                    else if(owner==="空中支援單位修正版"){for(let i=0;i<6;i++){const t=randomAlive(enemiesOf(f));if(!t)break;if(Math.random()<0.8)defeatFighter(t,"回合技能直接擊倒",true);else{addStatus(t,"disarm",1,99,f);addStatus(t,"imprisoned",1,99,f);}}}
-                    else if(owner==="召喚支援者修正版"&&!f._babySummoned){f._babySummoned=true;const baby={id:f.id+"_baby",name:"寶寶",displayName:"寶寶",team:f.team,hp:100,maxHp:100,phy:100,mag:0,def:0,spd:100,role:"召喚物",statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0},genericSkill:"無額外通用技能",intrinsicSkill:"寶寶恐懼衝擊修正版",lives:1,roundsInBattle:0,_deathResolved:false,_damageDealt:0};f.baby=baby;teamOf(f).push(baby);battleState.fighters.push(baby);const t=randomAlive(enemiesOf(f));if(t){dealRaw(baby,t,100,"寶寶攻擊");addStatus(t,"fear",1,99,baby);}}
+                    else if(owner==="空中支援單位修正版"){
+                        const targets=alive(battleState.fighters).filter(t=>t.id!==f.id);
+                        for(let i=targets.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[targets[i],targets[j]]=[targets[j],targets[i]];}
+                        targets.slice(0,3).forEach(t=>{logMsg("  🚁 空中支援選定目標："+f.name+" → "+t.name+"。");if(Math.random()<0.8)defeatFighter(t,"空中支援直接擊倒",true);else{addStatus(t,"disarm",1,99,f);addStatus(t,"imprisoned",1,99,f);}});
+                    }
+                    else if(owner==="召喚支援者修正版"&&!f._babySummoned){f._babySummoned=true;const baby={id:f.id+"_baby",name:"寶寶",displayName:"寶寶",team:f.team,hp:100,maxHp:100,phy:14,mag:0,def:0,spd:14,role:"召喚物",isSummon:true,statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0},genericSkill:"無額外通用技能",intrinsicSkill:"寶寶恐懼衝擊修正版",lives:1,roundsInBattle:0,_deathResolved:false,_damageDealt:0};f.baby=baby;teamOf(f).push(baby);battleState.fighters.push(baby);const t=randomAlive(enemiesOf(f));if(t){dealRaw(baby,t,100,"寶寶攻擊");addStatus(t,"fear",1,99,baby);}}
                 });
             }finally{
                 battleState.activeCharacterTurn=previousTurn;
@@ -1053,7 +1068,7 @@
             if(sourceName==="國士無雙"&&(f.roundsInBattle||0)<=4){logMsg("  🀄 國士無雙仍在開局四回合封印期，無法行動也無法被選中。");return;}
             if(f.genericSkill&&f.genericSkill!=="無額外通用技能"){
                 const gm=RAW_SKILLS.find(x=>x.name===f.genericSkill);
-                if(gm&&(gm.trigger==="主動"||gm.trigger==="特殊技")&&canActivateSkill(f,isProbabilityBasedGenericSkill(f))){
+                if(gm&&(gm.trigger==="主動"||gm.trigger==="特殊技")&&!(battleState._teamHealLinkDepth>0&&f.genericSkill==="全隊治療連動修正版")&&canActivateSkill(f,isProbabilityBasedGenericSkill(f))){
                     const gt=chooseSkillTarget(f,true);
                     if(gt){const hp=gt.hp;executeGenericSkill(f,gt);const dealt=Math.max(0,hp-gt.hp);if(dealt>0)doChaseSkills(f,gt,{damage:dealt,source:"generic"});}
                 }
@@ -1132,15 +1147,18 @@
                     f.intrinsicSkill=victim.intrinsicSkill;
                     f.intrinsicDesc=victim.intrinsicDesc;
                     f.skillTraits=[...(victim.skillTraits||getCharacterSkillTraits(victim.name))];
-                    f.skillCounters={...(victim.skillCounters||{hearts:0,spades:0,diamonds:0,clubs:0})};
-                    f.transformed=!!victim.transformed;
-                    f.lives=Math.max(1,Number(victim.lives)||1);
-                    f.tauntStacks=victim.tauntStacks||0;
-                    f.formName=victim.formName||null;
-                    f.replacedSkillSource=victim.replacedSkillSource||victim.name;
+                    const inheritedSource=victim.replacedSkillSource||victim.name;
+                    const inheritedBase=RAW_CHARACTERS.find(c=>c.name===inheritedSource);
+                    f.replacedSkillSource=inheritedSource;
+                    f.intrinsicSkill=inheritedBase?.skill||victim.intrinsicSkill;
+                    f.intrinsicDesc=inheritedBase?.desc||victim.intrinsicDesc;
+                    f.maxHp=Math.max(1,Number(victim.maxHp)||f.maxHp);
+                    f.hp=Math.min(f.hp,f.maxHp);
+                    f.skillCounters={hearts:0,spades:0,diamonds:0,clubs:0};
+                    f.transformed=false;f.tauntStacks=0;f.formName=null;
+                    f.crown=0;f.strongAttack=0;f.damageTakenSinceL=0;f.pendingLethalImmune=false;f.usedLethalGuard=false;
+                    f.lives=hasSkillTrait(f,"defenseShield")?10:(hasSkillTrait(f,"twoLivesPresident")?2:1);
                     if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer")||hasSkillTrait(f,"damageControlImmunity"))f.statuses.taunt=999;
-                    if(hasSkillTrait(f,"defenseShield")){f.maxHp=100;f.hp=100;}
-                    if(hasSkillTrait(f,"twoLivesPresident")){f.maxHp=Math.max(1,Math.floor(f.maxHp*0.5));f.hp=Math.min(f.hp,f.maxHp);}
                     f.skillReplaced=true;
                     defeatFighter(victim,"薩恩處死",true);
                     logMsg(`  <span class="text-rose-400">☠️ 薩恩處死 ${victim.name}，完全吸收其數值；【神罰「炎拳」】永久替換為【${victim.intrinsicSkill}】！</span>`);
@@ -1181,6 +1199,8 @@
                     dealRaw(f,target,statPower(f,"mag")*8,"雙層嘲諷魔法傷害修正版");
                     f.phy+=Math.floor(target.phy*0.5); f.mag+=Math.floor(target.mag*0.5);
                     addStatus(target,"confusion",2,99,f);
+                    target.tauntStacks=0;
+                    logMsg("  🌀 "+f.name+" 觸發雙層嘲諷特殊技能，"+target.name+" 的已記錄嘲諷層數歸零！");
                 } else dealRaw(f,target,statPower(f,"mag"),"雙層嘲諷魔法傷害修正版");
             })) return;
 
@@ -1231,7 +1251,6 @@
             if(hasSkillTrait(f,"damageControlImmunity")&&event==="damaged"&&target===f)addStatus(f,"taunt",2,99,f);
             if(owner==="受擊嘲諷坦克修正版"&&event==="damaged"&&target===f){f.mag+=context.damage||0;addStatus(f,"taunt",2,99,f);}
             if(owner==="陳星偉"&&event==="turn"&&actor===f)f.baseDamageMult=Math.min(20,(f.baseDamageMult||1)*1.5);
-            if(owner==="我是L"&&event==="damaged"&&target===f){f.damageTakenSinceL=(f.damageTakenSinceL||0)+(context.damage||0);if(!f.usedLethalGuard&&!f.pendingLethalImmune)f.pendingLethalImmune=true;while(f.damageTakenSinceL>=200){f.damageTakenSinceL-=200;const a=randomAlive(teamOf(f));if(a){a.spd+=10;a.def+=1;}}}
             if(owner==="t2"&&event==="afterAttack"&&actor===f){const a=slowestAlly(f);if(a)heal(a,statPower(f,"mag")*0.5,"補丁");}
             if(owner==="t2"&&event==="debuff"&&target===f&&context.status==="silence"){teamOf(f).filter(x=>x.hp>0).forEach(x=>heal(x,statPower(f,"mag")*0.75,"補丁"));const e=alive(enemiesOf(f)).find(x=>x.statuses.fear>0);if(e)addStatus(e,"fear",1,99,f);}
             if(owner==="高風險攤販修正版"&&event==="afterAttack"&&actor===f){const a=slowestAlly(f);if(a)heal(a,statPower(f,"mag")*0.5,"攤販治療");}
@@ -1287,7 +1306,15 @@
                     break;
                 case "高倍率魔法打擊修正版": dealRaw(f,target,600,"魔法傷害"); break;
                 case "全體魔法封鎖修正版": dealRaw(f,target,1000,"魔法傷害"); enemiesOf(f).forEach(e=>addStatus(e,"silence",1,99,f)); break;
-                case "全隊治療連動修正版": teamOf(f).forEach(a=>heal(a,a.maxHp*0.7,"全隊治療連動修正版")); teamOf(f).forEach(a=>{const t=getValidTarget(a,battleState);if(t)executeIntrinsicSkill(a,t);}); break;
+                case "全隊治療連動修正版": {
+                    teamOf(f).filter(a=>a.hp>0).forEach(a=>heal(a,a.maxHp*0.7,"全隊治療連動修正版"));
+                    const allies=teamOf(f).filter(a=>a.hp>0&&a.id!==f.id);
+                    const previousDepth=battleState._teamHealLinkDepth||0;
+                    battleState._teamHealLinkDepth=previousDepth+1;
+                    try{allies.forEach(a=>{if(a.hp>0){logMsg("  🔗 全隊治療連動："+f.name+" 使隊友 "+a.name+" 額外執行一次完整角色回合！");executeFighterTurn(a);}});}
+                    finally{battleState._teamHealLinkDepth=previousDepth;}
+                    break;
+                }
                 case "火球術": addStatus(target,"burn",1,99,f); dealRaw(f,target,200,"火球術"); break;
                 case "Explosion": battleState.fighters.filter(x=>x.hp>0&&x.id!==f.id).forEach(x=>dealRaw(f,x,700,"Explosion")); addStatus(f,"disarm",2,99,f); break;
                 case "半夜吃火鍋": heal(f,100,"半夜吃火鍋"); break;
@@ -1314,7 +1341,7 @@
             if(s==="機械劍"&&event==="debuff"&&target&&target.team!==f.team){const candidates=alive(enemiesOf(f));if(candidates.length){const maxCount=Math.max(...candidates.map(negativeCount));const tied=candidates.filter(e=>negativeCount(e)===maxCount);const e=tied[Math.floor(Math.random()*tied.length)];if(e)dealRaw(f,e,mixedPower(f)*0.75,"機械劍");}}
             if(s==="齒輪飛鏢"&&event==="debuff"&&target){if(actor===f&&target.team!==f.team){const enemies=alive(enemiesOf(f));const e=enemies[Math.floor(Math.random()*enemies.length)];if(e)dealRaw(f,e,statPower(f,"phy")*0.5,"齒輪飛鏢");}else if(target.team===f.team&&actor&&actor.team!==f.team){const enemies=alive(enemiesOf(f));if(enemies.length){const maxCount=Math.max(...enemies.map(negativeCount));const tied=enemies.filter(e=>negativeCount(e)===maxCount);const e=tied[Math.floor(Math.random()*tied.length)];if(e)dealRaw(f,e,(f.phy+f.spd)*50*0.75,"齒輪飛鏢反擊");}const a=slowestAlly(f);if(a)heal(a,statPower(f,"phy")*0.5,"齒輪飛鏢");}}
             if(s==="受擊防禦強化修正版"&&event==="damaged"&&target===f&&actor&&actor.team!==f.team&&Math.random()<0.65)f.def=Math.floor(f.def*1.6)+300;
-            if(s==="我是L"&&(f.replacedSkillSource||f.name)!=="我是L"&&event==="damaged"&&target===f){f.damageTakenSinceL=(f.damageTakenSinceL||0)+(context.damage||0);if(!f.usedLethalGuard&&!f.pendingLethalImmune)f.pendingLethalImmune=true;while(f.damageTakenSinceL>=200){f.damageTakenSinceL-=200;const a=randomAlive(teamOf(f));if(a){a.spd+=10;a.def+=1;}}}
+            if(s==="我是L"&&event==="damaged"&&target===f&&f.usedLethalGuard){f.damageTakenSinceL=(f.damageTakenSinceL||0)+(context.damage||0);while(f.damageTakenSinceL>=200){f.damageTakenSinceL-=200;const a=randomAlive(teamOf(f));if(a){a.spd+=10;a.def+=1;logMsg("  🧠 我是L："+f.name+" 累積受到200點傷害，"+a.name+" 速度+10、防禦+1！");}}}
             if(s==="再契象 五星級飯店收據"&&event==="damaged"&&target&&target.team===f.team&&(context.damage||0)>=600)heal(f,300,"受傷回復反擊修正版");
             if(s==="把經書撿起來"&&event==="afterAttack"&&actor&&actor.team===f.team&&target&&target.team!==f.team){const top=teamOf(f).filter(x=>x.hp>0).sort((a,b)=>(b._damageDealt||0)-(a._damageDealt||0))[0];const chaseTarget=target.hp>0?target:randomAlive(enemiesOf(f));if(actor===top&&context.damage>0&&chaseTarget&&Math.random()<0.45){addStatus(chaseTarget,"weakness",1,99,f);addStatus(chaseTarget,"fear",1,99,f);}}
         }
@@ -1357,7 +1384,7 @@
             if(Math.random()<0.25){const t=randomAlive(enemiesOf(f));if(t)dealRaw(f,t,500,"Chance");}
             if(Math.random()<0.25){const t=randomAlive(enemiesOf(f));if(t)addStatus(t,"weakness",1,99,f);}
             if(Math.random()<0.1599)addStatus(f,"taunt",1,99,f);
-            if(Math.random()<0.10){const t=randomAlive(enemiesOf(f));if(t){performBasicAttack(f,t,false);performBasicAttack(f,t,false);}}
+            if(Math.random()<0.10){const t=randomAlive(enemiesOf(f));if(t){logMsg("  🍀 Chance 觸發普通攻擊二倍傷害，對 "+t.name+" 進行一次強化攻擊！");performBasicAttack(f,t,false,2);}}
             if(Math.random()<0.05)teamOf(f).forEach(a=>heal(a,600,"Chance"));
             if(Math.random()<0.05)teamOf(f).forEach(a=>a.baseDamageMult=Math.min(20,(a.baseDamageMult||1)*2));
             if(allowBurst&&Math.random()<0.01){for(let i=0;i<10;i++)executeChanceRoll(f,false);}
