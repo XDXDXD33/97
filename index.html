@@ -277,13 +277,13 @@
             "竹子": ["bambooSpread"]
         });
         const PROBABILITY_BASED_INTRINSIC_ACTIONS = new Set(["炎拳","重裝穿透單位修正版","破盾重擊者修正版","薩恩","雙層嘲諷戰士修正版","柯文哲"]);
-        const PROBABILITY_BASED_GENERIC_SKILLS = new Set(["魔法封鎖追擊修正版","把經書撿起來","物理追擊修正版","團隊傷害追擊修正版","追加攻擊修正版","全負面重擊修正版","關我屁事阿","興許是迴圈"]);
+        const PROBABILITY_BASED_GENERIC_SKILLS = new Set(["魔法封鎖追擊修正版","把經書撿起來","物理追擊修正版","團隊傷害追擊修正版","追加攻擊修正版","全負面重擊修正版","關我屁事阿","興許是迴圈","受擊防禦強化修正版"]);
         function getCharacterSkillTraits(name){return [...(CHARACTER_SKILL_TRAITS[name]||[])];}
         function hasSkillTrait(f,trait){return !!f&&Array.isArray(f.skillTraits)&&f.skillTraits.includes(trait);}
         function canActivateSkill(f,probabilityBased=false){if(!f||(f.statuses?.imprisoned||0)>0)return false;if(probabilityBased&&(f.statuses?.silence||0)>0)return false;if(!probabilityBased&&(f.statuses?.fatigue||0)>0)return false;return true;}
         function isProbabilityBasedGenericSkill(f){return !!f&&PROBABILITY_BASED_GENERIC_SKILLS.has(f.genericSkill);}
         function isProbabilityBasedIntrinsicAction(f){return PROBABILITY_BASED_INTRINSIC_ACTIONS.has(f?.replacedSkillSource||f?.name);}
-        function isProbabilityBasedPassiveSkill(f){if(!f)return false;if(hasSkillTrait(f,"damageControlImmunity")||hasSkillTrait(f,"kobeDamageImmunity"))return true;if(PROBABILITY_BASED_GENERIC_SKILLS.has(f.genericSkill))return true;return ["黑手","劉偉建","陳守琦","假面騎士Garren"].includes(f.replacedSkillSource||f.name);}
+        function isProbabilityBasedPassiveSkill(f){if(!f)return false;if(PROBABILITY_BASED_GENERIC_SKILLS.has(f.genericSkill))return true;return ["黑手","劉偉建","陳守琦","假面騎士Garren"].includes(f.replacedSkillSource||f.name);}
 
         const RAW_SKILLS = [
             { name: "無額外通用技能", trigger: "無", desc: "僅使用角色天生技能" },
