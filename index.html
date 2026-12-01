@@ -842,8 +842,8 @@
             if(owner==="t3"&&canActivateSkill(f,false)){
                 const roll=(Math.floor(Math.random()*6)+1)*10;
                 if(roll===60)addStatus(target,"fear",1,99,f);
-                if(roll===10){const ally=randomAlive(teamOf(f));if(ally)addStatus(ally,"silence",1,99,f);}
-                base=Math.floor(base*(1+roll/100));
+                if(roll===10){const ally=randomAlive(teamOf(f));if(ally)addStatus(ally,"silence",1,99,f);base=Math.floor(base*1.6);}
+                else base=Math.floor(base*(1+roll/100));
             }
             const type = f.phy >= f.mag ? "物理傷害" : "魔法傷害";
             const dmg = dealRaw(f, target, base, type);
