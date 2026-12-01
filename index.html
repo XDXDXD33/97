@@ -770,7 +770,7 @@
         }
         function addStatus(target,key,turns=1,max=99,source=null){
             if(!target||target.hp<=0||!(key in target.statuses))return false;
-            if(target.name==="高機率傷害控制免疫坦克修正版"&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown"].includes(key)&&Math.random()<0.75){logMsg(`  <span class="text-emerald-400">🛡️ ${target.name} 無視了【${key}】效果！</span>`);return false;}
+            if(hasSkillTrait(target,"damageControlImmunity")&&canActivateSkill(target,true)&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown"].includes(key)&&Math.random()<0.75){logMsg(`  <span class="text-emerald-400">🛡️ ${target.name} 無視了【${key}】效果！</span>`);return false;}
             const before=target.statuses[key]||0;target.statuses[key]=Math.min(max,before+turns);const applied=target.statuses[key]>before;
             if(key==="taunt"&&source){target._tauntSourceId=source.id;target._tauntSourceTeam=source.team;}
             if(applied&&key==="burn"&&source)target._burnSourcePower=Math.max(target._burnSourcePower||0,source.phy||0,source.mag||0);
@@ -792,10 +792,10 @@
             if(!f||f.hp>0)return false;
             if(f._hardControlBuff){f.phy=f._hardControlBuff.phy;f.mag=f._hardControlBuff.mag;f._hardControlBuff=null;}
             if(f.lives>1){f.lives--;f.hp=f.maxHp;f._deathResolved=false;logMsg(`  <span class="text-amber-400 font-bold">✨ ${f.displayName||f.name} 倒下後復活！剩餘生命: ${f.lives}</span>`);
-                if(f.name==="謝新達"){f.phy*=2;f.formName="中華民國總統";f.displayName="謝新達（中華民國總統形態）";enemiesOf(f).forEach(e=>addStatus(e,"disarm",1,99,f));logMsg(`  <span class="text-amber-300 font-bold">👑 謝新達變身為中華民國總統，物攻翻倍，敵方全體繳械！</span>`);}return false;}
+                if(hasSkillTrait(f,"twoLivesPresident")){f.phy*=2;f.formName="中華民國總統";f.displayName=f.name+"（中華民國總統形態）";enemiesOf(f).forEach(e=>addStatus(e,"disarm",1,99,f));logMsg(`  <span class="text-amber-300 font-bold">👑 ${f.name} 發動繼承的總統形態技能，物攻翻倍，敵方全體繳械！</span>`);}return false;}
             if(f._deathResolved)return true;if(f._hardControlBuff){f.phy=f._hardControlBuff.phy;f.mag=f._hardControlBuff.mag;f._hardControlBuff=null;}f.hp=0;f._deathResolved=true;ALL_STATUS_KEYS.forEach(k=>{if(f.statuses[k]!==undefined)f.statuses[k]=0;});
             logMsg(`  <span class="text-rose-500 font-bold">💀 ${f.displayName||f.name} 陣亡！${reason?`（${reason}）`:""}</span>`);
-            if((f.replacedSkillSource||f.name)==="露娜")transferLunaInheritance(f);return true;
+            if(hasSkillTrait(f,"lunaTransfer")&&canActivateSkill(f,false))transferLunaInheritance(f);return true;
         }
         function defeatFighter(f,reason="",force=false){if(!f||(f.hp<=0&&f._deathResolved))return false;if(force)f.lives=1;f.hp=0;return resolveFighterDefeat(f,reason);}
         function dealRaw(attacker, target, amount, type="物理傷害", opts={}) {
@@ -809,18 +809,19 @@
         function triggerPassiveSkills(event, actor, target, context={}) {
             const fighters = battleState.fighters.filter(f => f.hp > 0);
             fighters.forEach(f => {
-                if (f.genericSkill && f.genericSkill !== "無額外通用技能") {
-                    executeGenericPassive(f, event, actor, target, context);
-                }
+                if (!canActivateSkill(f,isProbabilityBasedPassiveSkill(f))) return;
+                if (f.genericSkill && f.genericSkill !== "無額外通用技能") executeGenericPassive(f,event,actor,target,context);
             });
             fighters.forEach(f => {
-                executeIntrinsicPassive(f, event, actor, target, context);
+                if (canActivateSkill(f,isProbabilityBasedPassiveSkill(f))) executeIntrinsicPassive(f,event,actor,target,context);
             });
         }
         function doChaseSkills(actor, target, context={}) {
-            if (!actor || actor.hp <= 0 || !target || target.hp <= 0) return;
-            executeGenericChase(actor, target, context);
-            executeIntrinsicChase(actor, target, context);
+            if (!actor || actor.hp <= 0) return;
+            let chaseTarget=target&&target.hp>0?target:null;
+            if(!chaseTarget&&target&&target.team!==actor.team)chaseTarget=randomAlive(enemiesOf(actor));
+            executeGenericChase(actor,chaseTarget,context);
+            executeIntrinsicChase(actor,chaseTarget,context);
         }
         function performBasicAttack(f, target, allowChase=true) {
             if (!target || target.hp <= 0 || f.hp <= 0) return 0;
@@ -840,14 +841,15 @@
             const type = f.phy >= f.mag ? "物理傷害" : "魔法傷害";
             const dmg = dealRaw(f, target, base, type);
             triggerPassiveSkills("afterAttack", f, target, {damage:dmg});
-            if (allowChase && target.hp > 0) doChaseSkills(f, target, {damage:dmg,source:"basic"});
+            if (allowChase) doChaseSkills(f, target, {damage:dmg,source:"basic"});
             return dmg;
         }
         function chooseSkillTarget(f, preferEnemy=true) {
             return preferEnemy ? getValidTarget(f, battleState) : slowestAlly(f);
         }
         function executeTurnSkill(f){
-            if(!f||f.hp<=0||f.statuses.silence>0)return;
+            // 回合技不是機率發動型，因此技窮不會封鎖；疲勞與監禁仍會封鎖。
+            if(!canActivateSkill(f,false))return;
             const s=f.genericSkill;if(s&&s!=="無額外通用技能")executeGenericTurnSkill(f);
             executeIntrinsicTurnSkill(f);
         }
@@ -885,7 +887,7 @@
             renderFighterCards();return finalDmg;
         }
         function transferLunaInheritance(luna) {
-            if (!luna || luna._lunaTransferred) return;
+            if (!luna || luna._lunaTransferred || !canActivateSkill(luna,false)) return;
             luna._lunaTransferred = true;
             const allies=teamOf(luna).filter(a=>a.hp>0&&a.id!==luna.id);
             if(!allies.length){logMsg(`  <span class="text-slate-400">${luna.name} 陣亡，但沒有存活隊友可承接數值。</span>`);return;}
