@@ -833,11 +833,14 @@
                 // target was already resolved by getValidTarget; no extra reroll needed.
             }
             let base = Math.max(100, Math.max(f.phy, f.mag) * 50);
-            base = Math.floor(base * (f.baseDamageMult || 1));
-            if (f.statuses.damageUp > 0) base *= 2;
-            if (f.statuses.damageDown > 0) base *= 0.8;
             const owner=f.replacedSkillSource||f.name;
-            if(owner==="t3"){if(f.statuses.silence>0){const ally=randomAlive(teamOf(f));if(ally)addStatus(ally,"silence",1,99,f);base=Math.floor(base*1.6);logMsg(`  <span class="text-violet-300">🎲 t3 受到技窮，擲骰技能無法發動，改以60%增傷並使我方隨機角色技窮！</span>`);}else{const roll=(Math.floor(Math.random()*6)+1)*10;if(roll===60)addStatus(target,"fear",1,99,f);if(roll===10){const ally=randomAlive(teamOf(f));if(ally)addStatus(ally,"silence",1,99,f);base=Math.floor(base*1.6);}else base=Math.floor(base*(1+roll/100));}}
+            // t3 的擲骰是必定觸發、結果隨機的被動：疲勞限制它，技窮不限制它。
+            if(owner==="t3"&&canActivateSkill(f,false)){
+                const roll=(Math.floor(Math.random()*6)+1)*10;
+                if(roll===60)addStatus(target,"fear",1,99,f);
+                if(roll===10){const ally=randomAlive(teamOf(f));if(ally)addStatus(ally,"silence",1,99,f);}
+                base=Math.floor(base*(1+roll/100));
+            }
             const type = f.phy >= f.mag ? "物理傷害" : "魔法傷害";
             const dmg = dealRaw(f, target, base, type);
             triggerPassiveSkills("afterAttack", f, target, {damage:dmg});
@@ -861,32 +864,41 @@
             if(f._hardControlBuff&&(f.statuses.imprisoned||0)<=0){f.phy=f._hardControlBuff.phy;f.mag=f._hardControlBuff.mag;f._hardControlBuff=null;}
         }
 
-                function applyDamage(attacker,defender,rawDmg,dmgType,battleState,opts={}){
+        function applyDamage(attacker,defender,rawDmg,dmgType,battleState,opts={}){
             if(!defender||defender.hp<=0||!(rawDmg>0))return 0;
-            if(defender.name==="牢大科比"&&Math.random()<0.5)return 0;
-            if(defender.name==="高機率傷害控制免疫坦克修正版"&&Math.random()<0.75)return 0;
-            if(defender.genericSkill==="關我屁事阿"&&Math.random()<0.5)return 0;
+            if(hasSkillTrait(defender,"kobeDamageImmunity")&&canActivateSkill(defender,true)&&Math.random()<0.5)return 0;
+            if(hasSkillTrait(defender,"damageControlImmunity")&&canActivateSkill(defender,true)&&Math.random()<0.75)return 0;
+            if(defender.genericSkill==="關我屁事阿"&&canActivateSkill(defender,true)&&Math.random()<0.5)return 0;
             let defStat=opts.ignoreDefense?0:(defender.statuses.shieldBreak>0?0:defender.def);
             let finalDmg=Math.max(20,Math.floor(rawDmg-defStat*15));
             if(defender.statuses.fear>0)finalDmg=Math.floor(finalDmg*1.2);
             if(defender.statuses.imprisoned>0)finalDmg=Math.floor(finalDmg*1.3);
-            if(attacker&&attacker.statuses.weakness>0)finalDmg=Math.floor(finalDmg*0.6);
-            if(attacker&&attacker.statuses.confidence>0)finalDmg=Math.floor(finalDmg*2);
-            if(attacker&&attacker.statuses.damageDown>0)finalDmg=Math.floor(finalDmg*0.8);
-            if(defender.name==="防禦盾")finalDmg*=8;
+            if(attacker){
+                let outgoingMultiplier=Number(attacker.baseDamageMult)||1;
+                if(attacker.statuses.weakness>0)outgoingMultiplier*=0.6;
+                if(attacker.statuses.confidence>0)outgoingMultiplier*=2;
+                if(attacker.statuses.damageUp>0)outgoingMultiplier*=2;
+                if(attacker.statuses.damageDown>0)outgoingMultiplier*=0.8;
+                finalDmg=Math.floor(finalDmg*outgoingMultiplier);
+            }
+            if(hasSkillTrait(defender,"defenseShield"))finalDmg*=8;
             if(Number.isFinite(opts.multiplier)&&opts.multiplier>0)finalDmg=Math.floor(finalDmg*opts.multiplier);
             if(defender.pendingLethalImmune&&finalDmg>=defender.hp){defender.pendingLethalImmune=false;defender.usedLethalGuard=true;if(defender.pendingLethalFullHeal)defender.hp=defender.maxHp;defender.pendingLethalFullHeal=false;return 0;}
             defender.hp-=finalDmg;const dt=defender.team==="alpha"?battleState.alpha:battleState.beta;dt._roundDamage=(dt._roundDamage||0)+finalDmg;
             if(attacker){const at=attacker.team==="alpha"?battleState.alpha:battleState.beta;at._roundDamageDealt=(at._roundDamageDealt||0)+finalDmg;attacker._damageDealt=(attacker._damageDealt||0)+finalDmg;}
-            logMsg(`  💥 ${attacker?(attacker.displayName||attacker.name):"環境"} 對 ${defender.displayName||defender.name} 造成 ${finalDmg} 點${dmgType}！`);
+            logMsg("  💥 "+(attacker?(attacker.displayName||attacker.name):"環境")+" 對 "+(defender.displayName||defender.name)+" 造成 "+finalDmg+" 點"+dmgType+"！");
             triggerPassiveSkills("damaged",attacker,defender,{damage:finalDmg});checkKamenRiderCounters(defender,battleState);
-            if(defender.name==="竹子"&&!opts.skipBambooSpread&&finalDmg>=500&&defender.hp>0&&attacker&&attacker.hp>0){const spreadDamage=Math.floor(finalDmg*0.3);dealRaw(defender,attacker,spreadDamage,"蔓延反擊",{ignoreDefense:true,skipBambooSpread:true});heal(defender,200,"蔓延");}
-            
+            if(hasSkillTrait(defender,"bambooSpread")&&canActivateSkill(defender,false)&&!opts.skipBambooSpread&&finalDmg>=500&&defender.hp>0&&attacker&&attacker.hp>0){
+                const spreadDamage=Math.floor(finalDmg*0.3);
+                dealRaw(defender,attacker,spreadDamage,"蔓延反擊",{ignoreDefense:true,skipBambooSpread:true});
+                heal(defender,200,"蔓延");
+            }
             if(defender.hp<=0)resolveFighterDefeat(defender,dmgType);
             battleState.fighters.filter(x=>x.hp>0).forEach(checkAllIn);
             renderFighterCards();return finalDmg;
         }
-        function transferLunaInheritance(luna) {
+
+                function transferLunaInheritance(luna) {
             if (!luna || luna._lunaTransferred || !canActivateSkill(luna,false)) return;
             luna._lunaTransferred = true;
             const allies=teamOf(luna).filter(a=>a.hp>0&&a.id!==luna.id);
