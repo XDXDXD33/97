@@ -283,7 +283,7 @@
         function canActivateSkill(f,probabilityBased=false){if(!f||(f.statuses?.imprisoned||0)>0)return false;if(probabilityBased&&(f.statuses?.silence||0)>0)return false;if(!probabilityBased&&(f.statuses?.fatigue||0)>0)return false;return true;}
         function isProbabilityBasedGenericSkill(f){return !!f&&PROBABILITY_BASED_GENERIC_SKILLS.has(f.genericSkill);}
         function isProbabilityBasedIntrinsicAction(f){return PROBABILITY_BASED_INTRINSIC_ACTIONS.has(f?.replacedSkillSource||f?.name);}
-        function isProbabilityBasedPassiveSkill(f){if(!f)return false;if(PROBABILITY_BASED_GENERIC_SKILLS.has(f.genericSkill))return true;return hasSkillTrait(f,"garrenJackForm")||["黑手","劉偉建","陳守琦"].includes(f.replacedSkillSource||f.name);}
+        function isProbabilityBasedPassiveSkill(f){if(!f)return false;if(PROBABILITY_BASED_GENERIC_SKILLS.has(f.genericSkill))return true;return hasSkillTrait(f,"garrenJackForm")||["t3","黑手","劉偉建","陳守琦"].includes(f.replacedSkillSource||f.name);}
 
         const RAW_SKILLS = [
             { name: "無額外通用技能", trigger: "無", desc: "僅使用角色天生技能" },
@@ -840,9 +840,11 @@
             const owner=f.replacedSkillSource||f.name;
             // t3 的擲骰是必定觸發、結果隨機的被動：疲勞限制它，技窮不限制它。
             if(owner==="t3"){
-                const skillBlockedByFatigue=(f.statuses.fatigue||0)>0;
-                if(skillBlockedByFatigue){const ally=randomAlive(teamOf(f));if(ally){addStatus(ally,"silence",1,99,f);logMsg("  🎲 t3 的擲骰技能受到疲勞限制，"+ally.name+" 獲得技窮；本次普攻改為+60%傷害！");}base=Math.floor(base*1.6);}
-                else{
+                if(!canActivateSkill(f,true)){
+                    const ally=randomAlive(teamOf(f));
+                    if(ally){addStatus(ally,"silence",1,99,f);logMsg("  🎲 t3 的擲骰技能受到技窮限制，"+ally.name+" 獲得技窮；本次普攻改為+60%傷害！");}
+                    base=Math.floor(base*1.6);
+                }else{
                     const roll=(Math.floor(Math.random()*6)+1)*10;
                     if(roll===60)addStatus(target,"fear",1,99,f);
                     if(roll===10){const ally=randomAlive(teamOf(f));if(ally){addStatus(ally,"silence",1,99,f);logMsg("  🎲 t3 擲出10%，"+ally.name+" 獲得技窮；本次普攻改為+60%傷害！");}base=Math.floor(base*1.6);}
