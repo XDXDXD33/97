@@ -794,9 +794,12 @@
             if(f._hardControlBuff){f.phy=f._hardControlBuff.phy;f.mag=f._hardControlBuff.mag;f._hardControlBuff=null;}
             if(f.lives>1&&canActivateSkill(f,false)){f.lives--;f.hp=f.maxHp;f._deathResolved=false;logMsg(`  <span class="text-amber-400 font-bold">✨ ${f.displayName||f.name} 倒下後復活！剩餘生命: ${f.lives}</span>`);
                 if(hasSkillTrait(f,"twoLivesPresident")){f.phy*=2;f.formName="中華民國總統";f.displayName=f.name+"（中華民國總統形態）";enemiesOf(f).forEach(e=>addStatus(e,"disarm",1,99,f));logMsg(`  <span class="text-amber-300 font-bold">👑 ${f.name} 發動繼承的總統形態技能，物攻翻倍，敵方全體繳械！</span>`);}return false;}
-            if(f._deathResolved)return true;if(f._hardControlBuff){f.phy=f._hardControlBuff.phy;f.mag=f._hardControlBuff.mag;f._hardControlBuff=null;}f.hp=0;f._deathResolved=true;ALL_STATUS_KEYS.forEach(k=>{if(f.statuses[k]!==undefined)f.statuses[k]=0;});
+            if(f._deathResolved)return true;
+            const lunaCanTransfer=hasSkillTrait(f,"lunaTransfer")&&canActivateSkill(f,false);
+            if(f._hardControlBuff){f.phy=f._hardControlBuff.phy;f.mag=f._hardControlBuff.mag;f._hardControlBuff=null;}
+            f.hp=0;f._deathResolved=true;ALL_STATUS_KEYS.forEach(k=>{if(f.statuses[k]!==undefined)f.statuses[k]=0;});
             logMsg(`  <span class="text-rose-500 font-bold">💀 ${f.displayName||f.name} 陣亡！${reason?`（${reason}）`:""}</span>`);
-            if(hasSkillTrait(f,"lunaTransfer")&&canActivateSkill(f,false))transferLunaInheritance(f);return true;
+            if(lunaCanTransfer)transferLunaInheritance(f);return true;
         }
         function defeatFighter(f,reason="",force=false){if(!f||(f.hp<=0&&f._deathResolved))return false;if(force)f.lives=1;f.hp=0;return resolveFighterDefeat(f,reason);}
         function dealRaw(attacker, target, amount, type="物理傷害", opts={}) {
