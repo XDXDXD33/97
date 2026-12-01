@@ -992,25 +992,32 @@
             else if(battleState.turnIndex>=battleState.turnQueue.length){processEndOfRoundSkills();if(isGameOver()){checkGameOver();return;}battleState.round++;battleState.alpha._roundDamage=0;battleState.beta._roundDamage=0;battleState.alpha._roundDamageDealt=0;battleState.beta._roundDamageDealt=0;battleState.fighters.forEach(f=>{f._roundCounterTriggered=false;f._damageDealt=0;});startRound();}
             if(isGameOver()){checkGameOver();return;}const id=battleState.turnQueue[battleState.turnIndex++],fighter=battleState.fighters.find(f=>f.id===id);if(fighter&&fighter.hp>0)executeFighterTurn(fighter);renderFighterCards();checkGameOver();
         }
-                function processStartOfRoundSkills(){
-            const order=battleState.fighters.filter(f=>f.hp>0).sort((a,b)=>b.spd-a.spd);
-            order.forEach(f=>{f.roundsInBattle=(f.roundsInBattle||0)+1;});
-            order.forEach(f=>{if(f.statuses.burn>0){const p=f._burnSourcePower||Math.max(f.phy,f.mag);dealRaw(null,f,Math.max(20,f.statuses.burn*Math.floor(p*0.4)),"焚燒傷害");}});
-            order.filter(f=>f.hp>0).forEach(f=>executeTurnSkill(f));
-            order.filter(f=>f.hp>0&&canActivateSkill(f,false)).forEach(f=>{
-                const owner=f.replacedSkillSource||f.name;
-                if(owner==="高風險攤販修正版"){if(Math.random()<0.2)addStatus(f,"imprisoned",2,99,f);else{const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,statPower(f,"mag"),"魔法傷害");addStatus(t,"weakness",1,99,f);}}}
-                else if(owner==="隨機風險角色修正版"){const r=Math.random();if(r<0.2)defeatFighter(f,"隨機風險判定退場",true);else if(r<0.5)addStatus(f,"imprisoned",1,99,f);else addStatus(f,"confidence",1,99,f);}
-                else if(owner==="t王"){f.strongAttack=f.phy+f.mag+f.crown;const t=alive(enemiesOf(f)).find(e=>e.statuses.fear>0)||randomAlive(enemiesOf(f));if(t&&f.strongAttack>0){dealRaw(f,t,f.strongAttack*50,"強攻物理傷害");f.strongAttack=0;}}
-                else if(owner==="機率判定者修正版")executeProbabilitySkill(f);
-                else if(owner==="Chance")executeChanceSkill(f);
-                else if(owner==="梁念容LV.999")executeUltimateAll(f);
-                else if(owner==="陳米荻"){const t=randomAlive(enemiesOf(f));if(t){const d=dealRaw(f,t,statPower(f,"mag")*1.5,"喵叫魔法傷害");heal(f,d*2,"詭異貓叫");}}
-                else if(owner==="空中支援單位修正版"){for(let i=0;i<6;i++){const t=randomAlive(enemiesOf(f));if(!t)break;if(Math.random()<0.8)defeatFighter(t,"回合技能直接擊倒",true);else{addStatus(t,"disarm",1,99,f);addStatus(t,"imprisoned",1,99,f);}}}
-                else if(owner==="召喚支援者修正版"&&!f._babySummoned){f._babySummoned=true;const baby={id:f.id+"_baby",name:"寶寶",displayName:"寶寶",team:f.team,hp:100,maxHp:100,phy:100,mag:0,def:0,spd:100,role:"召喚物",statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0},genericSkill:"無額外通用技能",intrinsicSkill:"寶寶恐懼衝擊修正版",lives:1,roundsInBattle:0,_deathResolved:false,_damageDealt:0};f.baby=baby;teamOf(f).push(baby);battleState.fighters.push(baby);const t=randomAlive(enemiesOf(f));if(t){dealRaw(baby,t,100,"寶寶攻擊");addStatus(t,"fear",1,99,baby);}}
-            });
+        function processStartOfRoundSkills(){
+            const previousTurn=battleState.activeCharacterTurn||null;
+            battleState.activeCharacterTurn={actorId:"round-start",reactionCounts:Object.create(null)};
+            try{
+                const order=battleState.fighters.filter(f=>f.hp>0).sort((a,b)=>b.spd-a.spd);
+                order.forEach(f=>{f.roundsInBattle=(f.roundsInBattle||0)+1;});
+                order.forEach(f=>{if(f.statuses.burn>0){const p=f._burnSourcePower||Math.max(f.phy,f.mag);dealRaw(null,f,Math.max(20,f.statuses.burn*Math.floor(p*0.4)),"焚燒傷害");}});
+                order.filter(f=>f.hp>0).forEach(f=>executeTurnSkill(f));
+                order.filter(f=>f.hp>0&&canActivateSkill(f,false)).forEach(f=>{
+                    const owner=f.replacedSkillSource||f.name;
+                    if(owner==="高風險攤販修正版"){if(Math.random()<0.2)addStatus(f,"imprisoned",2,99,f);else{const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,statPower(f,"mag"),"魔法傷害");addStatus(t,"weakness",1,99,f);}}}
+                    else if(owner==="隨機風險角色修正版"){const r=Math.random();if(r<0.2)defeatFighter(f,"隨機風險判定退場",true);else if(r<0.5)addStatus(f,"imprisoned",1,99,f);else addStatus(f,"confidence",1,99,f);}
+                    else if(owner==="t王"){f.strongAttack=f.phy+f.mag+f.crown;const t=alive(enemiesOf(f)).find(e=>e.statuses.fear>0)||randomAlive(enemiesOf(f));if(t&&f.strongAttack>0){dealRaw(f,t,f.strongAttack*50,"強攻物理傷害");f.strongAttack=0;}}
+                    else if(owner==="機率判定者修正版")executeProbabilitySkill(f);
+                    else if(owner==="Chance")executeChanceSkill(f);
+                    else if(owner==="梁念容LV.999")executeUltimateAll(f);
+                    else if(owner==="陳米荻"){const t=randomAlive(enemiesOf(f));if(t){const d=dealRaw(f,t,statPower(f,"mag")*1.5,"喵叫魔法傷害");heal(f,d*2,"詭異貓叫");}}
+                    else if(owner==="空中支援單位修正版"){for(let i=0;i<6;i++){const t=randomAlive(enemiesOf(f));if(!t)break;if(Math.random()<0.8)defeatFighter(t,"回合技能直接擊倒",true);else{addStatus(t,"disarm",1,99,f);addStatus(t,"imprisoned",1,99,f);}}}
+                    else if(owner==="召喚支援者修正版"&&!f._babySummoned){f._babySummoned=true;const baby={id:f.id+"_baby",name:"寶寶",displayName:"寶寶",team:f.team,hp:100,maxHp:100,phy:100,mag:0,def:0,spd:100,role:"召喚物",statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0},genericSkill:"無額外通用技能",intrinsicSkill:"寶寶恐懼衝擊修正版",lives:1,roundsInBattle:0,_deathResolved:false,_damageDealt:0};f.baby=baby;teamOf(f).push(baby);battleState.fighters.push(baby);const t=randomAlive(enemiesOf(f));if(t){dealRaw(baby,t,100,"寶寶攻擊");addStatus(t,"fear",1,99,baby);}}
+                });
+            }finally{
+                battleState.activeCharacterTurn=previousTurn;
+            }
         }
-                function processMahjongActionDraws(){
+
+                        function processMahjongActionDraws(){
             const mahjongs=battleState.fighters.filter(f=>f.hp>0&&(f.replacedSkillSource||f.name)==="國士無雙"&&(f.roundsInBattle||0)>4&&canActivateSkill(f,true));
             mahjongs.forEach(f=>{
                 if(Math.random()>=0.25)return;
