@@ -982,7 +982,7 @@
         }
 
                 function processEndOfRoundSkills(){
-            battleState.fighters.filter(f=>f.hp>0&&f.genericSkill==="在將對方燒成灰燼前不會停下來的火焰").forEach(f=>{if(f.statuses.burn<=0)addStatus(f,"burn",1,15,f);});
+            battleState.fighters.filter(f=>f.hp>0&&f.genericSkill==="在將對方燒成灰燼前不會停下來的火焰"&&canActivateSkill(f,false)).forEach(f=>{if(f.statuses.burn<=0)addStatus(f,"burn",1,15,f);});
         }
 
         function stepTurn(){
@@ -1011,7 +1011,7 @@
             });
         }
                 function processMahjongActionDraws(){
-            const mahjongs=battleState.fighters.filter(f=>f.hp>0&&(f.replacedSkillSource||f.name)==="國士無雙"&&(f.roundsInBattle||0)>4);
+            const mahjongs=battleState.fighters.filter(f=>f.hp>0&&(f.replacedSkillSource||f.name)==="國士無雙"&&(f.roundsInBattle||0)>4&&canActivateSkill(f,true));
             mahjongs.forEach(f=>{
                 if(Math.random()>=0.25)return;
                 if(Math.random()<0.5){const target=randomAlive(enemiesOf(f));if(target)defeatFighter(target,"國士無雙胡牌",true);}
