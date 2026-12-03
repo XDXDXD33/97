@@ -691,45 +691,51 @@
             battleLogEl.scrollTop = battleLogEl.scrollHeight;
         }
 
+        function renderFighterStateBadges(f) {
+            const labels = {burn:["\ud83d\udd25\u711a\u71d2","text-orange-300","\u5c64"],imprisoned:["\ud83d\udd12\u76e3\u7981","text-purple-300","T"],fear:["\ud83d\ude31\u6050\u61fc","text-indigo-300","T"],weakness:["\u2b07\u865b\u5f31","text-amber-300","T"],disarm:["\ud83d\udeab\u7e73\u68b0","text-slate-300","T"],silence:["\ud83d\udd07\u6280\u7aae","text-violet-300","T"],taunt:["\ud83c\udfaf\u5632\u8af7","text-rose-300","T"],shieldBreak:["\u7834\u76fe","text-rose-300","T"],confusion:["\ud83c\udf00\u6df7\u4e82","text-yellow-300","T"],fatigue:["\ud83d\udca4\u75b2\u52de","text-slate-300","T"],damageDown:["\u50b7\u5bb3\u964d\u4f4e","text-slate-300","T"],confidence:["\u2728\u4fe1\u5fc3","text-emerald-300","T"],damageUp:["\u2694\u50b7\u5bb3\u63d0\u5347","text-emerald-300","T"]};
+            const badges=Object.entries(labels).filter(([k])=>(f.statuses?.[k]||0)>0).map(([k,v])=>`<span class="rounded border border-slate-600/50 bg-slate-950/60 px-1.5 py-0.5 text-[10px] ${v[1]}">${v[0]} <b>${f.statuses[k]}${v[2]}</b></span>`);
+            return badges.length?badges.join(""):'<span class="text-[10px] text-slate-600">\u7121\u7279\u6b8a\u72c0\u614b</span>';
+        }
+        function renderFighterProgress(f) {
+            const t=f.skillTraits||[], c=f.skillCounters||{}, parts=[];
+            const bar=(name,n,max,color)=>`<div class="min-w-0 flex-1"><div class="flex justify-between text-[10px]"><span>${name}</span><b class="font-mono">${n||0}/${max}</b></div><div class="h-1.5 rounded bg-slate-950 overflow-hidden"><div class="h-full ${color}" style="width:${Math.min(100,(n||0)/max*100)}%"></div></div></div>`;
+            if(t.includes("chaliceHearts"))parts.push(bar("\u2665 \u7d05\u5fc3\u8b8a\u8eab",c.hearts,13,"bg-rose-400"));
+            if(t.includes("bladeKingForm")){const pool=battleState.cardCounters||{},done=["hearts","spades","diamonds","clubs"].filter(k=>(pool[k]||0)>=13).length;parts.push(bar("\u2660 \u7687\u5e1d\u5f62\u614b\uff08\u4e09\u82b1\u8272\uff09",done,3,"bg-slate-300"));}
+            if(t.includes("garrenJackForm"))parts.push(bar("\u2666 \u9a0e\u58eb\u5f62\u614b",c.diamonds,13,"bg-amber-400"));
+            if(t.includes("leangleCompleteSeal"))parts.push(bar("\u2663 \u5b8c\u5168\u5c01\u5370",c.clubs,13,"bg-emerald-400"));
+            if(!parts.length)return "";
+            return `<div class="mt-2 rounded-lg border border-amber-500/20 bg-slate-950/50 p-2"><div class="flex justify-between text-[10px] font-bold text-amber-300 mb-2"><span>\u8b8a\u8eab\uff0f\u7279\u6b8a\u578b\u614b\u9032\u5ea6</span><span>${f.transformed?"\u5df2\u9054\u6210":"\u9032\u884c\u4e2d"}</span></div><div class="flex flex-wrap gap-3">${parts.join("")}</div></div>`;
+        }
+        function renderFighterCounters(f) {
+            const owner=f.replacedSkillSource||f.name,items=[];
+            const add=(k,v)=>items.push(`<span class="rounded border border-cyan-500/30 bg-cyan-500/10 text-cyan-200 px-1.5 py-0.5 text-[10px]">${k} <b class="font-mono">${v}</b></span>`);
+            if(owner==="t\u738b"&&(f.crown||0)>0)add("\ud83d\udc51\u738b\u51a0",f.crown);
+            if(owner==="\u67ef\u6587\u54f2"||(f.betrayal||0)>0)add("\u80cc\u53db\u7d2f\u7a4d",`${f.betrayal||0}/2`);
+            if((f.tauntStacks||0)>0)add("\u5632\u8af7\u5c64\u6578",f.tauntStacks);
+            if(owner==="\u6211\u662fL"&&f.usedLethalGuard)add("\u53d7\u50b7\u7d2f\u7a4d",`${f.damageTakenSinceL||0}/200`);
+            if(f.reroll)add("\ud83c\udfb2\u91cd\u64f2","\u5f85\u4f7f\u7528");
+            if(owner==="\u8b1d\u7fbf\u6377"||f.genericSkill==="ALL IN")add("ALL IN",f.allInTriggered?"\u5df2\u89f8\u767c":"\u5f85\u89f8\u767c");
+            if(owner==="\u570b\u58eb\u7121\u96d9")add("\u5c01\u5370\u5012\u6578",`${Math.max(0,5-(f.roundsInBattle||0))}\u56de\u5408`);
+            if(owner==="\u5de7\u514b\u529b")add("\u4e00\u6b21\u6027\u6280\u80fd",f.chocolateUsed?"\u5df2\u4f7f\u7528":"\u53ef\u4f7f\u7528");
+            if(owner==="\u9ec3\u4f2f\u8d85")add("\u8ffd\u64ca\u5f37\u5316",f.yellowSkillUsed?"\u5df2\u4f7f\u7528":"\u5f85\u89f8\u767c");
+            if(owner==="\u53ec\u559a\u652f\u63f4\u8005\u4fee\u6b63\u7248")add("\u53ec\u559a\u652f\u63f4",f._babySummoned?"\u5df2\u53ec\u559a":"\u5f85\u53ec\u559a");
+            if(f.lives>1)add("\u984d\u5916\u751f\u547d",`\u00d7${f.lives}`);
+            return items.length?`<div class="mt-2 flex flex-wrap gap-1"><span class="w-full text-[10px] font-bold text-cyan-300">\u7279\u6b8a\u8a08\u6578\u5668</span>${items.join("")}</div>`:"";
+        }
         function renderFighterCards() {
-            ['alpha', 'beta'].forEach(team => {
-                const container = document.getElementById(`${team}-fighter-cards`);
-                if (!container) return;
-                container.innerHTML = '';
-                battleState[team].forEach(f => {
-                    const hpPct = Math.max(0, Math.min(100, (f.hp / f.maxHp) * 100));
-                    const card = document.createElement('div');
-                    card.className = `p-3 rounded-xl border card-hover shadow ${f.hp <= 0 ? 'bg-slate-900/40 border-slate-800 opacity-50' : (team === 'alpha' ? 'bg-slate-800/90 border-blue-500/40' : 'bg-slate-800/90 border-rose-500/40')}`;
-                    
-                    let statusHtml = '';
-                    if (f.statuses.burn > 0) statusHtml += `<span class="bg-orange-500/20 text-orange-400 border border-orange-500/30 px-1.5 py-0.5 rounded text-[10px]">🔥焚燒(${f.statuses.burn})</span> `;
-                    if (f.statuses.imprisoned > 0) statusHtml += `<span class="bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1.5 py-0.5 rounded text-[10px]">🔒監禁(${f.statuses.imprisoned}T)</span> `;
-                    if (f.statuses.confusion > 0) statusHtml += `<span class="bg-yellow-500/20 text-yellow-300 border border-yellow-500/30 px-1.5 py-0.5 rounded text-[10px]">🌀混亂(${f.statuses.confusion}T)</span> `;
-                    if (f.statuses.fear > 0) statusHtml += `<span class="bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-1.5 py-0.5 rounded text-[10px]">😱恐懼</span> `;
-                    if (f.statuses.disarm > 0) statusHtml += `<span class="bg-slate-600 text-slate-300 px-1.5 py-0.5 rounded text-[10px]">🚫繳械</span> `;
-                    if (f.statuses.silence > 0) statusHtml += `<span class="bg-violet-500/20 text-violet-300 border border-violet-500/30 px-1.5 py-0.5 rounded text-[10px]">🔇技窮</span> `;
-                    if (f.statuses.weakness > 0) statusHtml += `<span class="bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded text-[10px]">⬇虛弱</span> `;
-                    if (f.statuses.shieldBreak > 0) statusHtml += `<span class="bg-rose-500/20 text-rose-300 px-1.5 py-0.5 rounded text-[10px]">破盾</span> `;
-                    if (f.statuses.fatigue > 0) statusHtml += `<span class="bg-slate-600 text-slate-300 px-1.5 py-0.5 rounded text-[10px]">疲勞</span> `;
-                    if (f.statuses.damageDown > 0) statusHtml += `<span class="bg-slate-600 text-slate-300 px-1.5 py-0.5 rounded text-[10px]">傷害降低</span> `;
-                    if (f.statuses.taunt > 0) statusHtml += `<span class="bg-rose-500/20 text-rose-300 border border-rose-500/30 px-1.5 py-0.5 rounded text-[10px]">🎯嘲諷</span> `;
-
-                    card.innerHTML = `
-                        <div class="flex justify-between items-center text-xs mb-1">
-                            <span class="font-bold ${team === 'alpha' ? 'text-blue-400' : 'text-rose-400'} flex items-center">
-                                ${f.name} ${f.transformed ? '<span class="text-amber-400 text-[10px] ml-1 font-mono">[變身]</span>' : ''}
-                            </span>
-                            <span class="font-mono text-[11px] text-slate-400">${f.hp}/${f.maxHp} HP ${f.lives > 1 ? `<span class="text-rose-400 ml-1">(❤️x${f.lives})</span>` : ''}</span>
-                        </div>
-                        <div class="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-700/50 mb-2">
-                            <div class="h-full ${hpPct > 50 ? 'bg-emerald-500' : (hpPct > 20 ? 'bg-amber-500' : 'bg-rose-600')} transition-all duration-300" style="width: ${hpPct}%"></div>
-                        </div>
-                        <div class="flex justify-between items-center text-[10px] text-slate-400 font-mono">
-                            <span>物:${f.phy} 魔:${f.mag} 防:${f.def} 速:${f.spd}</span>
-                            <span class="text-amber-300 font-semibold truncate max-w-[120px]">${f.intrinsicSkill}</span>
-                        </div>
-                        ${statusHtml ? `<div class="mt-2 flex flex-wrap gap-1">${statusHtml}</div>` : ''}
-                    `;
+            ['alpha','beta'].forEach(team=>{
+                const container=document.getElementById(`${team}-fighter-cards`);
+                if(!container)return;
+                container.innerHTML='';
+                battleState[team].forEach(f=>{
+                    const hpPct=Math.max(0,Math.min(100,(f.hp/f.maxHp)*100)),card=document.createElement('div');
+                    card.className=`p-3 rounded-xl border card-hover shadow ${f.hp<=0?'bg-slate-900/40 border-slate-800 opacity-50':(team==='alpha'?'bg-slate-800/90 border-blue-500/40':'bg-slate-800/90 border-rose-500/40')}`;
+                    card.innerHTML=`
+                        <div class="flex justify-between items-center text-xs mb-1"><span class="font-bold ${team==='alpha'?'text-blue-400':'text-rose-400'}">${f.displayName||f.name} ${f.transformed?'<span class="text-amber-400 text-[10px]">[\u8b8a\u8eab]</span>':''}</span><span class="font-mono text-[11px] text-slate-400">${f.hp}/${f.maxHp} HP ${f.lives>1?`(\u2764\ufe0fx${f.lives})`:''}</span></div>
+                        <div class="w-full bg-slate-950 rounded-full h-2 overflow-hidden mb-2"><div class="h-full ${hpPct>50?'bg-emerald-500':hpPct>20?'bg-amber-500':'bg-rose-600'}" style="width:${hpPct}%"></div></div>
+                        <div class="flex justify-between text-[10px] text-slate-400 font-mono"><span>\u7269:${f.phy} \u9b54:${f.mag} \u9632:${f.def} \u901f:${f.spd}</span><span class="text-amber-300 truncate max-w-[120px]">${f.intrinsicSkill}</span></div>
+                        <div class="mt-2 flex flex-wrap gap-1">${renderFighterStateBadges(f)}</div>
+                        ${renderFighterCounters(f)}${renderFighterProgress(f)}`;
                     container.appendChild(card);
                 });
             });
