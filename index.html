@@ -34,7 +34,7 @@
                 <div class="flex items-center space-x-3">
                     <i class="fa-solid fa-gamepad text-amber-400 text-2xl font-bold"></i>
                     <span class="font-extrabold text-xl tracking-wider text-amber-400">《偉大計劃》對戰模擬器</span>
-                    <span class="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full hidden sm:inline-block">v2.2 介面分頁版</span>
+                    <span class="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full hidden sm:inline-block">v1.0</span>
                 </div>
                 <nav class="flex space-x-2">
                     <button id="nav-setup" onclick="switchTab('setup')" class="px-4 py-2 rounded-lg text-sm font-bold bg-amber-500 text-slate-950 transition flex items-center">
@@ -56,6 +56,20 @@
 
         <!-- Tab 1: Character Selection Page (選角介面) -->
         <div id="tab-setup" class="space-y-6">
+            <section class="bg-slate-800 rounded-xl p-5 border border-amber-500/30 shadow-lg">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <h2 class="font-extrabold text-amber-400"><i class="fa-solid fa-scroll mr-2"></i>更新日誌</h2>
+                    <span class="text-xs font-bold rounded-full px-3 py-1 bg-amber-500/15 text-amber-300 border border-amber-500/30">目前版本 v1.0</span>
+                </div>
+                <article class="bg-slate-900/70 rounded-lg p-4 border border-slate-700">
+                    <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v1.0</span><span class="text-xs text-slate-500">初始版本紀錄</span></div>
+                    <ul class="list-disc list-inside space-y-1 text-sm text-slate-300">
+                        <li>建立角色選擇、1v1／3v3／5v5 對戰與即時戰鬥系統。</li>
+                        <li>提供角色圖鑑、通用技能庫及戰鬥紀錄。</li>
+                        <li>加入戰後輸出、承受傷害與生命值變化結算。</li>
+                    </ul>
+                </article>
+            </section>
             <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 shadow-xl space-y-6">
                 
                 <!-- Setup Controls Header -->
@@ -193,6 +207,25 @@
             </div>
         </div>
 
+        <!-- Battle Results -->
+        <section id="battle-results" class="hidden space-y-5">
+            <div class="bg-slate-800 rounded-xl p-5 border border-amber-500/30 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div><h2 class="text-xl font-extrabold text-amber-400"><i class="fa-solid fa-chart-column mr-2"></i>戰鬥結算</h2><p id="battle-result-summary" class="text-sm text-slate-400 mt-1"></p></div>
+                    <button onclick="switchTab('setup')" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-sm">返回陣容設定</button>
+                </div>
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                    <div class="bg-slate-900/70 rounded-xl p-4 border border-slate-700"><h3 class="font-bold text-blue-300 mb-3">角色輸出傷害</h3><div id="damage-dealt-chart" class="space-y-3"></div></div>
+                    <div class="bg-slate-900/70 rounded-xl p-4 border border-slate-700"><h3 class="font-bold text-rose-300 mb-3">角色承受傷害</h3><div id="damage-taken-chart" class="space-y-3"></div></div>
+                </div>
+                <div class="bg-slate-900/70 rounded-xl p-4 border border-slate-700 mt-5">
+                    <div class="flex flex-wrap justify-between items-center gap-3 mb-3"><div><h3 class="font-bold text-emerald-300">生命值變化（每回合）</h3><p class="text-xs text-slate-500 mt-1">勾選角色即可顯示或隱藏折線；縱軸為最大生命值百分比。</p></div><span class="text-xs text-slate-500">0% ～ 100%</span></div>
+                    <div id="hp-chart-selectors" class="flex flex-wrap gap-2 mb-4"></div><div id="hp-history-chart" class="overflow-x-auto"></div>
+                </div>
+                <div class="bg-slate-900/70 rounded-xl p-4 border border-slate-700 mt-5"><h3 class="font-bold text-slate-200 mb-3">陣亡回合</h3><div id="death-round-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div></div>
+            </div>
+        </section>
+
         <!-- Tab 3: Codex & Skills -->
         <div id="tab-codex" class="hidden space-y-6">
             <div class="bg-slate-800 rounded-xl p-4 border border-slate-700 flex flex-wrap items-center justify-between gap-4">
@@ -203,6 +236,7 @@
                 <input type="text" id="codex-search" oninput="renderCodex()" placeholder="搜尋角色/技能名稱或效果..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500 w-64">
             </div>
 
+            <p id="codex-count" class="text-xs text-slate-500"></p>
             <div id="codex-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
@@ -445,6 +479,9 @@
         let timerId = null;
         let battleSpeed = 500;
         let battleLogEl = null;
+        let activeCodexTab = "chars";
+        let hpChartSelection = null;
+        const CHART_COLORS = ["#60a5fa","#fb7185","#34d399","#fbbf24","#a78bfa","#22d3ee","#f97316","#e879f9","#a3e635","#cbd5e1"];
 
         let battleState = {
             round: 1,
@@ -452,7 +489,8 @@
             fighters: [],
             alpha: [],
             beta: [],
-            cardCounters: { hearts: 0, spades: 0, diamonds: 0, clubs: 0 }
+            cardCounters: { hearts: 0, spades: 0, diamonds: 0, clubs: 0 },
+            resultShown: false
         };
 
         // Initialize Page
@@ -631,7 +669,8 @@
                 hp:maxHp,maxHp,lives:hasTwoLives?2:(hasShield||charObj.name==="梁念容LV.999"?10:1),
                 transformed:false,tauntStacks:0,statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0,speedDown:0},
                 crown:0,strongAttack:0,baseDamageMult:1,pendingLethalImmune:genericSkillName==="我是L",usedLethalGuard:false,damageTakenSinceL:0,allInTriggered:false,
-                roundsInBattle:0,_deathResolved:false,_lunaTransferred:false,_damageDealt:0,_roundCounterTriggered:false,
+                roundsInBattle:0,_deathResolved:false,_lunaTransferred:false,_damageDealt:0,_totalDamageDealt:0,_totalDamageTaken:0,
+                deathRound:null,hpHistory:[{round:0,pct:100}],_lastRecordedRound:0,_roundCounterTriggered:false,
                 _burnSourcePower:0,_babySummoned:false,formName:null};
         }
         function initializeSpecialFighterState(f){if(!f)return f;if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer")||hasSkillTrait(f,"damageControlImmunity"))f.statuses.taunt=999;if(f.name==="我是L"||f.genericSkill==="我是L"){f.pendingLethalImmune=true;f.usedLethalGuard=false;}return f;}
@@ -646,6 +685,9 @@
             battleState.beta = [];
             battleState.cardCounters = { hearts: 0, spades: 0, diamonds: 0, clubs: 0 };
             battleState.activeCharacterTurn = null;
+            battleState.resultShown = false;
+            hpChartSelection = null;
+            document.getElementById("battle-results").classList.add("hidden");
 
             for (let i = 0; i < currentMode; i++) {
                 const aName = document.getElementById(`alpha-char-${i}`).value;
@@ -803,7 +845,7 @@
                 if(hasSkillTrait(f,"twoLivesPresident")){f.phy*=2;f.formName="中華民國總統";f.displayName=f.name+"（中華民國總統形態）";enemiesOf(f).forEach(e=>addStatus(e,"disarm",1,99,f));logMsg(`  <span class="text-amber-300 font-bold">👑 ${f.name} 發動繼承的總統形態技能，物攻翻倍，敵方全體繳械！</span>`);}return false;}
             if(f._deathResolved)return true;
             const lunaCanTransfer=hasSkillTrait(f,"lunaTransfer")&&canActivateSkill(f,false);
-            f.hp=0;f._deathResolved=true;ALL_STATUS_KEYS.forEach(k=>{if(f.statuses[k]!==undefined)f.statuses[k]=0;});
+            f.hp=0;f._deathResolved=true;f.deathRound=battleState.round||1;ALL_STATUS_KEYS.forEach(k=>{if(f.statuses[k]!==undefined)f.statuses[k]=0;});
             logMsg(`  <span class="text-rose-500 font-bold">💀 ${f.displayName||f.name} 陣亡！${reason?`（${reason}）`:""}</span>`);
             if(lunaCanTransfer)transferLunaInheritance(f);return true;
         }
@@ -905,8 +947,9 @@
             if(Number.isFinite(opts.multiplier)&&opts.multiplier>0)finalDmg=Math.floor(finalDmg*opts.multiplier);
             if(Number.isFinite(opts.maxDamage)&&opts.maxDamage>=0)finalDmg=Math.min(finalDmg,opts.maxDamage);
             if(defender.pendingLethalImmune&&canActivateSkill(defender,false)&&finalDmg>=defender.hp){defender.pendingLethalImmune=false;defender.usedLethalGuard=true;if(defender.pendingLethalFullHeal)defender.hp=defender.maxHp;defender.pendingLethalFullHeal=false;return 0;}
-            defender.hp-=finalDmg;const dt=defender.team==="alpha"?battleState.alpha:battleState.beta;dt._roundDamage=(dt._roundDamage||0)+finalDmg;
-            if(attacker){const at=attacker.team==="alpha"?battleState.alpha:battleState.beta;at._roundDamageDealt=(at._roundDamageDealt||0)+finalDmg;attacker._damageDealt=(attacker._damageDealt||0)+finalDmg;}
+            defender.hp-=finalDmg;defender._totalDamageTaken=(defender._totalDamageTaken||0)+finalDmg;
+            const dt=defender.team==="alpha"?battleState.alpha:battleState.beta;dt._roundDamage=(dt._roundDamage||0)+finalDmg;
+            if(attacker){const at=attacker.team==="alpha"?battleState.alpha:battleState.beta;at._roundDamageDealt=(at._roundDamageDealt||0)+finalDmg;attacker._damageDealt=(attacker._damageDealt||0)+finalDmg;attacker._totalDamageDealt=(attacker._totalDamageDealt||0)+finalDmg;}
             logMsg("  💥 "+(attacker?(attacker.displayName||attacker.name):"環境")+" 對 "+(defender.displayName||defender.name)+" 造成 "+finalDmg+" 點"+dmgType+"！");
             triggerPassiveSkills("damaged",attacker,defender,{damage:finalDmg});checkKamenRiderCounters(defender,battleState,attacker);
             if(hasSkillTrait(defender,"bambooSpread")&&canActivateSkill(defender,false)&&!opts.skipBambooSpread&&finalDmg>=500&&defender.hp>0&&attacker&&attacker.hp>0){
@@ -1021,7 +1064,7 @@
             if(isGameOver()){checkGameOver();return;}if(!battleState.turnQueue)battleState.turnQueue=[];
             const startRound=()=>{logMsg(`<span class="text-slate-400 font-bold">--- 第 ${battleState.round} 回合開始 ---</span>`);processStartOfRoundSkills();battleState.turnQueue=battleState.fighters.filter(f=>f.hp>0).sort((a,b)=>b.spd-a.spd).map(f=>f.id);battleState.turnIndex=0;};
             if(!battleState.roundStarted){battleState.roundStarted=true;battleState.round=1;startRound();}
-            else if(battleState.turnIndex>=battleState.turnQueue.length){processEndOfRoundSkills();if(isGameOver()){checkGameOver();return;}battleState.round++;battleState.alpha._roundDamage=0;battleState.beta._roundDamage=0;battleState.alpha._roundDamageDealt=0;battleState.beta._roundDamageDealt=0;battleState.fighters.forEach(f=>{f._roundCounterTriggered=false;f._damageDealt=0;});startRound();}
+            else if(battleState.turnIndex>=battleState.turnQueue.length){recordBattleRoundSnapshot();processEndOfRoundSkills();if(isGameOver()){checkGameOver();return;}battleState.round++;battleState.alpha._roundDamage=0;battleState.beta._roundDamage=0;battleState.alpha._roundDamageDealt=0;battleState.beta._roundDamageDealt=0;battleState.fighters.forEach(f=>{f._roundCounterTriggered=false;f._damageDealt=0;});startRound();}
             if(isGameOver()){checkGameOver();return;}const id=battleState.turnQueue[battleState.turnIndex++],fighter=battleState.fighters.find(f=>f.id===id);if(fighter&&fighter.hp>0)executeFighterTurn(fighter);renderFighterCards();checkGameOver();
         }
         function processStartOfRoundSkills(){
@@ -1489,19 +1532,71 @@
             return !alphaAlive || !betaAlive;
         }
 
+        function recordBattleRoundSnapshot(){
+            if(!battleState.fighters?.length)return;
+            const round=Math.max(0,battleState.round||0);
+            battleState.fighters.forEach(f=>{
+                if(!Array.isArray(f.hpHistory))f.hpHistory=[{round:0,pct:100}];
+                const point={round,pct:Math.round(Math.max(0,Math.min(100,(f.hp/Math.max(1,f.maxHp))*100))*10)/10};
+                if(f._lastRecordedRound===round&&f.hpHistory.length)f.hpHistory[f.hpHistory.length-1]=point;
+                else{f.hpHistory.push(point);f._lastRecordedRound=round;}
+            });
+        }
+        function renderDamageBars(containerId,metric,color){
+            const el=document.getElementById(containerId);if(!el)return;
+            const fighters=battleState.fighters.filter(f=>!f.isSummon);
+            const value=f=>Math.max(0,Number(metric==="dealt"?f._totalDamageDealt:f._totalDamageTaken)||0);
+            const max=Math.max(1,...fighters.map(value));
+            el.innerHTML=[...fighters].sort((a,b)=>value(b)-value(a)).map(f=>`
+                <div class="space-y-1"><div class="flex justify-between gap-3 text-xs"><span class="truncate ${f.team==="alpha"?"text-blue-300":"text-rose-300"}">${escapeHtml(f.displayName||f.name)} <span class="text-slate-500">(${f.team==="alpha"?"藍方":"紅方"})</span></span><b class="font-mono text-slate-200">${value(f).toLocaleString()}</b></div>
+                <div class="h-3 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full" style="width:${(value(f)/max*100).toFixed(2)}%;background:${color}"></div></div></div>`).join("")||'<p class="text-sm text-slate-500">沒有可顯示的角色數據</p>';
+        }
+        function toggleHpSeries(id,checked){
+            if(!hpChartSelection)hpChartSelection=new Set(battleState.fighters.filter(f=>!f.isSummon).map(f=>f.id));
+            if(checked)hpChartSelection.add(id);else hpChartSelection.delete(id);
+            renderHpHistoryChart();
+        }
+        function renderHpHistoryChart(){
+            const selector=document.getElementById("hp-chart-selectors"),chart=document.getElementById("hp-history-chart");
+            if(!selector||!chart)return;
+            const fighters=battleState.fighters.filter(f=>!f.isSummon);
+            if(!hpChartSelection)hpChartSelection=new Set(fighters.map(f=>f.id));
+            selector.innerHTML=fighters.map((f,i)=>`
+                <label class="inline-flex items-center gap-1.5 text-xs rounded-lg px-2 py-1 bg-slate-800 border border-slate-700 cursor-pointer"><input type="checkbox" ${hpChartSelection.has(f.id)?"checked":""} onchange="toggleHpSeries('${f.id}',this.checked)" class="accent-amber-400"><span style="color:${CHART_COLORS[i%CHART_COLORS.length]}">${escapeHtml(f.displayName||f.name)}</span></label>`).join("");
+            const selected=fighters.filter(f=>hpChartSelection.has(f.id));
+            if(!selected.length){chart.innerHTML='<p class="text-sm text-slate-500 py-8 text-center">請至少勾選一位角色。</p>';return;}
+            const maxRound=Math.max(1,...fighters.flatMap(f=>(f.hpHistory||[]).map(p=>p.round)));
+            const W=Math.max(560,Math.min(1000,120+maxRound*64)),H=300,left=48,right=18,top=16,bottom=38,plotW=W-left-right,plotH=H-top-bottom;
+            const x=r=>left+(r/maxRound)*plotW,y=p=>top+((100-p)/100)*plotH;
+            let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:560px" role="img" aria-label="各角色每回合生命值百分比折線圖">`;
+            [0,25,50,75,100].forEach(v=>{const yy=y(v);svg+=`<line x1="${left}" y1="${yy}" x2="${W-right}" y2="${yy}" stroke="#334155" stroke-dasharray="4 4"/><text x="${left-8}" y="${yy+4}" fill="#94a3b8" font-size="11" text-anchor="end">${v}%</text>`;});
+            for(let r=0;r<=maxRound;r++){const xx=x(r);svg+=`<text x="${xx}" y="${H-12}" fill="#94a3b8" font-size="11" text-anchor="middle">${r===0?"準備":r}</text>`;}
+            selected.forEach(f=>{
+                const color=CHART_COLORS[fighters.indexOf(f)%CHART_COLORS.length],points=f.hpHistory||[{round:0,pct:100}],last=points[points.length-1],extended=points.slice();
+                if(last&&last.round<maxRound)extended.push({round:maxRound,pct:last.pct});
+                svg+=`<polyline points="${extended.map(p=>`${x(p.round)},${y(p.pct)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+                extended.forEach(p=>{svg+=`<circle cx="${x(p.round)}" cy="${y(p.pct)}" r="3.2" fill="${color}"/>`;});
+            });
+            svg+="</svg>";chart.innerHTML=svg;
+        }
+        function renderBattleResults(){
+            const panel=document.getElementById("battle-results");if(!panel)return;
+            const aa=battleState.alpha.some(f=>f.hp>0),ba=battleState.beta.some(f=>f.hp>0),summary=aa&&!ba?"藍方 Alpha 獲勝":!aa&&ba?"紅方 Beta 獲勝":"雙方同歸於盡，平手";
+            document.getElementById("battle-result-summary").textContent=`${summary}，共進行至第 ${battleState.round||1} 回合。`;
+            renderDamageBars("damage-dealt-chart","dealt","#60a5fa");renderDamageBars("damage-taken-chart","taken","#fb7185");renderHpHistoryChart();
+            document.getElementById("death-round-summary").innerHTML=battleState.fighters.filter(f=>!f.isSummon).map(f=>`<div class="rounded-lg bg-slate-800 border border-slate-700 p-3 flex justify-between gap-2 text-sm"><span class="truncate">${escapeHtml(f.displayName||f.name)}</span><b class="${f.deathRound===null?"text-emerald-300":"text-rose-300"}">${f.deathRound===null?"未陣亡":`第 ${f.deathRound} 回合`}</b></div>`).join("");
+            panel.classList.remove("hidden");
+        }
         function checkGameOver() {
-            const alphaAlive = battleState.alpha.some(f => f.hp > 0);
-            const betaAlive = battleState.beta.some(f => f.hp > 0);
-
-            if (!alphaAlive || !betaAlive) {
-                if (timerId) clearInterval(timerId);
-                if (alphaAlive && !betaAlive) {
-                    logMsg(`<div class="p-2 bg-blue-900/50 border border-blue-500 text-blue-300 font-bold text-center rounded mt-2">🏆 藍方 Alpha 隊伍 獲得最終勝利！</div>`);
-                } else if (!alphaAlive && betaAlive) {
-                    logMsg(`<div class="p-2 bg-rose-900/50 border border-rose-500 text-rose-300 font-bold text-center rounded mt-2">🏆 紅方 Beta 隊伍 獲得最終勝利！</div>`);
-                } else {
-                    logMsg(`<div class="p-2 bg-slate-800 border border-slate-600 text-slate-300 font-bold text-center rounded mt-2">🤝 雙方同歸於盡，平手！</div>`);
-                }
+            const alphaAlive=battleState.alpha.some(f=>f.hp>0),betaAlive=battleState.beta.some(f=>f.hp>0);
+            if(!alphaAlive||!betaAlive){
+                if(timerId)clearInterval(timerId);
+                if(battleState.resultShown)return;
+                battleState.resultShown=true;recordBattleRoundSnapshot();
+                if(alphaAlive&&!betaAlive)logMsg(`<div class="p-2 bg-blue-900/50 border border-blue-500 text-blue-300 font-bold text-center rounded mt-2">🏆 藍方 Alpha 隊伍 獲得最終勝利！</div>`);
+                else if(!alphaAlive&&betaAlive)logMsg(`<div class="p-2 bg-rose-900/50 border border-rose-500 text-rose-300 font-bold text-center rounded mt-2">🏆 紅方 Beta 隊伍 獲得最終勝利！</div>`);
+                else logMsg(`<div class="p-2 bg-slate-800 border border-slate-600 text-slate-300 font-bold text-center rounded mt-2">🤝 雙方同歸於盡，平手！</div>`);
+                renderBattleResults();
             }
         }
 
@@ -1529,34 +1624,35 @@
             if (isAutoPlay) runBattleLoop();
         }
 
-        // Codex Rendering
-        function renderCodex() {
-            const container = document.getElementById('codex-grid');
-            if (!container) return;
-            const search = document.getElementById('codex-search').value.toLowerCase();
-            container.innerHTML = '';
-
-            RAW_CHARACTERS.filter(c => c.name.toLowerCase().includes(search) || c.desc.toLowerCase().includes(search)).forEach(c => {
-                const card = document.createElement('div');
-                card.className = "bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2 card-hover shadow";
-                card.innerHTML = `
-                    <div class="flex justify-between items-center border-b border-slate-700 pb-2">
-                        <span class="font-bold text-amber-400">${c.name}</span>
-                        <span class="text-xs bg-slate-700 px-2 py-0.5 rounded text-slate-300">${c.role}</span>
-                    </div>
-                    <div class="grid grid-cols-4 gap-1 text-center text-xs font-mono bg-slate-900 p-2 rounded">
-                        <div>物:${c.phy}</div><div>魔:${c.mag}</div><div>防:${c.def}</div><div>速:${c.spd}</div>
-                    </div>
-                    <div class="text-xs text-slate-300"><span class="text-amber-300 font-bold">天生技: ${c.skill}</span> (${c.trigger})</div>
-                    <div class="text-xs text-slate-400">${c.desc}</div>
-                `;
+        function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+        // 圖鑑直接讀取戰鬥使用的同一份資料表，避免圖鑑與實際選角資料分岔。
+        function renderCodex(){
+            const container=document.getElementById("codex-grid");if(!container)return;
+            const search=(document.getElementById("codex-search")?.value||"").trim().toLocaleLowerCase(),charsTab=activeCodexTab==="chars";
+            const source=charsTab?RAW_CHARACTERS:RAW_SKILLS;
+            const filtered=source.filter(item=>[item.name,item.desc,item.skill,item.role,item.trigger,item.ctrl].filter(Boolean).join(" ").toLocaleLowerCase().includes(search));
+            container.innerHTML="";
+            document.getElementById("codex-count").textContent=charsTab?`顯示 ${filtered.length} / ${RAW_CHARACTERS.length} 位角色`:`顯示 ${filtered.length} / ${RAW_SKILLS.length} 項技能（含「無額外通用技能」選項）`;
+            filtered.forEach(item=>{
+                const card=document.createElement("article");card.className="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-3 card-hover shadow";
+                if(charsTab)card.innerHTML=`
+                    <div class="flex justify-between items-center gap-2 border-b border-slate-700 pb-2"><span class="font-bold text-amber-400">${escapeHtml(item.name)}</span><span class="text-xs bg-slate-700 px-2 py-0.5 rounded text-slate-300">${escapeHtml(item.role)}</span></div>
+                    <div class="grid grid-cols-4 gap-1 text-center text-xs font-mono bg-slate-900 p-2 rounded"><div>物攻 <b>${item.phy}</b></div><div>魔攻 <b>${item.mag}</b></div><div>防禦 <b>${item.def}</b></div><div>速度 <b>${item.spd}</b></div></div>
+                    <div class="text-xs text-slate-300"><span class="text-amber-300 font-bold">天生技能：</span>${escapeHtml(item.skill)}</div>
+                    <div class="flex flex-wrap gap-2 text-[11px]"><span class="rounded bg-slate-900 px-2 py-1 text-sky-300">發動：${escapeHtml(item.trigger)}</span><span class="rounded bg-slate-900 px-2 py-1 text-rose-300">控制：${escapeHtml(item.ctrl||"無")}</span></div>
+                    <p class="text-xs leading-relaxed text-slate-400">${escapeHtml(item.desc)}</p>`;
+                else card.innerHTML=`
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-700 pb-2"><span class="font-bold text-amber-300">${escapeHtml(item.name)}</span><span class="text-xs rounded bg-slate-700 px-2 py-1 text-slate-300">${escapeHtml(item.trigger||"未標示")}</span></div>
+                    <p class="text-sm leading-relaxed text-slate-300">${escapeHtml(item.desc||"此技能尚未填寫效果說明。")}</p>`;
                 container.appendChild(card);
             });
+            document.getElementById("subnav-chars").textContent=`角色圖鑑 (${RAW_CHARACTERS.length})`;
+            document.getElementById("subnav-skills").textContent=`通用技能庫 (${RAW_SKILLS.length})`;
         }
-
-        function switchCodexSubTab(tab) {
-            document.getElementById('subnav-chars').className = tab === 'chars' ? "px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950" : "px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-300";
-            document.getElementById('subnav-skills').className = tab === 'skills' ? "px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950" : "px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-300";
+        function switchCodexSubTab(tab){
+            activeCodexTab=tab;
+            document.getElementById("subnav-chars").className=tab==="chars"?"px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950":"px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-300";
+            document.getElementById("subnav-skills").className=tab==="skills"?"px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950":"px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-300";
             renderCodex();
         }
     </script>
