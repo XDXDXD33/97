@@ -64,9 +64,10 @@
                 <article class="bg-slate-900/70 rounded-lg p-4 border border-slate-700">
                     <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v1.0</span><span class="text-xs text-slate-500">初始版本紀錄</span></div>
                     <ul class="list-disc list-inside space-y-1 text-sm text-slate-300">
-                        <li>建立角色選擇、1v1／3v3／5v5 對戰與即時戰鬥系統。</li>
-                        <li>提供角色圖鑑、通用技能庫及戰鬥紀錄。</li>
-                        <li>加入戰後輸出、承受傷害與生命值變化結算。</li>
+                        <li>收錄角色 42 名（表單 41 名＋新增真龍天子唐新民 1 名），角色資料與選角共用同一份資料表。</li>
+                        <li>收錄通用技能 43 項，另提供「無額外通用技能」選項；圖鑑可搜尋角色與技能。</li>
+                        <li>提供 1v1／3v3／5v5 對戰、即時戰鬥及戰後結算。</li>
+                        <li>戰後顯示角色輸出與承傷長條圖、可勾選角色的生命值百分比折線圖，以及陣亡回合。</li>
                     </ul>
                 </article>
             </section>
@@ -231,7 +232,7 @@
             <div class="bg-slate-800 rounded-xl p-4 border border-slate-700 flex flex-wrap items-center justify-between gap-4">
                 <div class="flex space-x-2">
                     <button onclick="switchCodexSubTab('chars')" id="subnav-chars" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">角色圖鑑 (42)</button>
-                    <button onclick="switchCodexSubTab('skills')" id="subnav-skills" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-300">通用技能庫 (44)</button>
+                    <button onclick="switchCodexSubTab('skills')" id="subnav-skills" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-300">通用技能庫 (43)</button>
                 </div>
                 <input type="text" id="codex-search" oninput="renderCodex()" placeholder="搜尋角色/技能名稱或效果..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500 w-64">
             </div>
@@ -948,11 +949,13 @@
             if(Number.isFinite(opts.multiplier)&&opts.multiplier>0)finalDmg=Math.floor(finalDmg*opts.multiplier);
             if(Number.isFinite(opts.maxDamage)&&opts.maxDamage>=0)finalDmg=Math.min(finalDmg,opts.maxDamage);
             if(defender.pendingLethalImmune&&canActivateSkill(defender,false)&&finalDmg>=defender.hp){defender.pendingLethalImmune=false;defender.usedLethalGuard=true;if(defender.pendingLethalFullHeal)defender.hp=defender.maxHp;defender.pendingLethalFullHeal=false;return 0;}
-            defender.hp-=finalDmg;defender._totalDamageTaken=(defender._totalDamageTaken||0)+finalDmg;
-            const dt=defender.team==="alpha"?battleState.alpha:battleState.beta;dt._roundDamage=(dt._roundDamage||0)+finalDmg;
-            if(attacker){const at=attacker.team==="alpha"?battleState.alpha:battleState.beta;at._roundDamageDealt=(at._roundDamageDealt||0)+finalDmg;attacker._damageDealt=(attacker._damageDealt||0)+finalDmg;attacker._totalDamageDealt=(attacker._totalDamageDealt||0)+finalDmg;}
-            logMsg("  💥 "+(attacker?(attacker.displayName||attacker.name):"環境")+" 對 "+(defender.displayName||defender.name)+" 造成 "+finalDmg+" 點"+dmgType+"！");
-            triggerPassiveSkills("damaged",attacker,defender,{damage:finalDmg});checkKamenRiderCounters(defender,battleState,attacker);
+            // 統計實際扣除的生命值，不把超過當前生命值的溢傷灌進輸出/承傷榜。
+            const appliedDmg=Math.min(finalDmg,Math.max(0,defender.hp));
+            defender.hp-=finalDmg;defender._totalDamageTaken=(defender._totalDamageTaken||0)+appliedDmg;
+            const dt=defender.team==="alpha"?battleState.alpha:battleState.beta;dt._roundDamage=(dt._roundDamage||0)+appliedDmg;
+            if(attacker){const at=attacker.team==="alpha"?battleState.alpha:battleState.beta;at._roundDamageDealt=(at._roundDamageDealt||0)+appliedDmg;attacker._damageDealt=(attacker._damageDealt||0)+appliedDmg;attacker._totalDamageDealt=(attacker._totalDamageDealt||0)+appliedDmg;}
+            logMsg("  💥 "+(attacker?(attacker.displayName||attacker.name):"環境")+" 對 "+(defender.displayName||defender.name)+" 造成 "+appliedDmg+" 點"+dmgType+"！");
+            triggerPassiveSkills("damaged",attacker,defender,{damage:appliedDmg});checkKamenRiderCounters(defender,battleState,attacker);
             if(hasSkillTrait(defender,"bambooSpread")&&canActivateSkill(defender,false)&&!opts.skipBambooSpread&&finalDmg>=500&&defender.hp>0&&attacker&&attacker.hp>0){
                 const spreadDamage=Math.floor(finalDmg*0.3);
                 dealRaw(defender,attacker,spreadDamage,"蔓延反擊",{ignoreDefense:true,skipBambooSpread:true});
@@ -1633,7 +1636,7 @@
             const source=charsTab?RAW_CHARACTERS:RAW_SKILLS;
             const filtered=source.filter(item=>[item.name,item.desc,item.skill,item.role,item.trigger,item.ctrl].filter(Boolean).join(" ").toLocaleLowerCase().includes(search));
             container.innerHTML="";
-            document.getElementById("codex-count").textContent=charsTab?`顯示 ${filtered.length} / ${RAW_CHARACTERS.length} 位角色`:`顯示 ${filtered.length} / ${RAW_SKILLS.length} 項技能（含「無額外通用技能」選項）`;
+            document.getElementById("codex-count").textContent=charsTab?`顯示 ${filtered.length} / ${RAW_CHARACTERS.length} 位角色`:`顯示 ${filtered.length} / ${RAW_SKILLS.filter(item=>item.name!=="無額外通用技能").length} 項通用技能（另有「無額外通用技能」選項）`;
             filtered.forEach(item=>{
                 const card=document.createElement("article");card.className="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-3 card-hover shadow";
                 if(charsTab)card.innerHTML=`
@@ -1648,7 +1651,7 @@
                 container.appendChild(card);
             });
             document.getElementById("subnav-chars").textContent=`角色圖鑑 (${RAW_CHARACTERS.length})`;
-            document.getElementById("subnav-skills").textContent=`通用技能庫 (${RAW_SKILLS.length})`;
+            document.getElementById("subnav-skills").textContent=`通用技能庫 (${RAW_SKILLS.filter(item=>item.name!=="無額外通用技能").length})`;
         }
         function switchCodexSubTab(tab){
             activeCodexTab=tab;
