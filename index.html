@@ -238,7 +238,8 @@
             { name: "防禦盾", role: "坦克", phy: 10, mag: 0, def: 10, spd: 0, skill: "防禦盾10%", trigger: "被動", desc: "受傷8倍、獲得嘲諷；血量固定100但擁有10條命", ctrl: "嘲諷" },
             { name: "雙層嘲諷戰士修正版", role: "全能", phy: 3, mag: 8, def: 9, spd: 1, skill: "雙層嘲諷魔法修正版", trigger: "主動", desc: "60%機率發動；施加嘲諷與恐懼；雙層時造成800%魔攻基準傷害、奪取50%物攻與魔攻並施加混亂", ctrl: "恐懼/混亂" },
             { name: "柯文哲", role: "輸出", phy: 0, mag: 10, def: 3, spd: 7, skill: "民進黨才是共匪", trigger: "主動", desc: "45%機率發動；造成250%魔攻基準無視防禦傷害，滿2層背信罪觸發監禁2回合", ctrl: "監禁" },
-            { name: "晨晨", role: "回復", phy: 0, mag: 3, def: 7, spd: 10, skill: "靠我力量", trigger: "被動", desc: "我方任一成員受傷時，魔攻提升200並反擊；依反擊傷害回復全隊70%生命、全隊速度提升50%並解除負面", ctrl: "無" },
+            { name: "晨晨", role: "回復", phy: 0, mag: 3, def: 7, spd: 10, skill: "靠我力量", trigger: "被動", desc: "我方任一成員受傷時，魔攻提升2並反擊；全隊各回復反擊實際傷害的15%生命；30%機率使全隊速度提升50%", ctrl: "無" },
+            { name: "真龍天子唐新民", role: "全能", phy: 5, mag: 5, def: 5, spd: 5, skill: "搶救大屯火山", trigger: "回合技", desc: "每回合開始隨機發生：10%大屯火山爆發、20%蜥蜴人入侵、60%締造奇蹟、10%唐新民扛下所有", ctrl: "無" },
             { name: "竹子", role: "輔助", phy: 10, mag: 0, def: 5, spd: 5, skill: "雨後春筍", trigger: "被動", desc: "受到單次500點以上傷害且傷後仍存活時觸發「蔓延」：對攻擊者造成此次實際所受傷害30%的無視防禦傷害，並回復自身200點生命", ctrl: "虛弱" },
             { name: "Chance", role: "全能", phy: 5, mag: 5, def: 5, spd: 5, skill: "叮！up up up", trigger: "回合技", desc: "多項獨立機率效果：傷害、虛弱、嘲諷、追加攻擊、團隊治療與強化，並含極低機率特殊效果", ctrl: "無" },
             { name: "假面騎士Chalice", role: "輸出", phy: 10, mag: 0, def: 5, spd: 5, skill: "Wild Form 狂野型態", trigger: "被動", desc: "受擊累積紅心(13張)變身狂野型態(數值2倍)，解鎖主動技能 Wild Cyclone", ctrl: "無" },
@@ -371,7 +372,7 @@
          * 雙層嘲諷戰士修正版：60%發動；首次魔攻基準×100%，第二層魔攻基準×800%；
          *     每層嘲諷/恐懼1回合；雙層時奪取目標物攻與魔攻各50%，混亂2回合。
          * 柯文哲：45%發動；魔攻基準×250%無視防禦；破盾1回合；背信罪累積2層後監禁2回合。
-         * 晨晨：隊友受傷時魔攻+200；反擊=max(100,魔攻基準)；全隊治療=反擊傷害×70%；全隊速度×1.5。
+         * 晨晨：隊友受傷時魔攻+2並反擊；全隊各治療=反擊實際傷害×15%；30%機率全隊速度×1.5。
          * 竹子：單次實際受傷≥500且傷後存活；反傷=實際受傷×30%(無視防禦)；自身回復200 HP。
          * Chance：獨立判定：25%固定500傷、25%虛弱、15.99%自我嘲諷、10%連續普攻2次、
          *     5%全隊各治療600、5%全隊基礎傷害倍率×2；
@@ -622,13 +623,13 @@
         function createFighter(charObj,genericSkillName,team,id){
             const skillTraits=getCharacterSkillTraits(charObj.name);
             const hasShield=skillTraits.includes("defenseShield"),hasTwoLives=skillTraits.includes("twoLivesPresident");
-            const baseMaxHp=hasShield?100:2000+charObj.def*100;
+            const baseMaxHp=hasShield?100:2000;
             const maxHp=hasTwoLives?Math.floor(baseMaxHp*0.5):baseMaxHp;
             return {id,name:charObj.name,displayName:charObj.name,team,role:charObj.role,phy:charObj.phy,mag:charObj.mag,def:charObj.def,spd:charObj.spd,
                 intrinsicSkill:charObj.skill,intrinsicDesc:charObj.desc,replacedSkillSource:null,skillReplaced:false,genericSkill:genericSkillName,
                 skillTraits,skillCounters:{hearts:0,spades:0,diamonds:0,clubs:0},
                 hp:maxHp,maxHp,lives:hasTwoLives?2:(hasShield||charObj.name==="梁念容LV.999"?10:1),
-                transformed:false,tauntStacks:0,statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0},
+                transformed:false,tauntStacks:0,statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0,speedDown:0},
                 crown:0,strongAttack:0,baseDamageMult:1,pendingLethalImmune:genericSkillName==="我是L",usedLethalGuard:false,damageTakenSinceL:0,allInTriggered:false,
                 roundsInBattle:0,_deathResolved:false,_lunaTransferred:false,_damageDealt:0,_roundCounterTriggered:false,
                 _burnSourcePower:0,_babySummoned:false,formName:null};
@@ -743,7 +744,7 @@
 
 
         // ===== Expanded skill engine helpers =====
-        const STATUS_KEYS = ["burn","imprisoned","fear","weakness","disarm","silence","taunt","shieldBreak","confusion","fatigue","damageDown"];
+        const STATUS_KEYS = ["burn","imprisoned","fear","weakness","disarm","silence","taunt","shieldBreak","confusion","fatigue","damageDown","speedDown"];
         const ALL_STATUS_KEYS = [...STATUS_KEYS,"confidence","damageUp"];
 
         function teamOf(f) {
@@ -777,11 +778,11 @@
         }
         function addStatus(target,key,turns=1,max=99,source=null){
             if(!target||target.hp<=0||!(key in target.statuses))return false;
-            if(hasSkillTrait(target,"damageControlImmunity")&&canActivateSkill(target,true)&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown"].includes(key)&&Math.random()<0.75){logMsg(`  <span class="text-emerald-400">🛡️ ${target.name} 無視了【${key}】效果！</span>`);return false;}
+            if(hasSkillTrait(target,"damageControlImmunity")&&canActivateSkill(target,true)&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown","speedDown"].includes(key)&&Math.random()<0.75){logMsg(`  <span class="text-emerald-400">🛡️ ${target.name} 無視了【${key}】效果！</span>`);return false;}
             const before=target.statuses[key]||0;const effectiveMax=key==="burn"?5:max;target.statuses[key]=Math.min(effectiveMax,before+turns);const applied=target.statuses[key]>before;
             if(key==="taunt"&&source){target._tauntSourceId=source.id;target._tauntSourceTeam=source.team;}
             if(applied&&key==="burn"&&source)target._burnSourcePower=Math.max(target._burnSourcePower||0,Math.max(Number(source.phy)||0,Number(source.mag)||0)*50);
-            if(applied&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown"].includes(key))triggerPassiveSkills("debuff",source,target,{status:key});
+            if(applied&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown","speedDown"].includes(key))triggerPassiveSkills("debuff",source,target,{status:key});
             return applied;
         }
         function addAllNegative(target,turns=1,source=null){
@@ -875,10 +876,11 @@
         }
         function decrementStatusesForFighter(f,snapshot={}) {
             if(!f||f.hp<=0)return;
-            ["imprisoned","fear","weakness","disarm","silence","taunt","shieldBreak","confidence","confusion","damageDown","damageUp","fatigue"].forEach(k=>{
-                if((snapshot[k]||0)>0&&(f.statuses[k]||0)>0){f.statuses[k]=Math.max(0,f.statuses[k]-1);if(k==="taunt"&&f.statuses.taunt<=0){f._tauntSourceId=null;f._tauntSourceTeam=null;}}
+            ["imprisoned","fear","weakness","disarm","silence","taunt","shieldBreak","confidence","confusion","damageDown","damageUp","fatigue","speedDown"].forEach(k=>{
+                if((snapshot[k]||0)>0&&(f.statuses[k]||0)>0){f.statuses[k]=Math.max(0,f.statuses[k]-1);if(k==="taunt"&&f.statuses.taunt<=0){f._tauntSourceId=null;f._tauntSourceTeam=null;}if(k==="speedDown"&&f.statuses.speedDown<=0&&f._speedDownFactor>0){f.spd=Math.round(f.spd/f._speedDownFactor);delete f._speedDownFactor;}}
             });
             if(f._hardControlBuff&&(f.statuses.imprisoned||0)<=0){f.phy=f._hardControlBuff.phy;f.mag=f._hardControlBuff.mag;f._hardControlBuff=null;}
+            if(f.damageBonusTurns>0){f.damageBonusTurns--;if(f.damageBonusTurns<=0){f.damageBonus=0;f.damageBonusTurns=0;}}
         }
 
         function applyDamage(attacker,defender,rawDmg,dmgType,battleState,opts={}){
@@ -887,11 +889,12 @@
             if(hasSkillTrait(defender,"damageControlImmunity")&&canActivateSkill(defender,true)&&Math.random()<0.75)return 0;
             if(defender.genericSkill==="關我屁事阿"&&canActivateSkill(defender,true)&&Math.random()<0.5)return 0;
             let defStat=opts.ignoreDefense?0:(defender.statuses.shieldBreak>0?0:defender.def);
-            let finalDmg=Math.max(20,Math.floor(rawDmg-defStat*15));
+            let finalDmg=Math.max(0,Math.floor(rawDmg-defStat*5));
+            if(finalDmg<=0)return 0;
             if(defender.statuses.fear>0)finalDmg=Math.floor(finalDmg*1.2);
             if(defender.statuses.imprisoned>0)finalDmg=Math.floor(finalDmg*1.3);
             if(attacker){
-                let outgoingMultiplier=Number(attacker.baseDamageMult)||1;
+                let outgoingMultiplier=(Number(attacker.baseDamageMult)||1)*(1+(Number(attacker.damageBonus)||0));
                 if(attacker.statuses.weakness>0)outgoingMultiplier*=0.6;
                 if(attacker.statuses.confidence>0)outgoingMultiplier*=2;
                 if(attacker.statuses.damageUp>0)outgoingMultiplier*=2;
@@ -1252,18 +1255,17 @@
         function executeIntrinsicPassive(f,event,actor,target,context={}){
             if(!f||f.hp<=0)return;
             const owner=f.replacedSkillSource||f.name;
-            if(owner==="晨晨"&&event==="damaged"&&target&&target.team===f.team&&actor&&actor.team!==f.team){
+            if(owner==="晨晨"&&event==="damaged"&&target&&target.team===f.team&&(!actor||actor.team!==f.team)){
                 const turn=battleState.activeCharacterTurn;
                 if(!turn)return;
                 const used=turn.reactionCounts[f.id]||0;
                 if(used>=2)return;
                 turn.reactionCounts[f.id]=used+1;
-                f.mag+=200;
+                f.mag+=2;
                 const enemy=randomAlive(enemiesOf(f));
                 const counterDamage=enemy?dealRaw(f,enemy,Math.max(100,statPower(f,"mag")),"晨晨反擊"):0;
-                if(counterDamage>0)teamOf(f).filter(a=>a.hp>0).forEach(a=>heal(a,Math.floor(counterDamage*0.7),"晨晨"));
-                teamOf(f).filter(a=>a.hp>0).forEach(a=>a.spd=Math.floor(a.spd*1.5));
-                teamOf(f).forEach(a=>STATUS_KEYS.forEach(k=>{if(a.statuses[k]!==undefined)a.statuses[k]=0;}));
+                if(counterDamage>0)teamOf(f).filter(a=>a.hp>0).forEach(a=>heal(a,Math.floor(counterDamage*0.15),"晨晨"));
+                if(Math.random()<0.30)teamOf(f).filter(a=>a.hp>0).forEach(a=>{a.spd=Math.floor(a.spd*1.5);logMsg("  ⚡ 晨晨使 "+a.name+" 速度提升50%！");});
             }
             if(hasSkillTrait(f,"damageControlImmunity")&&event==="damaged"&&target===f)addStatus(f,"taunt",2,99,f);
             if(owner==="受擊嘲諷坦克修正版"&&event==="damaged"&&target===f){f.mag+=context.damage||0;addStatus(f,"taunt",2,99,f);}
@@ -1292,13 +1294,68 @@
             }
         }
 
-                function executeIntrinsicTurnSkill(f) {
+                function applyTimedSpeedDown(target, ratio=0.1, turns=1, source=null){
+            if(!target||target.hp<=0)return false;
+            if(!addStatus(target,"speedDown",turns,99,source))return false;
+            const factor=Math.max(0,1-ratio);
+            target._speedDownFactor=(target._speedDownFactor||1)*factor;
+            target.spd=Math.max(0,Math.floor(target.spd*factor));
+            return true;
+        }
+        function executeTangXinminRoundSkill(f){
+            if(!f||f.hp<=0)return;
+            const roll=Math.random();
+            if(roll<0.10){
+                logMsg("  🌋 真龍天子唐新民遭遇【大屯火山爆發】！");
+                if(Math.random()<0.50){
+                    const target=randomAlive(enemiesOf(f));
+                    if(target){
+                        const damage=(Math.max(0,f.phy)+Math.max(0,f.mag))*25+target.maxHp*0.15;
+                        logMsg("  🏞️ "+f.name+" 發動【我劈你的黃石公園】，對 "+target.name+" 造成真實傷害！");
+                        dealRaw(f,target,damage,"我劈你的黃石公園",{trueDamage:true});
+                    }
+                }else{
+                    logMsg("  🌋 火山爆發波及我方全體！");
+                    teamOf(f).filter(a=>a.hp>0).slice().forEach(a=>dealRaw(f,a,f.maxHp*0.20,"大屯火山爆發物理傷害"));
+                }
+            }else if(roll<0.30){
+                logMsg("  🦎 真龍天子唐新民遭遇【蜥蜴人入侵】！");
+                if(Math.random()<0.80){
+                    const target=randomAlive(enemiesOf(f));
+                    if(target){
+                        dealRaw(f,target,f.maxHp*0.10,"共濟會密報洋流沖走",{trueDamage:true});
+                        if(target.hp>0)addStatus(target,"imprisoned",1,99,f);
+                    }
+                }else{
+                    teamOf(f).filter(a=>a.hp>0).forEach(a=>applyTimedSpeedDown(a,0.10,1,f));
+                    logMsg("  🦎 蜥蜴人入侵使我方全體速度降低10%，持續1回合！");
+                }
+            }else if(roll<0.90){
+                logMsg("  ✨ 真龍天子唐新民【締造奇蹟】！");
+                teamOf(f).filter(a=>a.hp>0).forEach(a=>{
+                    a.spd=Math.floor(a.spd*1.30);
+                    heal(a,a.maxHp*0.20,"締造奇蹟");
+                    a.damageBonus=0.25;
+                    a.damageBonusTurns=2;
+                });
+            }else{
+                logMsg("  🛡️ 真龍天子唐新民【扛下所有】！");
+                teamOf(f).filter(a=>a.hp>0).forEach(a=>heal(a,a.maxHp*0.10,"唐新民扛下所有"));
+                enemiesOf(f).filter(e=>e.hp>0).slice().forEach(e=>{
+                    dealRaw(f,e,e.maxHp*0.05,"唐新民扛下所有真實傷害",{trueDamage:true});
+                    if(e.hp>0)applyTimedSpeedDown(e,0.10,1,f);
+                });
+                dealRaw(f,f,200,"唐新民承受魔法傷害");
+            }
+        }
+        function executeIntrinsicTurnSkill(f) {
             const sourceName = f.replacedSkillSource || f.name;
             // Round-start intrinsic skills that are not generic skills.
             if(sourceName==="魔攻治療支援修正版"){
                 const t=slowestAlly(f); if(t) heal(t,statPower(f,"mag"),"魔攻治療修正版");
             }
             if(sourceName==="t王"){}
+            if(sourceName==="真龍天子唐新民")executeTangXinminRoundSkill(f);
         }
 
 
