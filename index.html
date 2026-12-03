@@ -982,6 +982,10 @@
             // 統計實際扣除的生命值，不把超過當前生命值的溢傷灌進輸出/承傷榜。
             const appliedDmg=Math.min(finalDmg,Math.max(0,defender.hp));
             defender.hp-=finalDmg;defender._totalDamageTaken=(defender._totalDamageTaken||0)+appliedDmg;
+            if(defender.name==="蔣萬安"&&defender.permanentStatuses?.includes("你的市長")){
+                const gained=(1+Math.floor(Math.random()*7))*5;defender.votes=(defender.votes||0)+gained;
+                logMsg("  🗳️【你的市長】觸發！蔣萬安獲得 "+gained+" 張選票，目前 "+defender.votes+" 張。");
+            }
             const dt=defender.team==="alpha"?battleState.alpha:battleState.beta;dt._roundDamage=(dt._roundDamage||0)+appliedDmg;
             if(attacker){const at=attacker.team==="alpha"?battleState.alpha:battleState.beta;at._roundDamageDealt=(at._roundDamageDealt||0)+appliedDmg;attacker._damageDealt=(attacker._damageDealt||0)+appliedDmg;attacker._totalDamageDealt=(attacker._totalDamageDealt||0)+appliedDmg;}
             logMsg("  💥 "+(attacker?(attacker.displayName||attacker.name):"環境")+" 對 "+(defender.displayName||defender.name)+" 造成 "+appliedDmg+" 點"+dmgType+"！");
@@ -1165,6 +1169,29 @@
             if(f.hp<=0)return;
             if((f.statuses.imprisoned||0)>0){logMsg("  🔒 "+f.name+" 處於【監禁】，本回合普攻及所有技能均被封鎖！");return;}
             const sourceName=f.replacedSkillSource||f.name;
+            if(sourceName==="蔣萬安"){
+                f.votes=(f.votes||0)+50;
+                const target=randomAlive(enemiesOf(f));
+                if(target)dealRaw(f,target,f.votes,"跟你講晚安・選票傷害",{ignoreDefense:true});
+                f.votes=Math.max(0,f.votes-25);
+                heal(f,200,"跟你講晚安");
+                logMsg("  🌙 蔣萬安目前剩餘 "+f.votes+" 張選票。");
+                return;
+            }
+            if(sourceName==="沈伯洋"){
+                const target=randomAlive(enemiesOf(f));
+                if(target){
+                    if(Math.random()<0.8){
+                        dealRaw(f,target,f.votes||0,"順起來・出征選票傷害",{ignoreDefense:true});
+                        logMsg("  🌊 沈伯洋出征成功！投入 "+(f.votes||0)+" 張選票。");
+                    }else{
+                        const lost=f.votes||0;f.votes=0;
+                        if((target.votes||0)>0){const transferred=Math.floor(lost*0.1);target.votes+=transferred;logMsg("  🗳️ 沈伯洋敗選，選票歸零；"+target.name+" 獲得 "+transferred+" 張選票。");}
+                        else logMsg("  🗳️ 沈伯洋敗選，選票歸零！");
+                    }
+                }
+                return;
+            }
             if(sourceName==="巧克力"&&!f.chocolateUsed&&canActivateSkill(f,false)){
                 f.chocolateUsed=true;f.hp-=200;addStatus(f,"disarm",1,99,f);addStatus(f,"taunt",1,99,f);
                 if(f.hp<=0){defeatFighter(f,"巧克力技能生命代價",true);return;}
@@ -1223,13 +1250,11 @@
             const special = (name, fn) => { if (sourceName === name) { fn(); return true; } return false; };
 
             if (special("黃宏成台灣阿成世界偉人財神總統",()=>{
-                if(Math.random()<0.6){
-                    const eggTarget=target;
-                    dealRaw(f,eggTarget,statPower(f,"phy")*20,"一定當選・巨蛋",{ignoreDefense:true});
-                    eggTarget.spd=Math.floor(eggTarget.spd*0.8);
-                    if((eggTarget.votes||0)>0)eggTarget.votes=Math.floor(eggTarget.votes*0.9);
-                    logMsg("  🥚 黃宏成拿出一顆很大的蛋砸向 "+eggTarget.name+"！速度降低20%。");
-                }else logMsg("  🥚 黃宏成的巨蛋攻勢未能發動。");
+                const eggTarget=target;
+                dealRaw(f,eggTarget,statPower(f,"phy")*20,"一定當選・巨蛋",{ignoreDefense:true});
+                eggTarget.spd=Math.floor(eggTarget.spd*0.8);
+                if((eggTarget.votes||0)>0)eggTarget.votes=Math.floor(eggTarget.votes*0.9);
+                logMsg("  🥚 黃宏成拿出一顆很大的蛋砸向 "+eggTarget.name+"！速度降低20%。");
             })) return;
 
             if (special("炎拳",()=>{
@@ -1453,27 +1478,7 @@
             }
             if(sourceName==="t王"){}
             if(sourceName==="真龍天子唐新民")executeTangXinminRoundSkill(f);
-            if(sourceName==="蔣萬安"){
-                f.votes=(f.votes||0)+50;
-                const target=randomAlive(enemiesOf(f));
-                if(target)dealRaw(f,target,f.votes,"跟你講晚安・選票傷害",{ignoreDefense:true});
-                f.votes=Math.max(0,f.votes-25);
-                heal(f,200,"跟你講晚安");
-                logMsg("  🌙 蔣萬安目前剩餘 "+f.votes+" 張選票。");
-            }
-            if(sourceName==="沈伯洋"){
-                const target=randomAlive(enemiesOf(f));
-                if(target){
-                    if(Math.random()<0.8){
-                        dealRaw(f,target,f.votes||0,"順起來・出征選票傷害",{ignoreDefense:true});
-                        logMsg("  🌊 沈伯洋出征成功！投入 "+(f.votes||0)+" 張選票。");
-                    }else{
-                        const lost=f.votes||0;f.votes=0;
-                        if((target.votes||0)>0){const transferred=Math.floor(lost*0.1);target.votes+=transferred;logMsg("  🗳️ 沈伯洋敗選，選票歸零；"+target.name+" 獲得 "+transferred+" 張選票。");}
-                        else logMsg("  🗳️ 沈伯洋敗選，選票歸零！");
-                    }
-                }
-            }
+
         }
 
 
