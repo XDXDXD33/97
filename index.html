@@ -887,19 +887,20 @@
             if(hasSkillTrait(defender,"kobeDamageImmunity")&&canActivateSkill(defender,true)&&Math.random()<0.5)return 0;
             if(hasSkillTrait(defender,"damageControlImmunity")&&canActivateSkill(defender,true)&&Math.random()<0.75)return 0;
             if(defender.genericSkill==="關我屁事阿"&&canActivateSkill(defender,true)&&Math.random()<0.5)return 0;
-            let defStat=(opts.trueDamage||opts.ignoreDefense)?0:(defender.statuses.shieldBreak>0?0:defender.def);
-            let finalDmg=Math.max(0,Math.floor(rawDmg-defStat*5));
-            if(finalDmg<=0)return 0;
-            if(defender.statuses.fear>0)finalDmg=Math.floor(finalDmg*1.2);
-            if(defender.statuses.imprisoned>0)finalDmg=Math.floor(finalDmg*1.3);
+            let attackDamage=rawDmg;
             if(attacker){
                 let outgoingMultiplier=(Number(attacker.baseDamageMult)||1)*(1+(Number(attacker.damageBonus)||0));
                 if(attacker.statuses.weakness>0)outgoingMultiplier*=0.6;
                 if(attacker.statuses.confidence>0)outgoingMultiplier*=2;
                 if(attacker.statuses.damageUp>0)outgoingMultiplier*=2;
                 if(attacker.statuses.damageDown>0)outgoingMultiplier*=0.8;
-                finalDmg=Math.floor(finalDmg*outgoingMultiplier);
+                attackDamage=Math.floor(attackDamage*outgoingMultiplier);
             }
+            let defStat=(opts.trueDamage||opts.ignoreDefense)?0:(defender.statuses.shieldBreak>0?0:defender.def);
+            let finalDmg=Math.max(0,Math.floor(attackDamage-defStat*5));
+            if(finalDmg<=0)return 0;
+            if(defender.statuses.fear>0)finalDmg=Math.floor(finalDmg*1.2);
+            if(defender.statuses.imprisoned>0)finalDmg=Math.floor(finalDmg*1.3);
             if(hasSkillTrait(defender,"defenseShield"))finalDmg*=8;
             if(Number.isFinite(opts.multiplier)&&opts.multiplier>0)finalDmg=Math.floor(finalDmg*opts.multiplier);
             if(Number.isFinite(opts.maxDamage)&&opts.maxDamage>=0)finalDmg=Math.min(finalDmg,opts.maxDamage);
