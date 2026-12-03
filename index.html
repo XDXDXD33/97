@@ -252,6 +252,10 @@
     <script>
         // Database definitions
         const RAW_CHARACTERS = [
+            { name: "蔣萬安", role: "全能", phy: 6, mag: 6, def: 6, spd: 6, skill: "跟你講晚安", trigger: "回合技", desc: "永久獲得【你的市長】：受到攻擊時獲得(1~7)×5張選票。每回合獲得50張選票，對隨機敵方造成等同選票數量的傷害，接著減少25張選票並恢復200生命", ctrl: "無" },
+            { name: "沈伯洋", role: "輸出", phy: 7, mag: 7, def: 4, spd: 7, skill: "順起來", trigger: "回合技", desc: "開局使自身及隨機一名隊友永久獲得【滴能兒】。滴能兒造成或受到傷害時20%機率使己方沈伯洋獲得(1~7)×5張選票。每回合隨機出征：80%造成等同自身選票的傷害；20%敗選，選票歸零，若目標有選票則將自身歸零前選票的10%轉給目標", ctrl: "無" },
+            { name: "萊爾校長", role: "輔助", phy: 4, mag: 6, def: 8, spd: 4, skill: "礦工之子", trigger: "被動", desc: "我方角色受到傷害時，20%機率使該次傷害完全無效，並解除該隊友所有負面狀態", ctrl: "淨化" },
+            { name: "黃宏成台灣阿成世界偉人財神總統", role: "輸出", phy: 9, mag: 4, def: 4, spd: 5, skill: "一定當選，已經當選", trigger: "主動", desc: "60%機率拿出一顆很大的蛋砸向敵方，造成自身物理屬性2000%傷害，降低目標20%速度；若目標選票大於0，額外降低其10%選票", ctrl: "減速" },
             { name: "炎拳", role: "輸出", phy: 10, mag: 5, def: 0, spd: 5, skill: "炎拳", trigger: "主動", desc: "自身有焚燒時，65%機率發動自帶技能；使用過後防禦歸零", ctrl: "焚燒" },
             { name: "重裝穿透單位修正版", role: "全能", phy: 9, mag: 0, def: 5, spd: 6, skill: "穿透打擊修正版", trigger: "主動", desc: "45%機率觸發；造成300%物攻基準無視防禦物理傷害，並附加焚燒", ctrl: "焚燒" },
             { name: "t3", role: "輸出", phy: 7, mag: 0, def: 3, spd: 10, skill: "擲骰", trigger: "被動", desc: "普攻時隨機增傷10%~60%。為60%時施加恐懼；為10%或自身受到技窮效果而無法發動時，使我方隨機角色技窮並增傷60%", ctrl: "恐懼" },
@@ -677,7 +681,7 @@
                 hp:maxHp,maxHp,lives:hasTwoLives?2:(hasShield||charObj.name==="梁念容LV.999"?10:1),
                 transformed:false,tauntStacks:0,statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0,speedDown:0},
                 crown:0,strongAttack:0,baseDamageMult:1,pendingLethalImmune:genericSkillName==="我是L",usedLethalGuard:false,damageTakenSinceL:0,allInTriggered:false,
-                roundsInBattle:0,_deathResolved:false,_lunaTransferred:false,_damageDealt:0,_totalDamageDealt:0,_totalDamageTaken:0,
+                roundsInBattle:0,_deathResolved:false,_lunaTransferred:false,_damageDealt:0,_totalDamageDealt:0,_totalDamageTaken:0,votes:0,permanentStatuses:[],dingNier:false,
                 deathRound:null,hpHistory:[{round:0,pct:100}],_lastRecordedRound:0,_roundCounterTriggered:false,
                 _burnSourcePower:0,_babySummoned:false,formName:null};
         }
@@ -711,6 +715,13 @@
             }
 
             battleState.fighters = [...battleState.alpha, ...battleState.beta];
+            // 開局永久狀態：蔣萬安的「你的市長」，以及沈伯洋發起的「滴能兒」洋流。
+            battleState.fighters.filter(f=>f.name==="蔣萬安").forEach(f=>f.permanentStatuses.push("你的市長"));
+            battleState.fighters.filter(f=>f.name==="沈伯洋").forEach(f=>{
+                f.permanentStatuses.push("滴能兒");f.dingNier=true;
+                const ally=randomAlive(teamOf(f).filter(a=>a.id!==f.id));
+                if(ally){ally.permanentStatuses ||= [];ally.permanentStatuses.push("滴能兒");ally.dingNier=true;logMsg("  🌊 沈伯洋發起【洋流】！"+ally.name+" 永久獲得【滴能兒】狀態。");}
+            });
 
             // Show Rider Counter Panel if any Kamen Rider is present
             const hasRider = battleState.fighters.some(f => ["chaliceHearts","bladeKingForm","garrenJackForm","leangleCompleteSeal"].some(t=>hasSkillTrait(f,t)));
@@ -789,7 +800,7 @@
                         <div class="w-full bg-slate-950 rounded-full h-2 overflow-hidden mb-2"><div class="h-full ${hpPct>50?'bg-emerald-500':hpPct>20?'bg-amber-500':'bg-rose-600'}" style="width:${hpPct}%"></div></div>
                         <div class="flex justify-between text-[10px] text-slate-400 font-mono"><span>\u7269:${f.phy} \u9b54:${f.mag} \u9632:${f.def} \u901f:${f.spd}</span><span class="text-amber-300 truncate max-w-[120px]">${f.intrinsicSkill}</span></div>
                         <div class="mt-2 flex flex-wrap gap-1">${renderFighterStateBadges(f)}</div>
-                        ${renderFighterCounters(f)}${renderFighterProgress(f)}`;
+                        <div class="mt-1 text-[10px] text-amber-300 font-mono">選票：${Number(f.votes||0).toLocaleString()}${f.permanentStatuses?.length?` ｜永久：${f.permanentStatuses.join("、")}`:""}</div>${renderFighterCounters(f)}${renderFighterProgress(f)}`;
                     container.appendChild(card);
                 });
             });
@@ -937,6 +948,16 @@
 
         function applyDamage(attacker,defender,rawDmg,dmgType,battleState,opts={}){
             if(!defender||defender.hp<=0||!(rawDmg>0))return 0;
+            // 萊爾校長：隊友受擊時有20%機率完全免傷並清除該隊友全部負面狀態。
+            const protector= (defender.team==="alpha"?battleState.alpha:battleState.beta).find(f=>f.hp>0&&f.name==="萊爾校長");
+            if(protector&&Math.random()<0.2){
+                defender.hp=Math.min(defender.maxHp,defender.hp);
+                STATUS_KEYS.forEach(k=>{defender.statuses[k]=0;});
+                if(defender._hardControlBuff){defender.phy=defender._hardControlBuff.phy;defender.mag=defender._hardControlBuff.mag;defender._hardControlBuff=null;}
+                if(defender._speedDownFactor>0){defender.spd=Math.round(defender.spd/defender._speedDownFactor);delete defender._speedDownFactor;}
+                logMsg("  ⛏️ "+protector.name+" 觸發【礦工之子】！"+defender.name+" 免疫此次傷害並解除所有負面狀態。");
+                renderFighterCards();return 0;
+            }
             if(hasSkillTrait(defender,"kobeDamageImmunity")&&canActivateSkill(defender,true)&&Math.random()<0.5)return 0;
             if(hasSkillTrait(defender,"damageControlImmunity")&&canActivateSkill(defender,true)&&Math.random()<0.75)return 0;
             if(defender.genericSkill==="關我屁事阿"&&canActivateSkill(defender,true)&&Math.random()<0.5)return 0;
@@ -964,6 +985,13 @@
             const dt=defender.team==="alpha"?battleState.alpha:battleState.beta;dt._roundDamage=(dt._roundDamage||0)+appliedDmg;
             if(attacker){const at=attacker.team==="alpha"?battleState.alpha:battleState.beta;at._roundDamageDealt=(at._roundDamageDealt||0)+appliedDmg;attacker._damageDealt=(attacker._damageDealt||0)+appliedDmg;attacker._totalDamageDealt=(attacker._totalDamageDealt||0)+appliedDmg;}
             logMsg("  💥 "+(attacker?(attacker.displayName||attacker.name):"環境")+" 對 "+(defender.displayName||defender.name)+" 造成 "+appliedDmg+" 點"+dmgType+"！");
+            // 滴能兒：自身造成傷害或受到傷害時，各自判定20%機率替同隊沈伯洋增加選票。
+            [attacker,defender].filter((x,i,a)=>x&&x.dingNier&&a.indexOf(x)===i).forEach(x=>{
+                if(Math.random()<0.2){
+                    const shen=(x.team==="alpha"?battleState.alpha:battleState.beta).find(p=>p.hp>0&&p.name==="沈伯洋");
+                    if(shen){const gained=(1+Math.floor(Math.random()*7))*5;shen.votes=(shen.votes||0)+gained;logMsg("  🌊【滴能兒】觸發！沈伯洋獲得 "+gained+" 張選票，目前 "+shen.votes+" 張。");}
+                }
+            });
             triggerPassiveSkills("damaged",attacker,defender,{damage:appliedDmg});checkKamenRiderCounters(defender,battleState,attacker);
             if(hasSkillTrait(defender,"bambooSpread")&&canActivateSkill(defender,false)&&!opts.skipBambooSpread&&finalDmg>=500&&defender.hp>0&&attacker&&attacker.hp>0){
                 const spreadDamage=Math.floor(finalDmg*0.3);
@@ -1123,7 +1151,7 @@
 
         // 自帶主動技能的發動率；未觸發時改為普通攻擊。炎拳另須先有焚燒。
         function shouldTriggerIntrinsicActiveSkill(f, sourceName){
-            const rates={"重裝穿透單位修正版":0.45,"破盾重擊者修正版":0.55,"薩恩":0.40,"雙層嘲諷戰士修正版":0.60,"柯文哲":0.45};
+            const rates={"重裝穿透單位修正版":0.45,"破盾重擊者修正版":0.55,"薩恩":0.40,"雙層嘲諷戰士修正版":0.60,"柯文哲":0.45,"黃宏成台灣阿成世界偉人財神總統":0.60};
             if(sourceName==="炎拳")return (f.statuses.burn||0)>0&&Math.random()<0.65;
             return Object.prototype.hasOwnProperty.call(rates,sourceName)?Math.random()<rates[sourceName]:true;
         }
@@ -1193,6 +1221,16 @@
             if(f.transformed&&f.intrinsicSkill==="Wild Cyclone（狂嘯疾風）"){const strong=f.spd>=target.spd&&f.def>=target.def&&f.phy>=target.phy;dealRaw(f,target,statPower(f,"phy")*(strong?2:1),"Wild Cyclone");return;}
             if(f.transformed&&f.intrinsicSkill==="Royal Straight Flush（皇家同花順）"){enemiesOf(f).filter(e=>e.hp>0).forEach(e=>dealRaw(f,e,statPower(f,"phy")*1.6,"Royal Straight Flush"));return;}
             const special = (name, fn) => { if (sourceName === name) { fn(); return true; } return false; };
+
+            if (special("黃宏成台灣阿成世界偉人財神總統",()=>{
+                if(Math.random()<0.6){
+                    const eggTarget=target;
+                    dealRaw(f,eggTarget,statPower(f,"phy")*20,"一定當選・巨蛋",{ignoreDefense:true});
+                    eggTarget.spd=Math.floor(eggTarget.spd*0.8);
+                    if((eggTarget.votes||0)>0)eggTarget.votes=Math.floor(eggTarget.votes*0.9);
+                    logMsg("  🥚 黃宏成拿出一顆很大的蛋砸向 "+eggTarget.name+"！速度降低20%。");
+                }else logMsg("  🥚 黃宏成的巨蛋攻勢未能發動。");
+            })) return;
 
             if (special("炎拳",()=>{
                 if (f.statuses.burn <= 0) { logMsg(`  <span class="text-slate-400">🔥 炎拳沒有焚燒，技能未能使用。</span>`); performBasicAttack(f,target,false); return; }
@@ -1415,6 +1453,27 @@
             }
             if(sourceName==="t王"){}
             if(sourceName==="真龍天子唐新民")executeTangXinminRoundSkill(f);
+            if(sourceName==="蔣萬安"){
+                f.votes=(f.votes||0)+50;
+                const target=randomAlive(enemiesOf(f));
+                if(target)dealRaw(f,target,f.votes,"跟你講晚安・選票傷害",{ignoreDefense:true});
+                f.votes=Math.max(0,f.votes-25);
+                heal(f,200,"跟你講晚安");
+                logMsg("  🌙 蔣萬安目前剩餘 "+f.votes+" 張選票。");
+            }
+            if(sourceName==="沈伯洋"){
+                const target=randomAlive(enemiesOf(f));
+                if(target){
+                    if(Math.random()<0.8){
+                        dealRaw(f,target,f.votes||0,"順起來・出征選票傷害",{ignoreDefense:true});
+                        logMsg("  🌊 沈伯洋出征成功！投入 "+(f.votes||0)+" 張選票。");
+                    }else{
+                        const lost=f.votes||0;f.votes=0;
+                        if((target.votes||0)>0){const transferred=Math.floor(lost*0.1);target.votes+=transferred;logMsg("  🗳️ 沈伯洋敗選，選票歸零；"+target.name+" 獲得 "+transferred+" 張選票。");}
+                        else logMsg("  🗳️ 沈伯洋敗選，選票歸零！");
+                    }
+                }
+            }
         }
 
 
