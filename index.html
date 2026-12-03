@@ -239,7 +239,7 @@
             { name: "雙層嘲諷戰士修正版", role: "全能", phy: 3, mag: 8, def: 9, spd: 1, skill: "雙層嘲諷魔法修正版", trigger: "主動", desc: "60%機率發動；施加嘲諷與恐懼；雙層時造成800%魔攻基準傷害、奪取50%物攻與魔攻並施加混亂", ctrl: "恐懼/混亂" },
             { name: "柯文哲", role: "輸出", phy: 0, mag: 10, def: 3, spd: 7, skill: "民進黨才是共匪", trigger: "主動", desc: "45%機率發動；造成250%魔攻基準無視防禦傷害，滿2層背信罪觸發監禁2回合", ctrl: "監禁" },
             { name: "晨晨", role: "回復", phy: 0, mag: 3, def: 7, spd: 10, skill: "靠我力量", trigger: "被動", desc: "我方任一成員受傷時，魔攻提升2並反擊；全隊各回復反擊實際傷害的15%生命；30%機率使全隊速度提升50%", ctrl: "無" },
-            { name: "真龍天子唐新民", role: "全能", phy: 5, mag: 5, def: 5, spd: 5, skill: "搶救大屯火山", trigger: "回合技", desc: "每回合開始隨機發生：10%大屯火山爆發、20%蜥蜴人入侵、60%締造奇蹟、10%唐新民扛下所有", ctrl: "無" },
+            { name: "真龍天子唐新民", role: "全能", phy: 5, mag: 5, def: 5, spd: 5, skill: "搶救大屯火山", trigger: "回合技", desc: "每回合開始隨機發生：10%大屯火山爆發（50%以自身物攻+魔攻×25及敵方最大生命15%造成單體真實傷害，否則我方全體受自身最大生命20%物理傷害）；20%蜥蜴人入侵（80%敵方單體受自身最大生命10%真實傷害並監禁1回合，否則我方全體速度降低10% 1回合）；60%締造奇蹟（我方全體速度永久+30%、回復20%最大生命、傷害+25% 2回合）；10%扛下所有（隊友回復10%最大生命、敵方全體受5%最大生命真實傷害並降速10% 1回合、唐新民受200魔法傷害）", ctrl: "無" },
             { name: "竹子", role: "輔助", phy: 10, mag: 0, def: 5, spd: 5, skill: "雨後春筍", trigger: "被動", desc: "受到單次500點以上傷害且傷後仍存活時觸發「蔓延」：對攻擊者造成此次實際所受傷害30%的無視防禦傷害，並回復自身200點生命", ctrl: "虛弱" },
             { name: "Chance", role: "全能", phy: 5, mag: 5, def: 5, spd: 5, skill: "叮！up up up", trigger: "回合技", desc: "多項獨立機率效果：傷害、虛弱、嘲諷、追加攻擊、團隊治療與強化，並含極低機率特殊效果", ctrl: "無" },
             { name: "假面騎士Chalice", role: "輸出", phy: 10, mag: 0, def: 5, spd: 5, skill: "Wild Form 狂野型態", trigger: "被動", desc: "受擊累積紅心(13張)變身狂野型態(數值2倍)，解鎖主動技能 Wild Cyclone", ctrl: "無" },
@@ -693,7 +693,7 @@
         }
 
         function renderFighterStateBadges(f) {
-            const labels = {burn:["\ud83d\udd25\u711a\u71d2","text-orange-300","\u5c64"],imprisoned:["\ud83d\udd12\u76e3\u7981","text-purple-300","T"],fear:["\ud83d\ude31\u6050\u61fc","text-indigo-300","T"],weakness:["\u2b07\u865b\u5f31","text-amber-300","T"],disarm:["\ud83d\udeab\u7e73\u68b0","text-slate-300","T"],silence:["\ud83d\udd07\u6280\u7aae","text-violet-300","T"],taunt:["\ud83c\udfaf\u5632\u8af7","text-rose-300","T"],shieldBreak:["\u7834\u76fe","text-rose-300","T"],confusion:["\ud83c\udf00\u6df7\u4e82","text-yellow-300","T"],fatigue:["\ud83d\udca4\u75b2\u52de","text-slate-300","T"],damageDown:["\u50b7\u5bb3\u964d\u4f4e","text-slate-300","T"],confidence:["\u2728\u4fe1\u5fc3","text-emerald-300","T"],damageUp:["\u2694\u50b7\u5bb3\u63d0\u5347","text-emerald-300","T"]};
+            const labels = {burn:["\ud83d\udd25\u711a\u71d2","text-orange-300","\u5c64"],imprisoned:["\ud83d\udd12\u76e3\u7981","text-purple-300","T"],fear:["\ud83d\ude31\u6050\u61fc","text-indigo-300","T"],weakness:["\u2b07\u865b\u5f31","text-amber-300","T"],disarm:["\ud83d\udeab\u7e73\u68b0","text-slate-300","T"],silence:["\ud83d\udd07\u6280\u7aae","text-violet-300","T"],taunt:["\ud83c\udfaf\u5632\u8af7","text-rose-300","T"],shieldBreak:["\u7834\u76fe","text-rose-300","T"],confusion:["\ud83c\udf00\u6df7\u4e82","text-yellow-300","T"],fatigue:["\ud83d\udca4\u75b2\u52de","text-slate-300","T"],damageDown:["\u50b7\u5bb3\u964d\u4f4e","text-slate-300","T"],speedDown:["\u901f\u5ea6\u964d\u4f4e","text-rose-300","T"],confidence:["\u2728\u4fe1\u5fc3","text-emerald-300","T"],damageUp:["\u2694\u50b7\u5bb3\u63d0\u5347","text-emerald-300","T"]};
             const badges=Object.entries(labels).filter(([k])=>(f.statuses?.[k]||0)>0).map(([k,v])=>`<span class="rounded border border-slate-600/50 bg-slate-950/60 px-1.5 py-0.5 text-[10px] ${v[1]}">${v[0]} <b>${f.statuses[k]}${v[2]}</b></span>`);
             return badges.length?badges.join(""):'<span class="text-[10px] text-slate-600">\u7121\u7279\u6b8a\u72c0\u614b</span>';
         }
@@ -1345,7 +1345,7 @@
                     dealRaw(f,e,e.maxHp*0.05,"唐新民扛下所有真實傷害",{trueDamage:true});
                     if(e.hp>0)applyTimedSpeedDown(e,0.10,1,f);
                 });
-                dealRaw(f,f,200,"唐新民承受魔法傷害");
+                dealRaw(null,f,200,"唐新民承受魔法傷害");
             }
         }
         function executeIntrinsicTurnSkill(f) {
