@@ -154,17 +154,23 @@
                 </div>
             </div>
 
-            <!-- Rider Counters Bar (Dynamic) -->
-            <div id="rider-counters-panel" class="hidden bg-slate-800 p-3 rounded-xl border border-amber-500/40 flex flex-wrap items-center justify-between text-xs gap-3 shadow-md">
-                <span class="font-bold text-amber-400 flex items-center">
-                    <i class="fa-solid fa-layer-group mr-2"></i> 假面騎士卡牌資源池狀態：
-                </span>
-                <div class="flex items-center space-x-4 font-mono text-sm">
-                    <span class="text-rose-400 font-bold bg-slate-900/80 px-2 py-1 rounded border border-rose-500/30"><i class="fa-solid fa-heart mr-1"></i>紅心: <span id="cnt-hearts">0</span>/13</span>
-                    <span class="text-slate-200 font-bold bg-slate-900/80 px-2 py-1 rounded border border-slate-500/30"><i class="fa-solid fa-spade mr-1"></i>黑桃: <span id="cnt-spades">0</span>/13</span>
-                    <span class="text-amber-400 font-bold bg-slate-900/80 px-2 py-1 rounded border border-amber-500/30"><i class="fa-solid fa-diamond mr-1"></i>方塊: <span id="cnt-diamonds">0</span>/13</span>
-                    <span class="text-emerald-400 font-bold bg-slate-900/80 px-2 py-1 rounded border border-emerald-500/30"><i class="fa-solid fa-clover mr-1"></i>梅花: <span id="cnt-clubs">0</span>/13</span>
+            <!-- Rider Counters: independent team pools -->
+            <div id="rider-counters-panel" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="bg-blue-950/60 p-3 rounded-xl border border-blue-400/40 shadow-md">
+                    <div class="font-bold text-blue-300 text-xs mb-2"><i class="fa-solid fa-shield-halved mr-2"></i>藍方卡牌資源池</div>
+                    <div class="grid grid-cols-2 gap-2 font-mono text-xs">
+                        <span class="text-rose-300">♥ 紅心 <b id="cnt-alpha-hearts">0</b>/13</span><span class="text-slate-200">♠ 黑桃 <b id="cnt-alpha-spades">0</b>/13</span>
+                        <span class="text-amber-300">♦ 方塊 <b id="cnt-alpha-diamonds">0</b>/13</span><span class="text-emerald-300">♣ 梅花 <b id="cnt-alpha-clubs">0</b>/13</span>
+                    </div>
                 </div>
+                <div class="bg-rose-950/50 p-3 rounded-xl border border-rose-400/40 shadow-md">
+                    <div class="font-bold text-rose-300 text-xs mb-2"><i class="fa-solid fa-shield-halved mr-2"></i>紅方卡牌資源池</div>
+                    <div class="grid grid-cols-2 gap-2 font-mono text-xs">
+                        <span class="text-rose-300">♥ 紅心 <b id="cnt-beta-hearts">0</b>/13</span><span class="text-slate-200">♠ 黑桃 <b id="cnt-beta-spades">0</b>/13</span>
+                        <span class="text-amber-300">♦ 方塊 <b id="cnt-beta-diamonds">0</b>/13</span><span class="text-emerald-300">♣ 梅花 <b id="cnt-beta-clubs">0</b>/13</span>
+                    </div>
+                </div>
+            </div>
             </div>
 
             <!-- Battle Main Stage -->
@@ -490,7 +496,7 @@
             fighters: [],
             alpha: [],
             beta: [],
-            cardCounters: { hearts: 0, spades: 0, diamonds: 0, clubs: 0 },
+            teamCardCounters: { alpha: { hearts: 0, spades: 0, diamonds: 0, clubs: 0 }, beta: { hearts: 0, spades: 0, diamonds: 0, clubs: 0 } },
             resultShown: false
         };
 
@@ -685,7 +691,7 @@
             battleState.turnQueue = [];
             battleState.alpha = [];
             battleState.beta = [];
-            battleState.cardCounters = { hearts: 0, spades: 0, diamonds: 0, clubs: 0 };
+            battleState.teamCardCounters = { alpha: { hearts: 0, spades: 0, diamonds: 0, clubs: 0 }, beta: { hearts: 0, spades: 0, diamonds: 0, clubs: 0 } };
             battleState.activeCharacterTurn = null;
             battleState.resultShown = false;
             hpChartSelection = null;
@@ -722,10 +728,13 @@
         }
 
         function updateRiderCountersUI() {
-            document.getElementById('cnt-hearts').innerText = battleState.cardCounters.hearts;
-            document.getElementById('cnt-spades').innerText = battleState.cardCounters.spades;
-            document.getElementById('cnt-diamonds').innerText = battleState.cardCounters.diamonds;
-            document.getElementById('cnt-clubs').innerText = battleState.cardCounters.clubs;
+            ["alpha","beta"].forEach(team=>{
+                const pool=battleState.teamCardCounters?.[team]||{hearts:0,spades:0,diamonds:0,clubs:0};
+                ["hearts","spades","diamonds","clubs"].forEach(suit=>{
+                    const node=document.getElementById(`cnt-${team}-${suit}`);
+                    if(node)node.innerText=pool[suit]||0;
+                });
+            });
         }
 
         function logMsg(msg) {
@@ -745,7 +754,7 @@
             const t=f.skillTraits||[], c=f.skillCounters||{}, parts=[];
             const bar=(name,n,max,color)=>`<div class="min-w-0 flex-1"><div class="flex justify-between text-[10px]"><span>${name}</span><b class="font-mono">${n||0}/${max}</b></div><div class="h-1.5 rounded bg-slate-950 overflow-hidden"><div class="h-full ${color}" style="width:${Math.min(100,(n||0)/max*100)}%"></div></div></div>`;
             if(t.includes("chaliceHearts"))parts.push(bar("\u2665 \u7d05\u5fc3\u8b8a\u8eab",c.hearts,13,"bg-rose-400"));
-            if(t.includes("bladeKingForm")){const pool=battleState.cardCounters||{},done=["hearts","spades","diamonds","clubs"].filter(k=>(pool[k]||0)>=13).length;parts.push(bar("\u2660 \u7687\u5e1d\u5f62\u614b\uff08\u4e09\u82b1\u8272\uff09",done,3,"bg-slate-300"));}
+            if(t.includes("bladeKingForm")){const pool=battleState.teamCardCounters?.[f.team]||{},done=["hearts","spades","diamonds","clubs"].filter(k=>(pool[k]||0)>=13).length;parts.push(bar("\u2660 \u7687\u5e1d\u5f62\u614b\uff08\u4e09\u82b1\u8272\uff09",done,3,"bg-slate-300"));}
             if(t.includes("garrenJackForm"))parts.push(bar("\u2666 \u9a0e\u58eb\u5f62\u614b",c.diamonds,13,"bg-amber-400"));
             if(t.includes("leangleCompleteSeal"))parts.push(bar("\u2663 \u5b8c\u5168\u5c01\u5370",c.clubs,13,"bg-emerald-400"));
             if(!parts.length)return "";
@@ -977,22 +986,24 @@
             logMsg(`  <span class="text-orange-400 font-bold">🔥 ${luna.name} 觸發【活下去】，將物攻、魔攻、防禦、速度全數疊加給${receiver.name}！</span>`);
         }
         function checkKamenRiderCounters(defender,battleState,attacker=null){
+            if(!defender||!["alpha","beta"].includes(defender.team))return;
             const eventLabel=(attacker?.displayName||attacker?.name||"環境傷害")+" → "+(defender?.displayName||defender?.name||"未知目標");
-            const holders=battleState.fighters.filter(f=>f.hp>0&&canActivateSkill(f,false));
-            const chalices=holders.filter(h=>hasSkillTrait(h,"chaliceHearts")&&defender.team===h.team);
-            const blades=holders.filter(h=>hasSkillTrait(h,"bladeKingForm"));
-            const garrens=holders.filter(h=>hasSkillTrait(h,"garrenJackForm"));
-            const leangles=holders.filter(h=>hasSkillTrait(h,"leangleCompleteSeal"));
+            // A damage event advances only the defending team's card pool and riders.
+            const teamHolders=battleState.fighters.filter(f=>f.hp>0&&f.team===defender.team&&canActivateSkill(f,false));
+            const chalices=teamHolders.filter(h=>hasSkillTrait(h,"chaliceHearts"));
+            const blades=teamHolders.filter(h=>hasSkillTrait(h,"bladeKingForm"));
+            const garrens=teamHolders.filter(h=>hasSkillTrait(h,"garrenJackForm"));
+            const leangles=teamHolders.filter(h=>hasSkillTrait(h,"leangleCompleteSeal"));
+            const pool=battleState.teamCardCounters[defender.team];
             let countersUpdated=false;
-            // The card pool is shared: one damage event adds at most one card of each applicable suit.
-            if(chalices.length){battleState.cardCounters.hearts++;countersUpdated=true;}
-            if(blades.length){battleState.cardCounters.spades++;countersUpdated=true;}
-            if(garrens.length){battleState.cardCounters.diamonds++;countersUpdated=true;}
-            if(leangles.length){battleState.cardCounters.clubs++;countersUpdated=true;}
+            if(chalices.length){pool.hearts++;countersUpdated=true;}
+            if(blades.length){pool.spades++;countersUpdated=true;}
+            if(garrens.length){pool.diamonds++;countersUpdated=true;}
+            if(leangles.length){pool.clubs++;countersUpdated=true;}
             chalices.forEach(holder=>{
                 holder.skillCounters ||= {hearts:0,spades:0,diamonds:0,clubs:0};
                 holder.skillCounters.hearts++;
-                logMsg("  ♥️ "+holder.name+" 因「"+eventLabel+"」受傷事件，紅心個人計數 "+holder.skillCounters.hearts+"/13（全場 "+battleState.cardCounters.hearts+"）。");
+                logMsg("  ♥️ "+holder.name+" 因「"+eventLabel+"」受傷事件，紅心個人計數 "+holder.skillCounters.hearts+"/13（本方資源池 "+pool.hearts+"）。");
                 if(holder.skillCounters.hearts>=13&&!holder.transformed){
                     holder.transformed=true;holder.phy*=2;holder.def*=2;holder.spd*=2;
                     holder.intrinsicSkill="Wild Cyclone（狂嘯疾風）";
@@ -1002,18 +1013,18 @@
             blades.forEach(holder=>{
                 holder.skillCounters ||= {hearts:0,spades:0,diamonds:0,clubs:0};
                 holder.skillCounters.spades++;
-                logMsg("  ♠️ "+holder.name+" 因「"+eventLabel+"」受傷事件，黑桃全場計數 "+battleState.cardCounters.spades+"/13。");
-                const counts=[battleState.cardCounters.spades,battleState.cardCounters.diamonds,battleState.cardCounters.hearts,battleState.cardCounters.clubs];
+                logMsg("  ♠️ "+holder.name+" 因「"+eventLabel+"」受傷事件，黑桃個人計數 "+holder.skillCounters.spades+"/13（本方資源池 "+pool.spades+"）。");
+                const counts=[pool.spades,pool.diamonds,pool.hearts,pool.clubs];
                 if(counts.filter(v=>v>=13).length>=3&&!holder.transformed){
                     holder.transformed=true;holder.phy*=5;holder.mag*=5;holder.def*=5;holder.spd*=5;
                     holder.intrinsicSkill="Royal Straight Flush（皇家同花順）";
-                    logMsg("  ♠️ "+holder.name+" 達到三花色滿13張，進入【King Form 皇帝形態】！全數值翻5倍，解鎖皇家同花順！");
+                    logMsg("  ♠️ "+holder.name+" 達到本方三花色滿13張，進入【King Form 皇帝形態】！全數值翻5倍，解鎖皇家同花順！");
                 }
             });
             garrens.forEach(holder=>{
                 holder.skillCounters ||= {hearts:0,spades:0,diamonds:0,clubs:0};
                 holder.skillCounters.diamonds++;
-                logMsg("  ♦️ "+holder.name+" 因「"+eventLabel+"」受傷事件，方塊全場計數 "+battleState.cardCounters.diamonds+"/13。");
+                logMsg("  ♦️ "+holder.name+" 因「"+eventLabel+"」受傷事件，方塊個人計數 "+holder.skillCounters.diamonds+"/13（本方資源池 "+pool.diamonds+"）。");
                 if(holder.skillCounters.diamonds>=13&&!holder.transformed){
                     holder.transformed=true;holder.def*=2;addStatus(holder,"taunt",3,99,holder);
                     logMsg("  ♦️ "+holder.name+" 集滿13張方塊，進入【Jack Form 騎士形態】！防禦2倍並強制嘲諷！");
@@ -1022,7 +1033,7 @@
             leangles.forEach(holder=>{
                 holder.skillCounters ||= {hearts:0,spades:0,diamonds:0,clubs:0};
                 holder.skillCounters.clubs++;
-                logMsg("  ♣️ "+holder.name+" 因「"+eventLabel+"」受傷事件，梅花全場計數 "+battleState.cardCounters.clubs+"/13。");
+                logMsg("  ♣️ "+holder.name+" 因「"+eventLabel+"」受傷事件，梅花個人計數 "+holder.skillCounters.clubs+"/13（本方資源池 "+pool.clubs+"）。");
                 if(holder.skillCounters.clubs>=13&&!holder.transformed){
                     holder.transformed=true;holder.phy=Math.floor(holder.phy/2);holder.mag=Math.floor(holder.mag/2);
                     enemiesOf(holder).forEach(e=>addStatus(e,"disarm",2,99,holder));
