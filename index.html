@@ -880,7 +880,6 @@
                 if((snapshot[k]||0)>0&&(f.statuses[k]||0)>0){f.statuses[k]=Math.max(0,f.statuses[k]-1);if(k==="taunt"&&f.statuses.taunt<=0){f._tauntSourceId=null;f._tauntSourceTeam=null;}if(k==="speedDown"&&f.statuses.speedDown<=0&&f._speedDownFactor>0){f.spd=Math.round(f.spd/f._speedDownFactor);delete f._speedDownFactor;}}
             });
             if(f._hardControlBuff&&(f.statuses.imprisoned||0)<=0){f.phy=f._hardControlBuff.phy;f.mag=f._hardControlBuff.mag;f._hardControlBuff=null;}
-            if(f.damageBonusTurns>0){f.damageBonusTurns--;if(f.damageBonusTurns<=0){f.damageBonus=0;f.damageBonusTurns=0;}}
         }
 
         function applyDamage(attacker,defender,rawDmg,dmgType,battleState,opts={}){
@@ -888,7 +887,7 @@
             if(hasSkillTrait(defender,"kobeDamageImmunity")&&canActivateSkill(defender,true)&&Math.random()<0.5)return 0;
             if(hasSkillTrait(defender,"damageControlImmunity")&&canActivateSkill(defender,true)&&Math.random()<0.75)return 0;
             if(defender.genericSkill==="關我屁事阿"&&canActivateSkill(defender,true)&&Math.random()<0.5)return 0;
-            let defStat=opts.ignoreDefense?0:(defender.statuses.shieldBreak>0?0:defender.def);
+            let defStat=(opts.trueDamage||opts.ignoreDefense)?0:(defender.statuses.shieldBreak>0?0:defender.def);
             let finalDmg=Math.max(0,Math.floor(rawDmg-defStat*5));
             if(finalDmg<=0)return 0;
             if(defender.statuses.fear>0)finalDmg=Math.floor(finalDmg*1.2);
@@ -1014,6 +1013,7 @@
 
                 function processEndOfRoundSkills(){
             battleState.fighters.filter(f=>f.hp>0&&f.genericSkill==="在將對方燒成灰燼前不會停下來的火焰"&&canActivateSkill(f,false)).forEach(f=>{if(f.statuses.burn<=0)addStatus(f,"burn",1,15,f);});
+            battleState.fighters.forEach(f=>{if(f.hp>0&&f.damageBonusTurns>0){f.damageBonusTurns--;if(f.damageBonusTurns<=0){f.damageBonus=0;f.damageBonusTurns=0;}}});
         }
 
         function stepTurn(){
@@ -1045,7 +1045,7 @@
                         for(let i=targets.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[targets[i],targets[j]]=[targets[j],targets[i]];}
                         targets.slice(0,3).forEach(t=>{logMsg("  🚁 空中支援選定目標："+f.name+" → "+t.name+"。");if(Math.random()<0.8)defeatFighter(t,"空中支援直接擊倒",true);else{addStatus(t,"disarm",1,99,f);addStatus(t,"imprisoned",1,99,f);}});
                     }
-                    else if(owner==="召喚支援者修正版"&&!f._babySummoned){f._babySummoned=true;const baby={id:f.id+"_baby",name:"寶寶",displayName:"寶寶",team:f.team,hp:100,maxHp:100,phy:14,mag:0,def:0,spd:14,role:"召喚物",isSummon:true,statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0},genericSkill:"無額外通用技能",intrinsicSkill:"寶寶恐懼衝擊修正版",lives:1,roundsInBattle:0,_deathResolved:false,_damageDealt:0};f.baby=baby;teamOf(f).push(baby);battleState.fighters.push(baby);const t=randomAlive(enemiesOf(f));if(t){dealRaw(baby,t,100,"寶寶攻擊");addStatus(t,"fear",1,99,baby);}}
+                    else if(owner==="召喚支援者修正版"&&!f._babySummoned){f._babySummoned=true;const baby={id:f.id+"_baby",name:"寶寶",displayName:"寶寶",team:f.team,hp:100,maxHp:100,phy:14,mag:0,def:0,spd:14,role:"召喚物",isSummon:true,statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0,speedDown:0},genericSkill:"無額外通用技能",intrinsicSkill:"寶寶恐懼衝擊修正版",lives:1,roundsInBattle:0,_deathResolved:false,_damageDealt:0};f.baby=baby;teamOf(f).push(baby);battleState.fighters.push(baby);const t=randomAlive(enemiesOf(f));if(t){dealRaw(baby,t,100,"寶寶攻擊");addStatus(t,"fear",1,99,baby);}}
                 });
             }finally{
                 battleState.activeCharacterTurn=previousTurn;
