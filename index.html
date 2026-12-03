@@ -710,8 +710,9 @@
             const owner=f.replacedSkillSource||f.name,items=[];
             const add=(k,v)=>items.push(`<span class="rounded border border-cyan-500/30 bg-cyan-500/10 text-cyan-200 px-1.5 py-0.5 text-[10px]">${k} <b class="font-mono">${v}</b></span>`);
             if(owner==="t\u738b"&&(f.crown||0)>0)add("\ud83d\udc51\u738b\u51a0",f.crown);
-            if(owner==="\u67ef\u6587\u54f2"||(f.betrayal||0)>0)add("\u80cc\u53db\u7d2f\u7a4d",`${f.betrayal||0}/2`);
+            if((f.betrayal||0)>0)add("\u80cc\u53db\u7d2f\u7a4d",`${f.betrayal}/2`);
             if((f.tauntStacks||0)>0)add("\u5632\u8af7\u5c64\u6578",f.tauntStacks);
+            if((owner==="\u6211\u662fL"||f.genericSkill==="\u6211\u662fL"||owner==="Chance")&&f.pendingLethalImmune)add("\u514d\u6b7b\u4fdd\u8b77","\u5f85\u89f8\u767c");
             if(owner==="\u6211\u662fL"&&f.usedLethalGuard)add("\u53d7\u50b7\u7d2f\u7a4d",`${f.damageTakenSinceL||0}/200`);
             if(f.reroll)add("\ud83c\udfb2\u91cd\u64f2","\u5f85\u4f7f\u7528");
             if(owner==="\u8b1d\u7fbf\u6377"||f.genericSkill==="ALL IN")add("ALL IN",f.allInTriggered?"\u5df2\u89f8\u767c":"\u5f85\u89f8\u767c");
@@ -719,7 +720,6 @@
             if(owner==="\u5de7\u514b\u529b")add("\u4e00\u6b21\u6027\u6280\u80fd",f.chocolateUsed?"\u5df2\u4f7f\u7528":"\u53ef\u4f7f\u7528");
             if(owner==="\u9ec3\u4f2f\u8d85")add("\u8ffd\u64ca\u5f37\u5316",f.yellowSkillUsed?"\u5df2\u4f7f\u7528":"\u5f85\u89f8\u767c");
             if(owner==="\u53ec\u559a\u652f\u63f4\u8005\u4fee\u6b63\u7248")add("\u53ec\u559a\u652f\u63f4",f._babySummoned?"\u5df2\u53ec\u559a":"\u5f85\u53ec\u559a");
-            if(f.lives>1)add("\u984d\u5916\u751f\u547d",`\u00d7${f.lives}`);
             return items.length?`<div class="mt-2 flex flex-wrap gap-1"><span class="w-full text-[10px] font-bold text-cyan-300">\u7279\u6b8a\u8a08\u6578\u5668</span>${items.join("")}</div>`:"";
         }
         function renderFighterCards() {
