@@ -417,7 +417,7 @@
             { name: "把你罵破防", trigger: "主動", desc: "35%機率發動，對敵方單體造成自身魔法×25傷害，並附加破盾1回合" },
             { name: "盲盒年度出清", trigger: "主動", desc: "20%機率發動，對敵方全體造成（物理+魔法）×17傷害，並隨機附加三種不同負面效果各1回合" },
             { name: "毀滅光線", trigger: "主動", desc: "25%機率發動，對敵方單體造成自身魔法×35傷害" },
-            { name: "全體魔法封鎖修正版", trigger: "特殊技", desc: "造成1000點魔法傷害並對敵方全體施加技窮" },
+            { name: "全體魔法封鎖修正版", trigger: "特殊技", desc: "對敵方單體造成自身魔法×20傷害，並對敵方全體施加技窮1回合" },
             { name: "你別死啊！", trigger: "主動", desc: "10%機率發動；若我方尚無角色低於50%生命，先儲存技能；否則全隊恢復自身最大生命值的45%" },
             { name: "直升飛機起飛囉", trigger: "回合技", desc: "每回合輪到自己時，對隨機敵方單體造成自身物理×15傷害並附加焚燒1回合" },
             { name: "我是L", trigger: "被動", desc: "免疫一次致命傷害；之後每累積受到自身最大生命值10%的傷害，使我方隨機存活角色速度+10、防禦+1" },
@@ -1799,7 +1799,7 @@
                 case "把你罵破防": if(genericSkillRoll(f,0.35)){dealRaw(f,target,Math.max(0,f.mag)*25,"把你罵破防");if(target.hp>0)addStatus(target,"shieldBreak",1,99,f);} break;
                 case "盲盒年度出清": { if(!genericSkillRoll(f,0.20))break; const keys=["burn","fear","weakness","disarm","silence","imprisoned","shieldBreak","confusion","fatigue","damageDown","taunt"]; alive(enemiesOf(f)).forEach(t=>{dealRaw(f,t,(f.phy+f.mag)*17,"盲盒年度出清");const shuffled=keys.slice().sort(()=>Math.random()-0.5);shuffled.slice(0,3).forEach(k=>addStatus(t,k,1,99,f));}); break; }
                 case "毀滅光線": if(genericSkillRoll(f,0.25))dealRaw(f,target,Math.max(0,f.mag)*35,"毀滅光線"); break;
-                case "全體魔法封鎖修正版": dealRaw(f,target,1000,"魔法傷害"); enemiesOf(f).forEach(e=>addStatus(e,"silence",1,99,f)); break;
+                case "全體魔法封鎖修正版": dealRaw(f,target,Math.max(0,f.mag)*20,"魔法傷害"); enemiesOf(f).forEach(e=>addStatus(e,"silence",1,99,f)); break;
                 case "你別死啊！": { if(!genericSkillRoll(f,0.10))break; const allies=alive(teamOf(f)); if(!allies.some(a=>a.hp<a.maxHp*0.5)){f._teamHealPending=true;logMsg("  💚【你別死啊！】治療已儲存，等待我方有人低於50%生命。");}else{allies.forEach(a=>heal(a,a.maxHp*0.45,"你別死啊！"));} break; }
                 case "火球術": if(genericSkillRoll(f,0.40)){addStatus(target,"burn",1,99,f);dealRaw(f,target,Math.max(0,f.mag)*15,"火球術");} break;
                 case "Explosion": if(genericSkillRoll(f,0.30)){battleState.fighters.filter(x=>x.hp>0&&x.id!==f.id).forEach(x=>dealRaw(f,x,(f.phy+f.mag)*25,"Explosion"));f.statuses.silence=Math.max(1,f.statuses.silence||0);} break;
