@@ -1620,6 +1620,51 @@
             if (!sName || sName === "無額外通用技能" || !canActivateSkill(f,isProbabilityBasedGenericSkill(f))) return;
 
             switch(sName) {
+                case "菜刀借我用": {
+                    if(Math.random()>=0.5)break;
+                    const allies=alive(teamOf(f)),enemies=alive(enemiesOf(f));
+                    const topPhy=allies.length?Math.max(...allies.map(a=>a.phy)):-Infinity;
+                    const topMag=allies.length?Math.max(...allies.map(a=>a.mag)):-Infinity;
+                    const phyList=allies.filter(a=>a.phy===topPhy),magList=allies.filter(a=>a.mag===topMag);
+                    const phyUser=phyList[Math.floor(Math.random()*phyList.length)],magUser=magList[Math.floor(Math.random()*magList.length)];
+                    if(phyUser&&enemies.length){const t=randomAlive(enemies);if(t){const d=dealRaw(phyUser,t,Math.max(0,phyUser.phy)*15,"菜刀借我用・物理傷害");if(d>0)doChaseSkills(phyUser,t,{damage:d,source:"basic"});}}
+                    const remaining=alive(enemiesOf(f));if(magUser&&remaining.length){const t=randomAlive(remaining);if(t){const d=dealRaw(magUser,t,Math.max(0,magUser.mag)*15,"菜刀借我用・魔法傷害");if(d>0)doChaseSkills(magUser,t,{damage:d,source:"basic"});}}
+                    break;
+                }
+                case "兩岸猿聲啼不斷": {
+                    if(Math.random()>=0.45)break;
+                    alive(enemiesOf(f)).forEach(e=>{e.phy=Math.max(0,e.phy-1);e.mag=Math.max(0,e.mag-1);});
+                    const ally=randomAlive(teamOf(f));if(ally)ally.phy+=3;
+                    break;
+                }
+                case "喊著什麼友情啊羈絆啊衝過去": {
+                    if(Math.random()>=0.50)break;
+                    if(!f._friendshipPermanentApplied){f._friendshipPermanentApplied=true;f.skillRateBonus=(f.skillRateBonus||0)+0.25;f.damageBonus=(f.damageBonus||0)+0.30;logMsg("  🤝 "+f.name+" 燃起友情羈絆！技能發動率永久+25%，傷害永久+30%。");}
+                    break;
+                }
+                case "好啦我幫你看火車票": {
+                    if(Math.random()>=0.60)break;
+                    const speedAlly=randomAlive(teamOf(f));if(speedAlly)speedAlly.spd+=3;
+                    const damageAlly=randomAlive(teamOf(f));if(damageAlly){damageAlly.damageBonus=(damageAlly.damageBonus||0)+0.25;damageAlly._trainDamageBuffTurns=(damageAlly._trainDamageBuffTurns||0)+2;}
+                    break;
+                }
+                case "老師菜菜撈撈": {
+                    if(Math.random()>=0.65)break;
+                    const tauntTarget=randomAlive(enemiesOf(f));if(tauntTarget)addStatus(tauntTarget,"taunt",2,99,f);
+                    const stealTarget=randomAlive(enemiesOf(f));if(stealTarget){const stolen=Math.min(1,Math.max(0,stealTarget.mag));if(stolen>0){stealTarget.mag-=stolen;f.mag+=stolen;}}
+                    break;
+                }
+                case "點個名認識一下各位，才知道期末要當誰": {
+                    if(Math.random()>=0.75)break;
+                    const magTarget=randomAlive(enemiesOf(f));if(magTarget)magTarget.mag=Math.max(0,magTarget.mag-1);
+                    const prisonTarget=randomAlive(enemiesOf(f));if(prisonTarget)addStatus(prisonTarget,"imprisoned",1,99,f);
+                    break;
+                }
+                case "推背圖五十四象": {
+                    if(Math.random()>=0.15)break;
+                    const t=randomAlive(enemiesOf(f));if(t){t._leopardSkinCountdown=4;t.permanentStatuses||=[];if(!t.permanentStatuses.includes("豹死猶留皮一襲"))t.permanentStatuses.push("豹死猶留皮一襲");logMsg("  🐆 "+t.name+" 獲得【豹死猶留皮一襲】！四回合後將迎來命運判決。");}
+                    break;
+                }
                 case "破盾重擊修正版":
                     addStatus(target,"shieldBreak",1); dealRaw(f,target,statPower(f,"phy")*1.4,"破盾重擊修正版",{ignoreDefense:true}); break;
                 case "修補": heal(f,100,"修補"); break;
