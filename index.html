@@ -331,7 +331,7 @@
             "竹子": ["bambooSpread"]
         });
         const PROBABILITY_BASED_INTRINSIC_ACTIONS = new Set(["炎拳","重裝穿透單位修正版","破盾重擊者修正版","薩恩","雙層嘲諷戰士修正版","柯文哲"]);
-        const PROBABILITY_BASED_GENERIC_SKILLS = new Set(["魔法封鎖追擊修正版","把經書撿起來","物理追擊修正版","團隊傷害追擊修正版","追加攻擊修正版","全負面重擊修正版","關我屁事阿","興許是迴圈","受擊防禦強化修正版"]);
+        const PROBABILITY_BASED_GENERIC_SKILLS = new Set(["菜刀借我用","兩岸猿聲啼不斷","喊著什麼友情啊羈絆啊衝過去","好啦我幫你看火車票","老師菜菜撈撈","點個名認識一下各位，才知道期末要當誰","推背圖五十四象","魔法封鎖追擊修正版","把經書撿起來","物理追擊修正版","團隊傷害追擊修正版","追加攻擊修正版","全負面重擊修正版","關我屁事阿","興許是迴圈","受擊防禦強化修正版"]);
         function getCharacterSkillTraits(name){return [...(CHARACTER_SKILL_TRAITS[name]||[])];}
         function hasSkillTrait(f,trait){return !!f&&Array.isArray(f.skillTraits)&&f.skillTraits.includes(trait);}
         function canActivateSkill(f,probabilityBased=false){if(!f||(f.statuses?.imprisoned||0)>0)return false;if(probabilityBased&&(f.statuses?.silence||0)>0)return false;if(!probabilityBased&&(f.statuses?.fatigue||0)>0)return false;return true;}
@@ -383,7 +383,14 @@
             { name: "火球術", trigger: "主動", desc: "造成200點傷害並附加焚燒" },
             { name: "Explosion", trigger: "主動", desc: "對除自己外所有角色造成700點傷害；自身繳械2回合" },
             { name: "噴水", trigger: "追擊", desc: "解除隊伍所有人的焚燒效果" },
-            { name: "興許是迴圈", trigger: "被動", desc: "提高60%連擊率，連擊時也觸發追擊技能" }
+            { name: "興許是迴圈", trigger: "被動", desc: "提高60%連擊率，連擊時也觸發追擊技能" },
+            { name: "菜刀借我用", trigger: "主動", desc: "50%機率發動，我方物理屬性最高隊友對敵方隨機單體造成其物理屬性×15傷害；我方魔法屬性最高隊友對敵方隨機單體造成其魔法屬性×15傷害" },
+            { name: "兩岸猿聲啼不斷", trigger: "主動", desc: "45%機率發動，降低敵方全體1點物理與魔法屬性，並提升我方隨機一名隊友3點物理屬性" },
+            { name: "喊著什麼友情啊羈絆啊衝過去", trigger: "主動", desc: "永久提升自身25%技能發動率及30%傷害" },
+            { name: "好啦我幫你看火車票", trigger: "主動", desc: "60%機率發動，提升我方隨機一名隊友3點速度，並使我方隨機一名隊友傷害提升25%，持續兩回合" },
+            { name: "老師菜菜撈撈", trigger: "主動", desc: "65%機率發動，隨機嘲諷一名敵方單體兩回合，並偷取敵方隨機單體1點魔法屬性" },
+            { name: "點個名認識一下各位，才知道期末要當誰", trigger: "主動", desc: "75%機率發動，降低隨機敵方單體1點魔法屬性，並監禁敵方隨機單體一回合" },
+            { name: "推背圖五十四象", trigger: "主動", desc: "15%機率發動，使敵方隨機單體獲得【豹死猶留皮一襲】；該目標四回合後生命值強制降至最大生命值10%，若當時生命值低於10%則直接歸零" }
         ];
 
         /*
@@ -985,6 +992,20 @@
             ["imprisoned","fear","weakness","disarm","silence","taunt","shieldBreak","confidence","confusion","damageDown","damageUp","fatigue","speedDown"].forEach(k=>{
                 if((snapshot[k]||0)>0&&(f.statuses[k]||0)>0){f.statuses[k]=Math.max(0,f.statuses[k]-1);if(k==="taunt"&&f.statuses.taunt<=0){f._tauntSourceId=null;f._tauntSourceTeam=null;}if(k==="speedDown"&&f.statuses.speedDown<=0&&f._speedDownFactor>0){f.spd=Math.round(f.spd/f._speedDownFactor);delete f._speedDownFactor;}}
             });
+            if((f._trainDamageBuffTurns||0)>0){
+                f._trainDamageBuffTurns--;
+                f.damageBonus=Math.max(0,(f.damageBonus||0)-0.25);
+            }
+            if((f._leopardSkinCountdown||0)>0){
+                f._leopardSkinCountdown--;
+                if(f._leopardSkinCountdown===0&&f.hp>0){
+                    const threshold=Math.floor(f.maxHp*0.10);
+                    if(f.hp<threshold){logMsg("  🐆【豹死猶留皮一襲】應驗！"+f.name+" 生命值低於最大生命10%，直接歸零。");defeatFighter(f,"推背圖五十四象・豹死猶留皮一襲",true);}
+                    else{f.hp=Math.min(f.hp,threshold);logMsg("  🐆【豹死猶留皮一襲】應驗！"+f.name+" 生命值被強制降至 "+threshold+"。");}
+                    f.permanentStatuses=(f.permanentStatuses||[]).filter(x=>x!=="豹死猶留皮一襲");
+                    delete f._leopardSkinCountdown;
+                }
+            }
             if(f._hardControlBuff&&(f.statuses.imprisoned||0)<=0){f.phy=f._hardControlBuff.phy;f.mag=f._hardControlBuff.mag;f._hardControlBuff=null;}
         }
 
@@ -1618,6 +1639,7 @@
                 function executeGenericSkill(f, target) {
             const sName = f.genericSkill;
             if (!sName || sName === "無額外通用技能" || !canActivateSkill(f,isProbabilityBasedGenericSkill(f))) return;
+            if(sName==="喊著什麼友情啊羈絆啊衝過去" && f._friendshipPermanentApplied)return;
 
             switch(sName) {
                 case "菜刀借我用": {
