@@ -866,7 +866,8 @@
             if(!source||!target||source.team===target.team||target.name!=="高職+9"||battleState._highNineRetaliating)return;
             battleState._highNineRetaliating=true;
             try{
-                const allies=alive(source.team==="alpha"?battleState.alpha:battleState.beta);
+                // 反擊者是高職+9所屬隊伍，不是施加負面效果的敵方隊伍。
+                const allies=alive(teamOf(target));
                 allies.forEach(ally=>{
                     if(ally.hp<=0||source.hp<=0)return;
                     const amount=Math.max(0,ally.phy)*15;
@@ -874,7 +875,7 @@
                     const dealt=dealRaw(ally,source,amount,"誇小・"+reason+"強化普攻");
                     if(dealt>0)doChaseSkills(ally,source,{damage:dealt,source:"basic"});
                 });
-                logMsg("  🚬 高職+9觸發【誇小】！敵方"+source.name+"使其受到"+reason+"，我方全體發動強化普攻！");
+                logMsg("  🚬 高職+9觸發【誇小】！敵方"+source.name+"使其受到"+reason+"，高職+9一方全體發動強化普攻！");
             }finally{battleState._highNineRetaliating=false;}
         }
         function addStatus(target,key,turns=1,max=99,source=null){
