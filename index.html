@@ -56,20 +56,43 @@
 
         <!-- Tab 1: Character Selection Page (選角介面) -->
         <div id="tab-setup" class="space-y-6">
-            <section class="bg-slate-800 rounded-xl p-5 border border-amber-500/30 shadow-lg">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-                    <h2 class="font-extrabold text-amber-400"><i class="fa-solid fa-scroll mr-2"></i>更新日誌</h2>
-                    <span class="text-xs font-bold rounded-full px-3 py-1 bg-amber-500/15 text-amber-300 border border-amber-500/30">目前版本 v1.0</span>
+            <section class="bg-slate-800 rounded-xl border border-amber-500/30 shadow-lg overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-3 p-4">
+                    <div>
+                        <h2 class="font-extrabold text-amber-400"><i class="fa-solid fa-scroll mr-2"></i>版本更新日誌</h2>
+                        <p class="text-xs text-slate-400 mt-1">查看模擬器版本內容與功能變更</p>
+                    </div>
+                    <button id="changelog-toggle" type="button" onclick="toggleChangelog()" aria-expanded="false" aria-controls="changelog-content" class="px-4 py-2 rounded-lg text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition flex items-center gap-2">
+                        <i id="changelog-toggle-icon" class="fa-solid fa-chevron-down"></i><span id="changelog-toggle-label">展開更新日誌</span>
+                    </button>
                 </div>
-                <article class="bg-slate-900/70 rounded-lg p-4 border border-slate-700">
-                    <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v1.0</span><span class="text-xs text-slate-500">初始版本紀錄</span></div>
-                    <ul class="list-disc list-inside space-y-1 text-sm text-slate-300">
-                        <li>收錄角色 54 名（本次補齊 8 名角色技能），角色資料與選角共用同一份資料表。</li>
-                        <li>收錄通用技能 50 項，另提供「無額外通用技能」選項；圖鑑可搜尋角色與技能。</li>
-                        <li>提供 1v1／3v3／5v5 對戰、即時戰鬥及戰後結算。</li>
-                        <li>戰後顯示角色輸出與承傷長條圖、可勾選角色的生命值百分比折線圖，以及陣亡回合。</li>
-                    </ul>
-                </article>
+                <div id="changelog-content" class="hidden px-4 pb-4 space-y-3">
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-xs font-bold rounded-full px-3 py-1 bg-amber-500/15 text-amber-300 border border-amber-500/30">目前版本 v1.1</span>
+                        <span class="text-xs text-slate-500">更新紀錄</span>
+                    </div>
+                    <article class="bg-slate-900/70 rounded-lg p-4 border border-amber-500/20">
+                        <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v1.1</span><span class="text-xs text-slate-500">新增 7 項通用技能</span></div>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-slate-300">
+                            <li>菜刀借我用：由我方物理屬性最高與魔法屬性最高的隊友，分別攻擊敵方隨機單體。</li>
+                            <li>兩岸猿聲啼不斷：削弱敵方全體物理、魔法屬性，並強化我方隨機隊友物理屬性。</li>
+                            <li>喊著什麼友情啊羈絆啊衝過去：永久提升自身技能發動率與傷害。</li>
+                            <li>好啦我幫你看火車票：提升我方隨機隊友速度，並讓另一名隨機隊友短暫提升傷害。</li>
+                            <li>老師菜菜撈撈：嘲諷敵方單體，並從隨機敵方單體竊取魔法屬性。</li>
+                            <li>點個名認識一下各位，才知道期末要當誰：削弱敵方魔法屬性，並監禁另一名隨機敵方單體。</li>
+                            <li>推背圖五十四象：為隨機敵方附加倒數效果，四回合後依其生命值執行強制懲罰。</li>
+                        </ul>
+                    </article>
+                    <article class="bg-slate-900/70 rounded-lg p-4 border border-slate-700">
+                        <div class="flex items-center gap-2 mb-2"><span class="text-slate-300 font-bold">v1.0</span><span class="text-xs text-slate-500">初始版本紀錄</span></div>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-slate-300">
+                            <li>收錄角色 54 名（包含後續補齊的 8 名角色技能），角色資料與選角共用同一份資料表。</li>
+                            <li>收錄通用技能 50 項，另提供「無額外通用技能」選項；圖鑑可搜尋角色與技能。</li>
+                            <li>提供 1v1／3v3／5v5 對戰、即時戰鬥及戰後結算。</li>
+                            <li>戰後顯示角色輸出與承傷長條圖、可勾選角色的生命值百分比折線圖，以及陣亡回合。</li>
+                        </ul>
+                    </article>
+                </div>
             </section>
             <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 shadow-xl space-y-6">
                 
@@ -528,6 +551,19 @@
         });
 
         // Tab Switching Function
+        function toggleChangelog(){
+            const content=document.getElementById("changelog-content");
+            const button=document.getElementById("changelog-toggle");
+            const label=document.getElementById("changelog-toggle-label");
+            const icon=document.getElementById("changelog-toggle-icon");
+            if(!content||!button||!label||!icon)return;
+            const willOpen=content.classList.contains("hidden");
+            content.classList.toggle("hidden",!willOpen);
+            button.setAttribute("aria-expanded",String(willOpen));
+            label.textContent=willOpen?"收起更新日誌":"展開更新日誌";
+            icon.className=willOpen?"fa-solid fa-chevron-up":"fa-solid fa-chevron-down";
+        }
+
         function switchTab(tab) {
             activeTab = tab;
             document.getElementById('tab-setup').classList.toggle('hidden', tab !== 'setup');
@@ -992,9 +1028,19 @@
             ["imprisoned","fear","weakness","disarm","silence","taunt","shieldBreak","confidence","confusion","damageDown","damageUp","fatigue","speedDown"].forEach(k=>{
                 if((snapshot[k]||0)>0&&(f.statuses[k]||0)>0){f.statuses[k]=Math.max(0,f.statuses[k]-1);if(k==="taunt"&&f.statuses.taunt<=0){f._tauntSourceId=null;f._tauntSourceTeam=null;}if(k==="speedDown"&&f.statuses.speedDown<=0&&f._speedDownFactor>0){f.spd=Math.round(f.spd/f._speedDownFactor);delete f._speedDownFactor;}}
             });
-            if((f._trainDamageBuffTurns||0)>0){
-                f._trainDamageBuffTurns--;
-                f.damageBonus=Math.max(0,(f.damageBonus||0)-0.25);
+            // 只遞減本回合開始前已存在的增傷層，避免自己施放時立即消耗一回合。
+            if(Array.isArray(f._trainDamageBuffs)&&(snapshot._trainDamageBuffs||[]).length){
+                const remaining=[];
+                let expired=0;
+                f._trainDamageBuffs.forEach((turns,index)=>{
+                    if(index<(snapshot._trainDamageBuffs||[]).length){
+                        const next=turns-1;
+                        if(next>0)remaining.push(next);else expired++;
+                    }else remaining.push(turns);
+                });
+                f._trainDamageBuffs=remaining;
+                if(expired>0)f.damageBonus=Math.max(0,(f.damageBonus||0)-0.25*expired);
+                if(!remaining.length)delete f._trainDamageBuffs;
             }
             if((f._leopardSkinCountdown||0)>0){
                 f._leopardSkinCountdown--;
@@ -1237,8 +1283,9 @@
         // 自帶主動技能的發動率；未觸發時改為普通攻擊。炎拳另須先有焚燒。
         function shouldTriggerIntrinsicActiveSkill(f, sourceName){
             const rates={"重裝穿透單位修正版":0.45,"破盾重擊者修正版":0.55,"薩恩":0.40,"雙層嘲諷戰士修正版":0.60,"柯文哲":0.45,"黃宏成台灣阿成世界偉人財神總統":0.60,"胡萬":0.55,"補習班老師":0.65,"三點半睡六點起床的學測生":0.50,"林智堅":0.70};
-            if(sourceName==="炎拳")return (f.statuses.burn||0)>0&&Math.random()<0.65;
-            return Object.prototype.hasOwnProperty.call(rates,sourceName)?Math.random()<rates[sourceName]:true;
+            const bonus=Math.max(0,Number(f?.skillRateBonus)||0);
+            if(sourceName==="炎拳")return (f.statuses.burn||0)>0&&Math.random()<Math.min(1,0.65+bonus);
+            return Object.prototype.hasOwnProperty.call(rates,sourceName)?Math.random()<Math.min(1,rates[sourceName]+bonus):true;
         }
 
         function executeFighterTurnCore(f){
@@ -1667,7 +1714,7 @@
                 case "好啦我幫你看火車票": {
                     if(Math.random()>=Math.min(1,0.60+(Number(f.skillRateBonus)||0)))break;
                     const speedAlly=randomAlive(teamOf(f));if(speedAlly)speedAlly.spd+=3;
-                    const damageAlly=randomAlive(teamOf(f));if(damageAlly){damageAlly.damageBonus=(damageAlly.damageBonus||0)+0.25;damageAlly._trainDamageBuffTurns=(damageAlly._trainDamageBuffTurns||0)+2;}
+                    const damageAlly=randomAlive(teamOf(f));if(damageAlly){damageAlly.damageBonus=(damageAlly.damageBonus||0)+0.25;damageAlly._trainDamageBuffs=damageAlly._trainDamageBuffs||[];damageAlly._trainDamageBuffs.push(2);}
                     break;
                 }
                 case "老師菜菜撈撈": {
