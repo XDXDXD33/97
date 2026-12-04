@@ -1373,7 +1373,7 @@
             if(!f||f.hp<=0)return;
             const previousTurn=battleState.activeCharacterTurn||null;
             battleState.activeCharacterTurn={actorId:f.id,reactionCounts:Object.create(null)};
-            const statusSnapshot={...f.statuses};
+            const statusSnapshot={...f.statuses,_trainDamageBuffs:[...(f._trainDamageBuffs||[])]};
             try{return executeFighterTurnCore(f);}
             finally{
                 decrementStatusesForFighter(f,statusSnapshot);
