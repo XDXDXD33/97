@@ -34,7 +34,7 @@
                 <div class="flex items-center space-x-3">
                     <i class="fa-solid fa-gamepad text-amber-400 text-2xl font-bold"></i>
                     <span class="font-extrabold text-xl tracking-wider text-amber-400">《偉大計劃》對戰模擬器</span>
-                    <span class="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full hidden sm:inline-block">v1.1</span>
+                    <span class="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full hidden sm:inline-block">v1.2</span>
                 </div>
                 <nav class="flex space-x-2">
                     <button id="nav-setup" onclick="switchTab('setup')" class="px-4 py-2 rounded-lg text-sm font-bold bg-amber-500 text-slate-950 transition flex items-center">
@@ -68,9 +68,18 @@
                 </div>
                 <div id="changelog-content" class="hidden px-4 pb-4 space-y-3">
                     <div class="flex items-center justify-between gap-3">
-                        <span class="text-xs font-bold rounded-full px-3 py-1 bg-amber-500/15 text-amber-300 border border-amber-500/30">目前版本 v1.1</span>
+                        <span class="text-xs font-bold rounded-full px-3 py-1 bg-amber-500/15 text-amber-300 border border-amber-500/30">目前版本 v1.2</span>
                         <span class="text-xs text-slate-500">更新紀錄</span>
                     </div>
+                    <article class="bg-slate-900/70 rounded-lg p-4 border border-amber-500/20">
+                        <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v1.2</span><span class="text-xs text-slate-500">新增角色與更新既有技能</span></div>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-slate-300">
+                            <li>新增乾妹（0/2/8/10）：80%機率讓我方物攻最高的其他存活角色立即接續行動，並使其物攻+1。</li>
+                            <li>新增乾葛（12/0/0/8）：每次行動對敵方隨機單體造成自身物攻×30傷害，並有40%機率物攻+2。</li>
+                            <li>晨晨技能更新：隊友受傷時魔攻+2並以魔攻×10反擊，隨機隊友回復反擊傷害15%生命；另有30%機率提升隨機隊友速度30%。</li>
+                            <li>防禦盾技能更新：存活時永久嘲諷敵方，生命值固定350並擁有5條命；移除舊版受傷8倍效果。</li>
+                        </ul>
+                    </article>
                     <article class="bg-slate-900/70 rounded-lg p-4 border border-amber-500/20">
                         <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v1.1</span><span class="text-xs text-slate-500">新增 7 項通用技能</span></div>
                         <ul class="list-disc list-inside space-y-1 text-sm text-slate-300">
@@ -86,7 +95,7 @@
                     <article class="bg-slate-900/70 rounded-lg p-4 border border-slate-700">
                         <div class="flex items-center gap-2 mb-2"><span class="text-slate-300 font-bold">v1.0</span><span class="text-xs text-slate-500">初始版本紀錄</span></div>
                         <ul class="list-disc list-inside space-y-1 text-sm text-slate-300">
-                            <li>收錄角色 56 名（包含後續補齊的 8 名角色技能），角色資料與選角共用同一份資料表。</li>
+                            <li>收錄角色 54 名（包含後續補齊的 8 名角色技能），角色資料與選角共用同一份資料表。</li>
                             <li>收錄通用技能 50 項，另提供「無額外通用技能」選項；圖鑑可搜尋角色與技能。</li>
                             <li>提供 1v1／3v3／5v5 對戰、即時戰鬥及戰後結算。</li>
                             <li>戰後顯示角色輸出與承傷長條圖、可勾選角色的生命值百分比折線圖，以及陣亡回合。</li>
