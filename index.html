@@ -263,6 +263,7 @@
             { name: "三點半睡六點起床的學測生", role: "輸出", phy: 0, mag: 12, def: 0, spd: 8, skill: "醫生，我的心臟好像在打心悸大戰", trigger: "主動", desc: "50%機率發動，扣除自身200生命值，魔法+4", ctrl: "強化" },
             { name: "教育部", role: "輔助", phy: 0, mag: 10, def: 10, spd: 0, skill: "交出你的學習歷程", trigger: "被動", desc: "敵方獲得增益、屬性增加或回復生命時，對該敵方造成自身魔法×10傷害；若其魔法低於自身，額外對敵方全體造成自身魔法×20真實傷害，並依敵方最低魔法屬性增加自身魔法", ctrl: "反制" },
             { name: "高職+9", role: "輸出", phy: 8, mag: 1, def: 3, spd: 8, skill: "誇小", trigger: "被動", desc: "開局使場地進入煙霧狀態；敵方每次行動時受到(11-防禦)×5傷害。敵方對自身施加負面效果或改變自身屬性時，我方全體對該敵方發動一次物攻屬性×15的強化普攻（可觸發追擊）", ctrl: "反擊" },
+            { name: "林智堅", role: "輔助", phy: 0, mag: 0, def: 10, spd: 10, skill: "你的論文借我抄一下", trigger: "主動", desc: "70%機率發動，使我方魔法屬性最高角色對敵方隨機兩名角色各造成其魔法屬性×30傷害，並恢復自身該次實際傷害總和的10%生命值", ctrl: "無" },
             { name: "炎拳", role: "輸出", phy: 10, mag: 5, def: 0, spd: 5, skill: "炎拳", trigger: "主動", desc: "自身有焚燒時，65%機率發動自帶技能；使用過後防禦歸零", ctrl: "焚燒" },
             { name: "重裝穿透單位修正版", role: "全能", phy: 9, mag: 0, def: 5, spd: 6, skill: "穿透打擊修正版", trigger: "主動", desc: "45%機率觸發；造成300%物攻基準無視防禦物理傷害，並附加焚燒", ctrl: "焚燒" },
             { name: "t3", role: "輸出", phy: 7, mag: 0, def: 3, spd: 10, skill: "擲骰", trigger: "被動", desc: "普攻時隨機增傷10%~60%。為60%時施加恐懼；為10%或自身受到技窮效果而無法發動時，使我方隨機角色技窮並增傷60%", ctrl: "恐懼" },
@@ -1044,7 +1045,7 @@
                 const rick=attacker?.name==="Rick Astley"?attacker:(defender.name==="Rick Astley"?defender:null);
                 const rickTarget=rick?(rick===attacker?defender:attacker):null;
                 if(rick&&rickTarget&&rickTarget.team!==rick.team&&rickTarget.hp>0){
-                    dealRaw(rick,rickTarget,statPower(rick,"mag")*5,"Never gonna give you up・反制魔法傷害",{skipRickTrigger:true});
+                    dealRaw(rick,rickTarget,Math.max(0,Number(rick.mag)||0)*5,"Never gonna give you up・反制魔法傷害",{skipRickTrigger:true});
                 }
             }
             triggerPassiveSkills("damaged",attacker,defender,{damage:appliedDmg});checkKamenRiderCounters(defender,battleState,attacker);
@@ -1213,7 +1214,7 @@
 
         // 自帶主動技能的發動率；未觸發時改為普通攻擊。炎拳另須先有焚燒。
         function shouldTriggerIntrinsicActiveSkill(f, sourceName){
-            const rates={"重裝穿透單位修正版":0.45,"破盾重擊者修正版":0.55,"薩恩":0.40,"雙層嘲諷戰士修正版":0.60,"柯文哲":0.45,"黃宏成台灣阿成世界偉人財神總統":0.60,"胡萬":0.55,"補習班老師":0.65,"三點半睡六點起床的學測生":0.50};
+            const rates={"重裝穿透單位修正版":0.45,"破盾重擊者修正版":0.55,"薩恩":0.40,"雙層嘲諷戰士修正版":0.60,"柯文哲":0.45,"黃宏成台灣阿成世界偉人財神總統":0.60,"胡萬":0.55,"補習班老師":0.65,"三點半睡六點起床的學測生":0.50,"林智堅":0.70};
             if(sourceName==="炎拳")return (f.statuses.burn||0)>0&&Math.random()<0.65;
             return Object.prototype.hasOwnProperty.call(rates,sourceName)?Math.random()<rates[sourceName]:true;
         }
@@ -1227,6 +1228,13 @@
             if(f.hp<=0)return;
             if((f.statuses.imprisoned||0)>0){logMsg("  🔒 "+f.name+" 處於【監禁】，本回合普攻及所有技能均被封鎖！");return;}
             const sourceName=f.replacedSkillSource||f.name;
+            // 高職+9的煙霧是全場地效果：每名敵方角色輪到自己行動時各自受一次真實傷害。
+            const enemyHighNine=(f.team==="alpha"?battleState.beta:battleState.alpha).find(x=>x.hp>0&&x.name==="高職+9");
+            if(enemyHighNine){
+                const smokeDamage=Math.max(0,(11-f.def)*5);
+                if(smokeDamage>0)dealRaw(null,f,smokeDamage,"誇小・開局煙霧",{trueDamage:true,skipRickTrigger:true});
+                if(f.hp<=0)return;
+            }
             if(sourceName==="蔣萬安"){
                 f.votes=(f.votes||0)+50;
                 const target=randomAlive(enemiesOf(f));
@@ -1254,13 +1262,6 @@
                     }
                 }
                 return;
-            }
-            if(sourceName==="高職+9"){
-                enemiesOf(f).filter(e=>e.hp>0).forEach(e=>{
-                    const smokeDamage=Math.max(0,(11-e.def)*5);
-                    if(smokeDamage>0)dealRaw(null,e,smokeDamage,"誇小・開局煙霧",{trueDamage:true,skipRickTrigger:true});
-                });
-                if(f.hp<=0)return;
             }
             if(sourceName==="巧克力"&&!f.chocolateUsed&&canActivateSkill(f,false)){
                 f.chocolateUsed=true;f.hp-=200;addStatus(f,"disarm",1,99,f);addStatus(f,"taunt",1,99,f);
@@ -1344,6 +1345,23 @@
                     const damage=dealRaw(ally,enemy,Math.max(0,ally.phy)*20,"讓大家看看究竟是一碗還是兩碗・強化普攻");
                     if(damage>0)doChaseSkills(ally,enemy,{damage,source:"basic"});
                     logMsg("  🍚 胡萬號召 "+ally.name+" 對 "+enemy.name+" 發動強化普攻！");
+                }
+            })) return;
+
+            if (special("林智堅",()=>{
+                const allies=alive(teamOf(f));
+                const highestMag=allies.length?Math.max(...allies.map(a=>Number(a.mag)||0)):null;
+                const caster=allies.find(a=>(Number(a.mag)||0)===highestMag);
+                const targets=alive(enemiesOf(f)).slice();
+                for(let i=targets.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[targets[i],targets[j]]=[targets[j],targets[i]];}
+                let totalDamage=0;
+                if(caster){
+                    targets.slice(0,2).forEach(enemy=>{
+                        const dealt=dealRaw(caster,enemy,Math.max(0,Number(caster.mag)||0)*30,"你的論文借我抄一下・魔法傷害");
+                        totalDamage+=dealt;
+                    });
+                    const recovered=heal(f,Math.floor(totalDamage*0.1),"你的論文借我抄一下");
+                    logMsg("  📄 林智堅借用 "+caster.name+" 的魔法屬性發動論文攻勢，實際傷害合計 "+totalDamage+"，恢復 "+recovered+" 生命。");
                 }
             })) return;
 
