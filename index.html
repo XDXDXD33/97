@@ -378,11 +378,12 @@
             "竹子": ["bambooSpread"]
         });
         const PROBABILITY_BASED_INTRINSIC_ACTIONS = new Set(["炎拳","重裝穿透單位修正版","破盾重擊者修正版","薩恩","雙層嘲諷戰士修正版","柯文哲"]);
-        const PROBABILITY_BASED_GENERIC_SKILLS = new Set(["菜刀借我用","兩岸猿聲啼不斷","喊著什麼友情啊羈絆啊衝過去","好啦我幫你看火車票","老師菜菜撈撈","點個名認識一下各位，才知道期末要當誰","推背圖五十四象","魔法封鎖追擊修正版","把經書撿起來","物理追擊修正版","團隊傷害追擊修正版","追加攻擊修正版","盲盒年度出清","關我屁事阿","興許是迴圈","受擊防禦強化修正版"]);
+        const PROBABILITY_BASED_GENERIC_SKILLS = new Set(["給你一拳","支援","攻擊","硬控","打斷你的腿","嘿嘿見鬼啦！","把你罵破防","盲盒年度出清","毀滅光線","你別死啊！","Royal Straight Flush（皇家同花順）","孤注一擲","Explosion","菜刀借我用","兩岸猿聲啼不斷","喊著什麼友情啊羈絆啊衝過去","好啦我幫你看火車票","老師菜菜撈撈","點個名認識一下各位，才知道期末要當誰","推背圖五十四象","魔法封鎖追擊修正版","把經書撿起來","物理追擊修正版","團隊傷害追擊修正版","追加攻擊修正版","盲盒年度出清","關我屁事阿","興許是迴圈","受擊防禦強化修正版"]);
         function getCharacterSkillTraits(name){return [...(CHARACTER_SKILL_TRAITS[name]||[])];}
         function hasSkillTrait(f,trait){return !!f&&Array.isArray(f.skillTraits)&&f.skillTraits.includes(trait);}
         function canActivateSkill(f,probabilityBased=false){if(!f||(f.statuses?.imprisoned||0)>0)return false;if(probabilityBased&&(f.statuses?.silence||0)>0)return false;if(!probabilityBased&&(f.statuses?.fatigue||0)>0)return false;return true;}
         function isProbabilityBasedGenericSkill(f){return !!f&&PROBABILITY_BASED_GENERIC_SKILLS.has(f.genericSkill);}
+        function genericSkillRoll(f,rate){return Math.random()<Math.min(1,rate+(Number(f?.skillRateBonus)||0));}
         function isProbabilityBasedIntrinsicAction(f){return PROBABILITY_BASED_INTRINSIC_ACTIONS.has(f?.replacedSkillSource||f?.name);}
         function isProbabilityBasedPassiveSkill(f){if(!f)return false;if(PROBABILITY_BASED_GENERIC_SKILLS.has(f.genericSkill))return true;return hasSkillTrait(f,"garrenJackForm")||["t3","黑手","劉偉建","陳守琦"].includes(f.replacedSkillSource||f.name);}
 
@@ -1051,7 +1052,7 @@
             if(!f||f.hp<=0)return;
             ["imprisoned","fear","weakness","disarm","silence","taunt","shieldBreak","confidence","confusion","damageDown","damageUp","fatigue","speedDown"].forEach(k=>{
                 if(k==="taunt"&&hasSkillTrait(f,"defenseShield")){f.statuses.taunt=999;return;}
-                if((snapshot[k]||0)>0&&(f.statuses[k]||0)>0){f.statuses[k]=Math.max(0,f.statuses[k]-1);if(k==="taunt"&&f.statuses.taunt<=0){f._tauntSourceId=null;f._tauntSourceTeam=null;}if(k==="speedDown"&&f.statuses.speedDown<=0&&f._speedDownFactor>0){f.spd=Math.round(f.spd/f._speedDownFactor);delete f._speedDownFactor;}}
+                if((snapshot[k]||0)>0&&(f.statuses[k]||0)>0){f.statuses[k]=Math.max(0,f.statuses[k]-1);if(k==="taunt"&&f.statuses.taunt<=0){f._tauntSourceId=null;f._tauntSourceTeam=null;}if(k==="speedDown"&&f.statuses.speedDown<=0){if(f._speedDownFactor>0){f.spd=Math.round(f.spd/f._speedDownFactor);delete f._speedDownFactor;}if(f._speedDownFlat>0){f.spd+=f._speedDownFlat;delete f._speedDownFlat;}}}
             });
             // 只遞減本回合開始前已存在的增傷層，避免自己施放時立即消耗一回合。
             if(Array.isArray(f._trainDamageBuffs)&&(snapshot._trainDamageBuffs||[]).length){
@@ -1080,6 +1081,7 @@
             if(f._hardControlBuff&&(f.statuses.imprisoned||0)<=0){f.phy=f._hardControlBuff.phy;f.mag=f._hardControlBuff.mag;f._hardControlBuff=null;}
         }
 
+        function resolvePendingTeamHeal(teamKey){const team=teamKey==="alpha"?battleState.alpha:battleState.beta;const owner=team.find(a=>a.hp>0&&a.genericSkill==="你別死啊！"&&a._teamHealPending);if(!owner||!team.some(a=>a.hp>0&&a.hp<a.maxHp*0.5))return false;owner._teamHealPending=false;logMsg("  💚【你別死啊！】待命條件達成，全隊恢復45%最大生命值！");team.filter(a=>a.hp>0).forEach(a=>heal(a,a.maxHp*0.45,"你別死啊！"));return true;}
         function applyDamage(attacker,defender,rawDmg,dmgType,battleState,opts={}){
             if(!defender||defender.hp<=0||!(rawDmg>0))return 0;
             // 萊爾校長：隊友受擊時有20%機率完全免傷並清除該隊友全部負面狀態。
@@ -1088,7 +1090,7 @@
                 defender.hp=Math.min(defender.maxHp,defender.hp);
                 STATUS_KEYS.forEach(k=>{defender.statuses[k]=0;});
                 if(defender._hardControlBuff){defender.phy=defender._hardControlBuff.phy;defender.mag=defender._hardControlBuff.mag;defender._hardControlBuff=null;}
-                if(defender._speedDownFactor>0){defender.spd=Math.round(defender.spd/defender._speedDownFactor);delete defender._speedDownFactor;}
+                if(defender._speedDownFactor>0){defender.spd=Math.round(defender.spd/defender._speedDownFactor);delete defender._speedDownFactor;}if(defender._speedDownFlat>0){defender.spd+=defender._speedDownFlat;delete defender._speedDownFlat;}
                 logMsg("  ⛏️ "+protector.name+" 觸發【礦工之子】！"+defender.name+" 免疫此次傷害並解除所有負面狀態。");
                 renderFighterCards();return 0;
             }
@@ -1101,7 +1103,7 @@
                 if(attacker.statuses.weakness>0)outgoingMultiplier*=0.6;
                 if(attacker.statuses.confidence>0)outgoingMultiplier*=2;
                 if(attacker.statuses.damageUp>0)outgoingMultiplier*=2;
-                if(attacker.statuses.damageDown>0)outgoingMultiplier*=0.8;
+                if(attacker.statuses.damageDown>0)outgoingMultiplier*=0.85;
                 attackDamage=Math.floor(attackDamage*outgoingMultiplier);
             }
             let defStat=(opts.trueDamage||opts.ignoreDefense)?0:(defender.statuses.shieldBreak>0?0:defender.def);
@@ -1140,7 +1142,7 @@
                     dealRaw(rick,rickTarget,Math.max(0,Number(rick.mag)||0)*5,"Never gonna give you up・反制魔法傷害",{skipRickTrigger:true});
                 }
             }
-            triggerPassiveSkills("damaged",attacker,defender,{damage:appliedDmg,skipMorningCounter:!!opts.skipMorningCounter});checkKamenRiderCounters(defender,battleState,attacker);
+            triggerPassiveSkills("damaged",attacker,defender,{damage:appliedDmg,skipMorningCounter:!!opts.skipMorningCounter});checkKamenRiderCounters(defender,battleState,attacker);resolvePendingTeamHeal(defender.team);
             if(hasSkillTrait(defender,"bambooSpread")&&canActivateSkill(defender,false)&&!opts.skipBambooSpread&&finalDmg>=500&&defender.hp>0&&attacker&&attacker.hp>0){
                 const spreadDamage=Math.floor(finalDmg*0.3);
                 dealRaw(defender,attacker,spreadDamage,"蔓延反擊",{ignoreDefense:true,skipBambooSpread:true});
@@ -1328,6 +1330,7 @@
             if(f.hp<=0)return;
             logMsg('<span class="'+(f.team==="alpha"?"text-blue-400":"text-rose-400")+' font-bold">▶ '+f.name+' 的行動回合 (速:'+f.spd+')</span>');
             triggerPassiveSkills("turn",f,f,{});
+            if(f.genericSkill==="修補")heal(f,(f.mag+f.def)*10,"修補");
             if(f.hp<=0)return;
             if((f.statuses.imprisoned||0)>0){logMsg("  🔒 "+f.name+" 處於【監禁】，本回合普攻及所有技能均被封鎖！");return;}
             const sourceName=f.replacedSkillSource||f.name;
@@ -1784,40 +1787,27 @@
                     const t=randomAlive(enemiesOf(f));if(t){t._leopardSkinCountdown=4;t.permanentStatuses||=[];if(!t.permanentStatuses.includes("豹死猶留皮一襲"))t.permanentStatuses.push("豹死猶留皮一襲");logMsg("  🐆 "+t.name+" 獲得【豹死猶留皮一襲】！四回合後將迎來命運判決。");}
                     break;
                 }
-                case "給你一拳":
-                    addStatus(target,"shieldBreak",1); dealRaw(f,target,statPower(f,"phy")*1.4,"給你一拳",{ignoreDefense:true}); break;
-                case "修補": heal(f,100,"修補"); break;
-                case "支援": { const t=slowestAlly(f); if(t)heal(t,100,"支援"); break; }
-                case "攻擊": dealRaw(f,target,100,"攻擊"); break;
-                case "硬控": { if(!target._hardControlBuff)target._hardControlBuff={phy:target.phy,mag:target.mag};target.phy=target._hardControlBuff.phy*10;target.mag=target._hardControlBuff.mag*10;const had=target.statuses.imprisoned||0;target.statuses.imprisoned=Math.max(1,had);if(!had)triggerPassiveSkills("debuff",f,target,{status:"imprisoned",bypassImmunity:true});break; }
+                case "給你一拳": { if(!genericSkillRoll(f,0.45))break; dealRaw(f,target,Math.max(0,f.phy)*30,"給你一拳"); if(target.hp>0&&Math.random()<0.5)addStatus(target,"shieldBreak",1,99,f); break; }
+                case "修補": break;
+                case "支援": { if(!genericSkillRoll(f,0.65))break; const t=slowestAlly(f); if(t)heal(t,(f.mag+f.def)*10,"支援"); break; }
+                case "攻擊": if(genericSkillRoll(f,0.70))dealRaw(f,target,Math.max(0,f.phy)*15,"攻擊"); break;
+                case "硬控": { if(!genericSkillRoll(f,0.25))break; const t=randomAlive(enemiesOf(f)); if(!t)break; if(!t._hardControlBuff)t._hardControlBuff={phy:t.phy,mag:t.mag}; t.phy=t._hardControlBuff.phy*7; t.mag=t._hardControlBuff.mag*7; const had=t.statuses.imprisoned||0; t.statuses.imprisoned=Math.max(1,had); if(!had)triggerPassiveSkills("debuff",f,t,{status:"imprisoned",bypassImmunity:true}); break; }
                 case "全隊增幅修正版": { const t=randomAlive(teamOf(f)); if(t){t.baseDamageMult=(t.baseDamageMult||1)*2;t.spd+=35;} break; }
-                case "打斷你的腿": target.spd=Math.floor(target.spd*0.5); addStatus(target,"damageDown",1); target.maxHp=Math.max(100,Math.floor(target.maxHp*0.4)); target.hp=Math.min(target.hp,target.maxHp); break;
+                case "打斷你的腿": { if(!genericSkillRoll(f,0.40))break; const t=randomAlive(enemiesOf(f)); if(!t)break; t.spd=Math.max(0,t.spd-3); t._speedDownFlat=(t._speedDownFlat||0)+3; t.statuses.speedDown=Math.max(t.statuses.speedDown||0,2); t.statuses.damageDown=Math.max(t.statuses.damageDown||0,2); break; }
                 case "魔法打擊修正版": dealRaw(f,target,150,"魔法傷害"); break;
-                case "嘿嘿見鬼啦！": addStatus(target,"fear",1); addStatus(target,"shieldBreak",1); break;
-                case "把你罵破防": addStatus(target,"shieldBreak",1,99,f); dealRaw(f,target,500,"魔法破盾傷害",{ignoreDefense:true}); break;
-                case "盲盒年度出清":
-                    if(Math.random()<0.5){addAllNegative(target,1);dealRaw(f,target,9999,"物理傷害",{ignoreDefense:true});dealRaw(f,target,9999,"魔法傷害",{ignoreDefense:true});}
-                    break;
-                case "毀滅光線": dealRaw(f,target,600,"魔法傷害"); break;
+                case "嘿嘿見鬼啦！": if(genericSkillRoll(f,0.40)){addStatus(target,"fear",1,99,f);addStatus(target,"shieldBreak",1,99,f);} break;
+                case "把你罵破防": if(genericSkillRoll(f,0.35)){dealRaw(f,target,Math.max(0,f.mag)*25,"把你罵破防");if(target.hp>0)addStatus(target,"shieldBreak",1,99,f);} break;
+                case "盲盒年度出清": { if(!genericSkillRoll(f,0.20))break; const keys=["burn","fear","weakness","disarm","silence","imprisoned","shieldBreak","confusion","fatigue","damageDown","taunt"]; alive(enemiesOf(f)).forEach(t=>{dealRaw(f,t,(f.phy+f.mag)*17,"盲盒年度出清");const shuffled=keys.slice().sort(()=>Math.random()-0.5);shuffled.slice(0,3).forEach(k=>addStatus(t,k,1,99,f));}); break; }
+                case "毀滅光線": if(genericSkillRoll(f,0.25))dealRaw(f,target,Math.max(0,f.mag)*35,"毀滅光線"); break;
                 case "全體魔法封鎖修正版": dealRaw(f,target,1000,"魔法傷害"); enemiesOf(f).forEach(e=>addStatus(e,"silence",1,99,f)); break;
-                case "你別死啊！": {
-                    teamOf(f).filter(a=>a.hp>0).forEach(a=>heal(a,a.maxHp*0.7,"你別死啊！"));
-                    const allies=teamOf(f).filter(a=>a.hp>0&&a.id!==f.id);
-                    const previousDepth=battleState._teamHealLinkDepth||0;
-                    battleState._teamHealLinkDepth=previousDepth+1;
-                    try{allies.forEach(a=>{if(a.hp>0){logMsg("  🔗 全隊治療連動："+f.name+" 使隊友 "+a.name+" 額外執行一次完整角色回合！");executeFighterTurn(a);}});}
-                    finally{battleState._teamHealLinkDepth=previousDepth;}
-                    break;
-                }
-                case "火球術": addStatus(target,"burn",1,99,f); dealRaw(f,target,200,"火球術"); break;
-                case "Explosion": battleState.fighters.filter(x=>x.hp>0&&x.id!==f.id).forEach(x=>dealRaw(f,x,700,"Explosion")); addStatus(f,"disarm",2,99,f); break;
+                case "你別死啊！": { if(!genericSkillRoll(f,0.10))break; const allies=alive(teamOf(f)); if(!allies.some(a=>a.hp<a.maxHp*0.5)){f._teamHealPending=true;logMsg("  💚【你別死啊！】治療已儲存，等待我方有人低於50%生命。");}else{allies.forEach(a=>heal(a,a.maxHp*0.45,"你別死啊！"));} break; }
+                case "火球術": if(genericSkillRoll(f,0.40)){addStatus(target,"burn",1,99,f);dealRaw(f,target,Math.max(0,f.mag)*15,"火球術");} break;
+                case "Explosion": if(genericSkillRoll(f,0.30)){battleState.fighters.filter(x=>x.hp>0&&x.id!==f.id).forEach(x=>dealRaw(f,x,(f.phy+f.mag)*25,"Explosion"));addStatus(f,"silence",1,99,f);} break;
                 case "半夜吃火鍋": heal(f,100,"半夜吃火鍋"); break;
                 case "Wild Cyclone（狂嘯疾風）":
                     if(f.spd>=target.spd && f.def>=target.def && f.phy>=target.phy) dealRaw(f,target,statPower(f,"phy")*2,"Wild Cyclone"); else dealRaw(f,target,statPower(f,"phy"),"Wild Cyclone"); break;
-                case "Royal Straight Flush（皇家同花順）":
-                    enemiesOf(f).filter(x=>x.hp>0).forEach(e=>dealRaw(f,e,statPower(f,"phy")*1.6,"Royal Straight Flush")); break;
-                case "孤注一擲":
-                    if(f.hp>100){f.hp-=100;f.reroll=true;logMsg(`  🎲 ${f.name} 獲得重新抽一次的能力！`);} break;
+                case "Royal Straight Flush（皇家同花順）": if(genericSkillRoll(f,0.25))enemiesOf(f).filter(x=>x.hp>0).forEach(e=>dealRaw(f,e,Math.max(0,f.phy)*15,"Royal Straight Flush")); break;
+                case "孤注一擲": if(genericSkillRoll(f,0.45)){const cost=Math.floor(f.maxHp*0.08);f.hp=Math.max(1,f.hp-cost);f.reroll=true;logMsg("  🎲 "+f.name+" 扣除最大生命值8%（"+cost+"），謝羿捷獲得重新抽取能力！");} break;
                 default:
                     // Other generic skills are driven by passive/chase/round handlers.
                     break;
@@ -1830,13 +1820,13 @@
                 if(event==="afterAttack"&&actor===f&&target&&target.team!==f.team)addStatus(target,"burn",Math.floor(Math.random()*3)+1,15,f);
                 if(event==="damaged"&&target===f&&actor&&actor.team!==f.team)addStatus(actor,"burn",Math.floor(Math.random()*3)+1,15,f);
             }
-            if(s==="斬擊"&&event==="afterAttack"&&actor===f&&target&&target.hp>0)dealRaw(f,target,100,"斬擊");
+            if(s==="斬擊"&&event==="afterAttack"&&actor===f&&target&&target.hp>0)dealRaw(f,target,Math.max(0,f.phy)*15,"斬擊");
             if(s==="王的寶座"&&event==="healed"&&target===f&&context.sourceName!=="王的寶座")heal(f,mixedPower(f)*0.5,"王的寶座");
             if(s==="機械劍"&&event==="debuff"&&target&&target.team!==f.team){const candidates=alive(enemiesOf(f));if(candidates.length){const maxCount=Math.max(...candidates.map(negativeCount));const tied=candidates.filter(e=>negativeCount(e)===maxCount);const e=tied[Math.floor(Math.random()*tied.length)];if(e)dealRaw(f,e,mixedPower(f)*0.75,"機械劍");}}
             if(s==="齒輪飛鏢"&&event==="debuff"&&target){if(actor===f&&target.team!==f.team){const enemies=alive(enemiesOf(f));const e=enemies[Math.floor(Math.random()*enemies.length)];if(e)dealRaw(f,e,statPower(f,"phy")*0.5,"齒輪飛鏢");}else if(target.team===f.team&&actor&&actor.team!==f.team){const enemies=alive(enemiesOf(f));if(enemies.length){const maxCount=Math.max(...enemies.map(negativeCount));const tied=enemies.filter(e=>negativeCount(e)===maxCount);const e=tied[Math.floor(Math.random()*tied.length)];if(e)dealRaw(f,e,(f.phy+f.spd)*50*0.75,"齒輪飛鏢反擊");}const a=slowestAlly(f);if(a)heal(a,statPower(f,"phy")*0.5,"齒輪飛鏢");}}
-            if(s==="受擊防禦強化修正版"&&event==="damaged"&&target===f&&actor&&actor.team!==f.team&&Math.random()<0.65)f.def=Math.floor(f.def*1.6)+300;
-            if(s==="我是L"&&event==="damaged"&&target===f&&f.usedLethalGuard){f.damageTakenSinceL=(f.damageTakenSinceL||0)+(context.damage||0);while(f.damageTakenSinceL>=200){f.damageTakenSinceL-=200;const a=randomAlive(teamOf(f));if(a){a.spd+=10;a.def+=1;logMsg("  🧠 我是L："+f.name+" 累積受到200點傷害，"+a.name+" 速度+10、防禦+1！");}}}
-            if(s==="再契象 五星級飯店收據"&&event==="damaged"&&target&&target.team===f.team&&(context.damage||0)>=600)heal(f,300,"受傷回復反擊修正版");
+            if(s==="受擊防禦強化修正版"&&event==="damaged"&&target===f&&actor&&actor.team!==f.team&&Math.random()<0.45)f.def=Math.floor(f.def*1.6);
+            if(s==="我是L"&&event==="damaged"&&target===f&&f.usedLethalGuard){f.damageTakenSinceL=(f.damageTakenSinceL||0)+(context.damage||0);const threshold=Math.max(1,f.maxHp*0.10);while(f.damageTakenSinceL>=threshold){f.damageTakenSinceL-=threshold;const a=randomAlive(teamOf(f));if(a){a.spd+=10;a.def+=1;logMsg("  🧠 我是L："+f.name+" 累積受到自身最大生命10%的傷害，"+a.name+" 速度+10、防禦+1！");}}}
+            if(s==="再契象 五星級飯店收據"&&event==="damaged"&&target&&target.team===f.team&&(context.damage||0)>=target.maxHp*0.30)heal(f,(f.mag+f.def)*10,"再契象 五星級飯店收據");
             if(s==="把經書撿起來"&&event==="afterAttack"&&actor&&actor.team===f.team&&target&&target.team!==f.team){const top=teamOf(f).filter(x=>x.hp>0).sort((a,b)=>(b._damageDealt||0)-(a._damageDealt||0))[0];const chaseTarget=target.hp>0?target:randomAlive(enemiesOf(f));if(actor===top&&context.damage>0&&chaseTarget&&Math.random()<0.45){addStatus(chaseTarget,"weakness",1,99,f);addStatus(chaseTarget,"fear",1,99,f);}}
         }
         function executeGenericChase(f,target,context={}){
@@ -1853,11 +1843,11 @@
             const s=f.genericSkill,target=getValidTarget(f,battleState);
             if(s==="骰盅"&&f.spd===100&&target){const ally=randomAlive(teamOf(f));addStatus(target,"fear",1,99,f);addStatus(target,"silence",1,99,f);if(ally){addStatus(ally,"fear",1,99,f);addStatus(ally,"silence",1,99,f);}dealRaw(f,target,(f.phy+f.spd)*50*(target.statuses.fear>1?1:0.5),"骰盅");}
             if(s==="板金繃帶"){const fast=fastestAlly(f);if(fast)fast.phy+=Math.floor(f.mag*0.5);if(negativeCount(f)>0){const slow=slowestAlly(f);if(slow){addStatus(slow,"taunt",1,99,f);heal(slow,(f.mag+f.def)*50*0.75,"板金繃帶");}}}
-            if(s==="神愛世人")teamOf(f).forEach(a=>heal(a,350,"神愛世人"));
-            if(s==="魔法打擊修正版"&&target)dealRaw(f,target,150,"魔法傷害");
-            if(s==="半夜吃火鍋")heal(f,100,"半夜吃火鍋");
-            if(s==="直升飛機起飛囉"&&target){addStatus(target,"burn",1,99,f);dealRaw(f,target,200,"回合傷害");}
-            if(s==="解"&&target){let d=500;for(let i=0;i<10&&target.hp>0;i++){dealRaw(f,target,d,"解");d*=0.5;if(Math.random()>=0.25)break;}}
+            if(s==="神愛世人")teamOf(f).forEach(a=>heal(a,(f.mag+f.def)*50,"神愛世人"));
+            if(s==="魔法打擊修正版"&&target)dealRaw(f,target,Math.max(0,f.mag)*15,"魔法傷害");
+            if(s==="半夜吃火鍋")heal(f,(f.mag+f.def)*10,"半夜吃火鍋");
+            if(s==="直升飛機起飛囉"&&target){addStatus(target,"burn",1,99,f);dealRaw(f,target,Math.max(0,f.phy)*15,"回合傷害");}
+            if(s==="解"&&target){let d=(f.phy+f.mag)*10;for(let i=0;i<10&&target.hp>0;i++){dealRaw(f,target,d,"解");d*=0.5;if(Math.random()>=0.25)break;}}
         }
         function executeXieSkill(f){
             let roll=Math.random();if(f.reroll){f.reroll=false;roll=Math.random();}
@@ -1897,7 +1887,7 @@
             if(f.name!=="謝羿捷"&&f.genericSkill!=="ALL IN")return;
             if(!canActivateSkill(f,false))return;
             const before=alive(enemiesOf(f));
-            if(f.hp>250||!before.some(e=>e.hp<500)||f.allInTriggered)return;f.allInTriggered=true;
+            if(f.hp>f.maxHp*0.25||!before.some(e=>e.hp<e.maxHp*0.30)||f.allInTriggered)return;f.allInTriggered=true;
             logMsg(`  <span class="text-rose-400 font-bold">🎰 ${f.name} 觸發【ALL IN】！</span>`);
             const t=getValidTarget(f,battleState);if(t)executeIntrinsicSkill(f,t);
             if(alive(enemiesOf(f)).length>=before.length)defeatFighter(f,"ALL IN未能擊倒敵人而自爆",true);
