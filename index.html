@@ -34,7 +34,7 @@
                 <div class="flex items-center space-x-3">
                     <i class="fa-solid fa-gamepad text-amber-400 text-2xl font-bold"></i>
                     <span class="font-extrabold text-xl tracking-wider text-amber-400">《偉大計劃》對戰模擬器</span>
-                    <span class="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full hidden sm:inline-block">v1.2</span>
+                    <span class="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full hidden sm:inline-block">v1.3</span>
                 </div>
                 <nav class="flex space-x-2">
                     <button id="nav-setup" onclick="switchTab('setup')" class="px-4 py-2 rounded-lg text-sm font-bold bg-amber-500 text-slate-950 transition flex items-center">
@@ -68,9 +68,18 @@
                 </div>
                 <div id="changelog-content" class="hidden px-4 pb-4 space-y-3">
                     <div class="flex items-center justify-between gap-3">
-                        <span class="text-xs font-bold rounded-full px-3 py-1 bg-amber-500/15 text-amber-300 border border-amber-500/30">目前版本 v1.2</span>
+                        <span class="text-xs font-bold rounded-full px-3 py-1 bg-amber-500/15 text-amber-300 border border-amber-500/30">目前版本 v1.3</span>
                         <span class="text-xs text-slate-500">更新紀錄</span>
                     </div>
+                    <article class="bg-slate-900/70 rounded-lg p-4 border border-amber-500/20">
+                        <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v1.3</span><span class="text-xs text-slate-500">通用技能平衡與圖鑑篩選</span></div>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-slate-300">
+                            <li>依照本次技能調整更新 1.0 通用技能的發動率、屬性倍率、控制與回復效果。</li>
+                            <li>更新「給你一拳」、修補、支援、硬控，以及多項指定技能的名稱與效果。</li>
+                            <li>新增「你別死啊！」待命機制：我方尚無角色低於半血時先儲存，達成條件後治療全隊。</li>
+                            <li>圖鑑新增角色類型與技能類型篩選器，可搭配文字搜尋。</li>
+                        </ul>
+                    </article>
                     <article class="bg-slate-900/70 rounded-lg p-4 border border-amber-500/20">
                         <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v1.2</span><span class="text-xs text-slate-500">新增角色與更新既有技能</span></div>
                         <ul class="list-disc list-inside space-y-1 text-sm text-slate-300">
@@ -272,7 +281,11 @@
                     <button onclick="switchCodexSubTab('chars')" id="subnav-chars" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">角色圖鑑 (56)</button>
                     <button onclick="switchCodexSubTab('skills')" id="subnav-skills" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-300">通用技能庫 (50)</button>
                 </div>
-                <input type="text" id="codex-search" oninput="renderCodex()" placeholder="搜尋角色/技能名稱或效果..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500 w-64">
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="codex-role-filter" onchange="renderCodex()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200"><option value="">全部角色類型</option><option>輸出</option><option>輔助</option><option>坦克</option><option>回復</option><option>全能</option></select>
+                    <select id="codex-trigger-filter" onchange="renderCodex()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200"><option value="">全部技能類型</option><option>主動</option><option>回合技</option><option>被動</option><option>追擊</option><option>特殊技</option></select>
+                    <input type="text" id="codex-search" oninput="renderCodex()" placeholder="搜尋角色/技能名稱或效果..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500 w-64">
+                </div>
             </div>
 
             <p id="codex-count" class="text-xs text-slate-500"></p>
@@ -299,7 +312,7 @@
             { name: "炎拳", role: "輸出", phy: 10, mag: 5, def: 0, spd: 5, skill: "炎拳", trigger: "主動", desc: "自身有焚燒時，65%機率發動自帶技能；使用過後防禦歸零", ctrl: "焚燒" },
             { name: "重裝穿透單位修正版", role: "全能", phy: 9, mag: 0, def: 5, spd: 6, skill: "穿透打擊修正版", trigger: "主動", desc: "45%機率觸發；造成300%物攻基準無視防禦物理傷害，並附加焚燒", ctrl: "焚燒" },
             { name: "t3", role: "輸出", phy: 7, mag: 0, def: 3, spd: 10, skill: "擲骰", trigger: "被動", desc: "普攻時隨機增傷10%~60%。為60%時施加恐懼；為10%或自身受到技窮效果而無法發動時，使我方隨機角色技窮並增傷60%", ctrl: "恐懼" },
-            { name: "破盾重擊者修正版", role: "輸出", phy: 10, mag: 0, def: 4, spd: 8, skill: "破盾重擊修正版", trigger: "主動", desc: "55%機率發動；造成140%物攻基準傷害並破盾", ctrl: "破盾" },
+            { name: "破盾重擊者修正版", role: "輸出", phy: 10, mag: 0, def: 4, spd: 8, skill: "給你一拳", trigger: "主動", desc: "55%機率發動；造成140%物攻基準傷害並破盾", ctrl: "破盾" },
             { name: "高風險攤販修正版", role: "輸出", phy: 0, mag: 10, def: 0, spd: 10, skill: "高風險事件判定修正版", trigger: "回合技", desc: "20%機率受到限制行動，否則造成魔法傷害並施加虛弱", ctrl: "虛弱" },
             { name: "t2", role: "輔助", phy: 0, mag: 10, def: 5, spd: 5, skill: "補丁", trigger: "被動", desc: "普攻時將50%魔攻轉治療最慢隊友；若自身技窮則全隊治療並為恐懼目標加深恐懼", ctrl: "恐懼" },
             { name: "受擊嘲諷坦克修正版", role: "坦克", phy: 0, mag: 10, def: 10, spd: 0, skill: "受擊反制修正版", trigger: "被動", desc: "受擊時將傷害轉為魔攻並附加嘲諷", ctrl: "嘲諷" },
@@ -335,7 +348,7 @@
             { name: "巧克力", role: "輔助", phy: 0, mag: 0, def: 10, spd: 10, skill: "老大該吃巧克力了", trigger: "主動", desc: "扣200血使最強物攻隊友立即行動一次（機率型隊友行動兩次），獲得嘲諷", ctrl: "嘲諷" },
             { name: "梁念容LV.999", role: "全能", phy: 10, mag: 10, def: 10, spd: 10, skill: "別管問就是全能", trigger: "回合技", desc: "秒殺敵方全體、滿血恢復我方、賦予全負面、可復活10次", ctrl: "無" },
             { name: "陳星偉", role: "輔助", phy: 10, mag: 10, def: 0, spd: 0, skill: "持續傷害增幅修正版", trigger: "被動", desc: "每次自己行動回合，傷害累積乘1.5倍", ctrl: "無" },
-            { name: "陳守琦", role: "全能", phy: 10, mag: 0, def: 9, spd: 1, skill: "全負面重擊修正版", trigger: "追擊", desc: "普攻後25%機率追擊：對敵方物攻最高者隨機施加恐懼、虛弱、繳械、技窮、破盾、嘲諷中的三種", ctrl: "隨機三種負面" },
+            { name: "陳守琦", role: "全能", phy: 10, mag: 0, def: 9, spd: 1, skill: "盲盒年度出清", trigger: "追擊", desc: "普攻後25%機率追擊：對敵方物攻最高者隨機施加恐懼、虛弱、繳械、技窮、破盾、嘲諷中的三種", ctrl: "隨機三種負面" },
             { name: "陳米荻", role: "輸出", phy: 0, mag: 10, def: 5, spd: 5, skill: "詭異貓叫", trigger: "回合技", desc: "可愛的喵一下，造成150%魔攻基準的魔法傷害，並恢復造成傷害的2倍生命", ctrl: "無" },
             { name: "戰斬", role: "坦克", phy: 5, mag: 4, def: 5, spd: 6, skill: "焙樋咎逝鷂樋茴覷", trigger: "被動", desc: "我方單回合累積受到超過1000點傷害時，對造成傷害的敵方發動反擊，傷害為我方全隊物理攻擊屬性總和×50", ctrl: "無" },
             { name: "乾妹", role: "輔助", phy: 0, mag: 2, def: 8, spd: 10, skill: "葛~~幫我打他", trigger: "回合技", desc: "每次自身行動時有80%機率發動，使我方物理屬性最高的其他存活角色強制成為下一個行動角色（將其原定行動提前，其他角色順延），並使其物理屬性+1", ctrl: "強化/行動順序" },
@@ -365,7 +378,7 @@
             "竹子": ["bambooSpread"]
         });
         const PROBABILITY_BASED_INTRINSIC_ACTIONS = new Set(["炎拳","重裝穿透單位修正版","破盾重擊者修正版","薩恩","雙層嘲諷戰士修正版","柯文哲"]);
-        const PROBABILITY_BASED_GENERIC_SKILLS = new Set(["菜刀借我用","兩岸猿聲啼不斷","喊著什麼友情啊羈絆啊衝過去","好啦我幫你看火車票","老師菜菜撈撈","點個名認識一下各位，才知道期末要當誰","推背圖五十四象","魔法封鎖追擊修正版","把經書撿起來","物理追擊修正版","團隊傷害追擊修正版","追加攻擊修正版","全負面重擊修正版","關我屁事阿","興許是迴圈","受擊防禦強化修正版"]);
+        const PROBABILITY_BASED_GENERIC_SKILLS = new Set(["菜刀借我用","兩岸猿聲啼不斷","喊著什麼友情啊羈絆啊衝過去","好啦我幫你看火車票","老師菜菜撈撈","點個名認識一下各位，才知道期末要當誰","推背圖五十四象","魔法封鎖追擊修正版","把經書撿起來","物理追擊修正版","團隊傷害追擊修正版","追加攻擊修正版","盲盒年度出清","關我屁事阿","興許是迴圈","受擊防禦強化修正版"]);
         function getCharacterSkillTraits(name){return [...(CHARACTER_SKILL_TRAITS[name]||[])];}
         function hasSkillTrait(f,trait){return !!f&&Array.isArray(f.skillTraits)&&f.skillTraits.includes(trait);}
         function canActivateSkill(f,probabilityBased=false){if(!f||(f.statuses?.imprisoned||0)>0)return false;if(probabilityBased&&(f.statuses?.silence||0)>0)return false;if(!probabilityBased&&(f.statuses?.fatigue||0)>0)return false;return true;}
@@ -376,46 +389,46 @@
         const RAW_SKILLS = [
             { name: "無額外通用技能", trigger: "無", desc: "僅使用角色天生技能" },
             { name: "在將對方燒成灰燼前不會停下來的火焰", trigger: "被動", desc: "回合結束無焚燒則+1層；攻擊或受擊時100%為對方附上1~3層【焚燒】(最多15層)" },
-            { name: "破盾重擊修正版", trigger: "主動", desc: "造成高額物理傷害並破盾" },
-            { name: "修補", trigger: "主動", desc: "固定恢復自身100點生命值" },
-            { name: "支援", trigger: "主動", desc: "選擇我方速度最慢的角色，固定恢復100點生命值" },
-            { name: "攻擊", trigger: "主動", desc: "對敵方單體造成100點物理傷害" },
-            { name: "斬擊", trigger: "被動", desc: "普攻後額外造成100點物理傷害" },
-            { name: "硬控", trigger: "主動", desc: "給予敵方10倍攻擊Buff，但使其無法行動1回合（無視免控）" },
+            { name: "給你一拳", trigger: "主動", desc: "45%機率發動，造成自身物理×30傷害；造成傷害後有50%機率附加破盾1回合" },
+            { name: "修補", trigger: "回合技", desc: "每次輪到自己行動時，恢復自身（魔法+防禦）×10點生命值" },
+            { name: "支援", trigger: "主動", desc: "65%機率發動，選擇我方速度最慢的存活角色，恢復（自身魔法+自身防禦）×10點生命值" },
+            { name: "攻擊", trigger: "主動", desc: "70%機率發動，對敵方單體造成自身物理×15傷害" },
+            { name: "斬擊", trigger: "被動", desc: "普攻命中後，額外造成自身物理×15傷害" },
+            { name: "硬控", trigger: "主動", desc: "25%機率發動，隨機指定敵方單體，監禁1回合並使其物攻、魔攻提升至原本的7倍；監禁無視免控" },
             { name: "王的寶座", trigger: "被動", desc: "受治療時，額外獲得(物攻+魔攻)50%的治療效果" },
             { name: "機械劍", trigger: "被動", desc: "敵方獲得負面效果時，對負面效果最多的敵人造成（物攻+魔攻）75%傷害；並列時隨機選擇" },
             { name: "骰盅", trigger: "回合技", desc: "若速度為100：雙方各加恐懼與技窮，對敵造成(物攻+速)50%傷（有恐懼則100%）" },
             { name: "齒輪飛鏢", trigger: "被動", desc: "對敵方施加負面時隨機敵人受到50%物攻傷害；我方受負面時，對負面最多的敵人造成75%（物攻+速度）傷害，並治療我方最慢隊友50%物攻" },
             { name: "板金繃帶", trigger: "回合技", desc: "最快隊友增加自身魔攻50%的物攻；若自身有負面，最慢隊友獲得嘲諷及（魔攻+防禦）75%的治療" },
             { name: "全隊增幅修正版", trigger: "主動", desc: "提升一名角色基礎傷害100%及35點速度" },
-            { name: "速度與生命削弱修正版", trigger: "主動", desc: "降低目標50%速度、20%造成傷害及60%最大生命上限" },
+            { name: "打斷你的腿", trigger: "主動", desc: "40%機率發動，降低隨機敵方單體速度3點、造成傷害降低15%，持續2回合" },
             { name: "魔法封鎖追擊修正版", trigger: "追擊", desc: "65%機率造成400點魔法傷害並附加技窮" },
             { name: "把經書撿起來", trigger: "追擊", desc: "最高傷害隊友攻擊後45%機率施加虛弱和恐懼" },
-            { name: "魔法打擊修正版", trigger: "回合技", desc: "對敵方單體造成150點魔法傷害" },
-            { name: "恐懼破盾修正版", trigger: "主動", desc: "造成恐懼和破盾" },
+            { name: "魔法打擊修正版", trigger: "回合技", desc: "每回合輪到自己時，對敵方單體造成自身魔法×15傷害" },
+            { name: "嘿嘿見鬼啦！", trigger: "主動", desc: "40%機率發動，對敵方單體附加恐懼與破盾，各持續1回合" },
             { name: "物理追擊修正版", trigger: "追擊", desc: "70%機率造成250點物理傷害" },
-            { name: "受擊防禦強化修正版", trigger: "被動", desc: "被攻擊時65%機率提升基礎防禦60%+300點防禦" },
-            { name: "神愛世人", trigger: "回合技", desc: "我方全體各恢復350點生命值" },
+            { name: "受擊防禦強化修正版", trigger: "被動", desc: "受到敵方攻擊時45%機率使自身防禦提升60%" },
+            { name: "神愛世人", trigger: "回合技", desc: "每回合輪到自己時，我方全體各恢復自身（魔法+防禦）×50點生命值" },
             { name: "團隊傷害追擊修正版", trigger: "追擊", desc: "造成傷害後65%機率追加我方總傷害50%的傷害" },
             { name: "虛弱物理追擊修正版", trigger: "追擊", desc: "造成傷害後追加450點物理傷害並附加虛弱" },
             { name: "追加攻擊修正版", trigger: "追擊", desc: "60%機率再打一次" },
             { name: "關我屁事阿", trigger: "被動", desc: "受擊時50%機率無視傷害" },
-            { name: "破盾魔法打擊修正版", trigger: "主動", desc: "造成500點魔法傷害並破盾" },
-            { name: "全負面重擊修正版", trigger: "主動", desc: "50%機率造成全負面效果，並各造成9999點物理及魔法傷害" },
-            { name: "高倍率魔法打擊修正版", trigger: "主動", desc: "造成600點魔法傷害" },
+            { name: "把你罵破防", trigger: "主動", desc: "35%機率發動，對敵方單體造成自身魔法×25傷害，並附加破盾1回合" },
+            { name: "盲盒年度出清", trigger: "主動", desc: "20%機率發動，對敵方全體造成（物理+魔法）×17傷害，並隨機附加三種不同負面效果各1回合" },
+            { name: "毀滅光線", trigger: "主動", desc: "25%機率發動，對敵方單體造成自身魔法×35傷害" },
             { name: "全體魔法封鎖修正版", trigger: "特殊技", desc: "造成1000點魔法傷害並對敵方全體施加技窮" },
-            { name: "全隊治療連動修正版", trigger: "主動", desc: "回復全隊70%最大血量，並觸發我方全體技能" },
-            { name: "直升飛機起飛囉", trigger: "回合技", desc: "每回合對敵方一名成員附加焚燒，並造成200點物理傷害" },
-            { name: "我是L", trigger: "被動", desc: "免疫一次致命傷害；之後每受200傷提升隊友速與防" },
-            { name: "解", trigger: "回合技", desc: "造成500點傷害；25%機率連環觸發，每次傷害減半" },
-            { name: "再契象 五星級飯店收據", trigger: "被動", desc: "我方受傷>600時恢復 300 血量" },
+            { name: "你別死啊！", trigger: "主動", desc: "10%機率發動；若我方尚無角色低於50%生命，先儲存技能；否則全隊恢復自身最大生命值的45%" },
+            { name: "直升飛機起飛囉", trigger: "回合技", desc: "每回合輪到自己時，對隨機敵方單體造成自身物理×15傷害並附加焚燒1回合" },
+            { name: "我是L", trigger: "被動", desc: "免疫一次致命傷害；之後每累積受到自身最大生命值10%的傷害，使我方隨機存活角色速度+10、防禦+1" },
+            { name: "解", trigger: "回合技", desc: "每回合輪到自己時，對敵方單體造成（物理+魔法）×10傷害；每次連鎖有25%機率再觸發，後續傷害逐次減半" },
+            { name: "再契象 五星級飯店收據", trigger: "被動", desc: "我方存活角色單次受到傷害達其最大生命值30%時，自身恢復（魔法+防禦）×10點生命值" },
             { name: "Wild Cyclone（狂嘯疾風）", trigger: "主動", desc: "若速/防/物不低於對手，造成2倍物傷" },
-            { name: "Royal Straight Flush（皇家同花順）", trigger: "主動", desc: "對敵方全體造成高額物理傷害" },
-            { name: "孤注一擲", trigger: "主動", desc: "扣100血，使謝羿捷重新抽一次能力" },
-            { name: "半夜吃火鍋", trigger: "回合技", desc: "固定恢復自身100點生命值" },
-            { name: "ALL IN", trigger: "被動", desc: "血量≤250且有敵人低於500時發動：立即行動並必定使用主動技能一次；若本回合沒有敵人死亡，則耗盡自身剩餘生命" },
+            { name: "Royal Straight Flush（皇家同花順）", trigger: "主動", desc: "25%機率發動，對敵方全體造成自身物理×15傷害" },
+            { name: "孤注一擲", trigger: "主動", desc: "45%機率發動，扣除自身最大生命值8%，讓謝羿捷重新抽取一次能力" },
+            { name: "半夜吃火鍋", trigger: "回合技", desc: "每回合輪到自己時，恢復自身（魔法+防禦）×10點生命值" },
+            { name: "ALL IN", trigger: "被動", desc: "自身生命低於最大生命25%，且有敵方生命低於其最大生命30%時，立即行動並使用一次主動技能；若本次行動未擊倒敵人，自身生命歸零" },
             { name: "火球術", trigger: "主動", desc: "造成200點傷害並附加焚燒" },
-            { name: "Explosion", trigger: "主動", desc: "對除自己外所有角色造成700點傷害；自身繳械2回合" },
+            { name: "Explosion", trigger: "主動", desc: "30%機率發動，對除自己以外所有角色造成（物理+魔法）×25傷害；自身技窮1回合" },
             { name: "噴水", trigger: "追擊", desc: "解除隊伍所有人的焚燒效果" },
             { name: "興許是迴圈", trigger: "被動", desc: "提高60%連擊率，連擊時也觸發追擊技能" },
             { name: "菜刀借我用", trigger: "主動", desc: "50%機率發動，我方物理屬性最高隊友對敵方隨機單體造成其物理屬性×15傷害；我方魔法屬性最高隊友對敵方隨機單體造成其魔法屬性×15傷害" },
@@ -490,7 +503,7 @@
          * 【通用技能】
          * 焚燒被動：回合結束無焚燒則+1層(上限15)；攻擊/受擊時100%附加1~3層；
          *     焚燒傷害=max(20, 層數×floor(來源最高攻擊屬性×40%))。
-         * 破盾重擊修正版：物攻基準×140%，破盾1回合。
+         * 給你一拳：物攻基準×140%，破盾1回合。
          * 修補/支援：固定治療100；支援目標為速度最慢隊友。
          * 攻擊/斬擊：固定傷害100。
          * 硬控：目標物攻/魔攻×10，監禁1回合，無視免控。
@@ -500,7 +513,7 @@
          * 齒輪飛鏢：施加敵方負面時隨機敵人受物攻基準×50%；我方受負面時，最多負面敵人受(物攻+速度)基準×75%，最慢隊友治療物攻基準×50%。
          * 板金繃帶：最快隊友物攻增加自身魔攻×50%；自身有負面時最慢隊友嘲諷1回合並治療=(魔攻+防禦)基準×75%。
          * 全隊增幅修正版：一名隊友基礎傷害倍率×2、速度+35。
-         * 速度與生命削弱修正版：目標速度×50%、造成傷害倍率×80%、最大HP×40%。
+         * 打斷你的腿：目標速度×50%、造成傷害倍率×80%、最大HP×40%。
          * 魔法封鎖追擊修正版：65%追擊；固定400魔法傷害，技窮1回合。
          * 把經書撿起來：最高傷害隊友普攻後45%機率施加虛弱/恐懼各1回合。
          * 魔法打擊修正版：固定150魔法傷害。
@@ -511,11 +524,11 @@
          * 虛弱物理追擊修正版：固定450傷害並虛弱1回合。
          * 追加攻擊修正版：60%機率追加一次普攻。
          * 關我屁事阿：受擊時50%機率免疫該次傷害。
-         * 破盾魔法打擊修正版：固定500魔法傷害，無視防禦並破盾1回合。
-         * 全負面重擊修正版：50%機率；全負面1回合，另造成9999物理+9999魔法固定傷害。
-         * 高倍率魔法打擊修正版：固定600魔法傷害。
+         * 把你罵破防：固定500魔法傷害，無視防禦並破盾1回合。
+         * 盲盒年度出清：50%機率；全負面1回合，另造成9999物理+9999魔法固定傷害。
+         * 毀滅光線：固定600魔法傷害。
          * 全體魔法封鎖修正版：全體固定1000魔法傷害，技窮1回合。
-         * 全隊治療連動修正版：全隊回復最大HP的70%，再觸發全隊自帶技能。
+         * 你別死啊！：全隊回復最大HP的70%，再觸發全隊自帶技能。
          * 直升飛機起飛囉：每回合固定200傷害並焚燒1回合。
          * 我是L：一次致命傷害免疫；累積每200受傷，隨機隊友速度+10、防禦+1。
          * 解：首段固定500傷；每次25%機率繼續，後續傷害每段×0.5，最多10段。
@@ -1363,7 +1376,7 @@
             if(sourceName==="國士無雙"&&(f.roundsInBattle||0)<=4){logMsg("  🀄 國士無雙仍在開局四回合封印期，無法行動也無法被選中。");return;}
             if(f.genericSkill&&f.genericSkill!=="無額外通用技能"){
                 const gm=RAW_SKILLS.find(x=>x.name===f.genericSkill);
-                if(gm&&(gm.trigger==="主動"||gm.trigger==="特殊技")&&!(battleState._teamHealLinkDepth>0&&f.genericSkill==="全隊治療連動修正版")&&canActivateSkill(f,isProbabilityBasedGenericSkill(f))){
+                if(gm&&(gm.trigger==="主動"||gm.trigger==="特殊技")&&!(battleState._teamHealLinkDepth>0&&f.genericSkill==="你別死啊！")&&canActivateSkill(f,isProbabilityBasedGenericSkill(f))){
                     const gt=chooseSkillTarget(f,true);
                     if(gt){const hp=gt.hp;executeGenericSkill(f,gt);const dealt=Math.max(0,hp-gt.hp);if(dealt>0)doChaseSkills(f,gt,{damage:dealt,source:"generic"});}
                 }
@@ -1493,7 +1506,7 @@
             })) return;
 
             if (special("破盾重擊者修正版",()=>{
-                addStatus(target,"shieldBreak",1); dealRaw(f,target,statPower(f,"phy")*1.4,"破盾重擊修正版");
+                addStatus(target,"shieldBreak",1); dealRaw(f,target,statPower(f,"phy")*1.4,"給你一拳");
             })) return;
 
             if (special("t3",()=>{})) return; // 擲骰效果已整合至普攻傷害計算
@@ -1771,24 +1784,24 @@
                     const t=randomAlive(enemiesOf(f));if(t){t._leopardSkinCountdown=4;t.permanentStatuses||=[];if(!t.permanentStatuses.includes("豹死猶留皮一襲"))t.permanentStatuses.push("豹死猶留皮一襲");logMsg("  🐆 "+t.name+" 獲得【豹死猶留皮一襲】！四回合後將迎來命運判決。");}
                     break;
                 }
-                case "破盾重擊修正版":
-                    addStatus(target,"shieldBreak",1); dealRaw(f,target,statPower(f,"phy")*1.4,"破盾重擊修正版",{ignoreDefense:true}); break;
+                case "給你一拳":
+                    addStatus(target,"shieldBreak",1); dealRaw(f,target,statPower(f,"phy")*1.4,"給你一拳",{ignoreDefense:true}); break;
                 case "修補": heal(f,100,"修補"); break;
                 case "支援": { const t=slowestAlly(f); if(t)heal(t,100,"支援"); break; }
                 case "攻擊": dealRaw(f,target,100,"攻擊"); break;
                 case "硬控": { if(!target._hardControlBuff)target._hardControlBuff={phy:target.phy,mag:target.mag};target.phy=target._hardControlBuff.phy*10;target.mag=target._hardControlBuff.mag*10;const had=target.statuses.imprisoned||0;target.statuses.imprisoned=Math.max(1,had);if(!had)triggerPassiveSkills("debuff",f,target,{status:"imprisoned",bypassImmunity:true});break; }
                 case "全隊增幅修正版": { const t=randomAlive(teamOf(f)); if(t){t.baseDamageMult=(t.baseDamageMult||1)*2;t.spd+=35;} break; }
-                case "速度與生命削弱修正版": target.spd=Math.floor(target.spd*0.5); addStatus(target,"damageDown",1); target.maxHp=Math.max(100,Math.floor(target.maxHp*0.4)); target.hp=Math.min(target.hp,target.maxHp); break;
+                case "打斷你的腿": target.spd=Math.floor(target.spd*0.5); addStatus(target,"damageDown",1); target.maxHp=Math.max(100,Math.floor(target.maxHp*0.4)); target.hp=Math.min(target.hp,target.maxHp); break;
                 case "魔法打擊修正版": dealRaw(f,target,150,"魔法傷害"); break;
-                case "恐懼破盾修正版": addStatus(target,"fear",1); addStatus(target,"shieldBreak",1); break;
-                case "破盾魔法打擊修正版": addStatus(target,"shieldBreak",1,99,f); dealRaw(f,target,500,"魔法破盾傷害",{ignoreDefense:true}); break;
-                case "全負面重擊修正版":
+                case "嘿嘿見鬼啦！": addStatus(target,"fear",1); addStatus(target,"shieldBreak",1); break;
+                case "把你罵破防": addStatus(target,"shieldBreak",1,99,f); dealRaw(f,target,500,"魔法破盾傷害",{ignoreDefense:true}); break;
+                case "盲盒年度出清":
                     if(Math.random()<0.5){addAllNegative(target,1);dealRaw(f,target,9999,"物理傷害",{ignoreDefense:true});dealRaw(f,target,9999,"魔法傷害",{ignoreDefense:true});}
                     break;
-                case "高倍率魔法打擊修正版": dealRaw(f,target,600,"魔法傷害"); break;
+                case "毀滅光線": dealRaw(f,target,600,"魔法傷害"); break;
                 case "全體魔法封鎖修正版": dealRaw(f,target,1000,"魔法傷害"); enemiesOf(f).forEach(e=>addStatus(e,"silence",1,99,f)); break;
-                case "全隊治療連動修正版": {
-                    teamOf(f).filter(a=>a.hp>0).forEach(a=>heal(a,a.maxHp*0.7,"全隊治療連動修正版"));
+                case "你別死啊！": {
+                    teamOf(f).filter(a=>a.hp>0).forEach(a=>heal(a,a.maxHp*0.7,"你別死啊！"));
                     const allies=teamOf(f).filter(a=>a.hp>0&&a.id!==f.id);
                     const previousDepth=battleState._teamHealLinkDepth||0;
                     battleState._teamHealLinkDepth=previousDepth+1;
@@ -1992,8 +2005,11 @@
         function renderCodex(){
             const container=document.getElementById("codex-grid");if(!container)return;
             const search=(document.getElementById("codex-search")?.value||"").trim().toLocaleLowerCase(),charsTab=activeCodexTab==="chars";
+            const roleFilter=document.getElementById("codex-role-filter")?.value||"",triggerFilter=document.getElementById("codex-trigger-filter")?.value||"";
+            const roleSelect=document.getElementById("codex-role-filter"),triggerSelect=document.getElementById("codex-trigger-filter");
+            if(roleSelect)roleSelect.classList.toggle("hidden",!charsTab);if(triggerSelect)triggerSelect.classList.toggle("hidden",charsTab);
             const source=charsTab?RAW_CHARACTERS:RAW_SKILLS;
-            const filtered=source.filter(item=>[item.name,item.desc,item.skill,item.role,item.trigger,item.ctrl].filter(Boolean).join(" ").toLocaleLowerCase().includes(search));
+            const filtered=source.filter(item=>(charsTab?(!roleFilter||item.role===roleFilter):(!triggerFilter||item.trigger===triggerFilter))&&[item.name,item.desc,item.skill,item.role,item.trigger,item.ctrl].filter(Boolean).join(" ").toLocaleLowerCase().includes(search));
             container.innerHTML="";
             document.getElementById("codex-count").textContent=charsTab?`顯示 ${filtered.length} / ${RAW_CHARACTERS.length} 位角色`:`顯示 ${filtered.length} / ${RAW_SKILLS.filter(item=>item.name!=="無額外通用技能").length} 項通用技能（另有「無額外通用技能」選項）`;
             filtered.forEach(item=>{
