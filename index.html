@@ -64,7 +64,7 @@
                 <article class="bg-slate-900/70 rounded-lg p-4 border border-slate-700">
                     <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v1.0</span><span class="text-xs text-slate-500">初始版本紀錄</span></div>
                     <ul class="list-disc list-inside space-y-1 text-sm text-slate-300">
-                        <li>收錄角色 42 名（表單 41 名＋新增真龍天子唐新民 1 名），角色資料與選角共用同一份資料表。</li>
+                        <li>收錄角色 49 名（含本次新增 7 名角色），角色資料與選角共用同一份資料表。</li>
                         <li>收錄通用技能 43 項，另提供「無額外通用技能」選項；圖鑑可搜尋角色與技能。</li>
                         <li>提供 1v1／3v3／5v5 對戰、即時戰鬥及戰後結算。</li>
                         <li>戰後顯示角色輸出與承傷長條圖、可勾選角色的生命值百分比折線圖，以及陣亡回合。</li>
@@ -237,7 +237,7 @@
         <div id="tab-codex" class="hidden space-y-6">
             <div class="bg-slate-800 rounded-xl p-4 border border-slate-700 flex flex-wrap items-center justify-between gap-4">
                 <div class="flex space-x-2">
-                    <button onclick="switchCodexSubTab('chars')" id="subnav-chars" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">角色圖鑑 (42)</button>
+                    <button onclick="switchCodexSubTab('chars')" id="subnav-chars" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">角色圖鑑 (49)</button>
                     <button onclick="switchCodexSubTab('skills')" id="subnav-skills" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-300">通用技能庫 (43)</button>
                 </div>
                 <input type="text" id="codex-search" oninput="renderCodex()" placeholder="搜尋角色/技能名稱或效果..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500 w-64">
@@ -256,6 +256,13 @@
             { name: "沈伯洋", role: "輸出", phy: 7, mag: 7, def: 4, spd: 7, skill: "順起來", trigger: "回合技", desc: "開局使自身及隨機一名隊友永久獲得【滴能兒】。滴能兒造成或受到傷害時20%機率使己方沈伯洋獲得(1~7)×5張選票。每回合隨機出征：80%造成等同自身選票的傷害；20%敗選，選票歸零，若目標有選票則將自身歸零前選票的10%轉給目標", ctrl: "無" },
             { name: "萊爾校長", role: "輔助", phy: 4, mag: 6, def: 8, spd: 4, skill: "礦工之子", trigger: "被動", desc: "我方角色受到傷害時，20%機率使該次傷害完全無效，並解除該隊友所有負面狀態", ctrl: "淨化" },
             { name: "黃宏成台灣阿成世界偉人財神總統", role: "輸出", phy: 9, mag: 4, def: 4, spd: 5, skill: "一定當選，已經當選", trigger: "主動", desc: "60%機率拿出一顆很大的蛋砸向敵方，造成自身物理屬性2000%傷害，降低目標20%速度；若目標選票大於0，額外降低其10%選票", ctrl: "減速" },
+            { name: "Rick Astley", role: "坦克", phy: 0, mag: 10, def: 10, spd: 0, skill: "Never gonna give you up", trigger: "被動", desc: "自身造成攻擊或受到攻擊時，對敵方造成自身魔法屬性500%傷害；此技能造成的傷害不會再次觸發本技能", ctrl: "反擊" },
+            { name: "胡萬", role: "輔助", phy: 5, mag: 0, def: 5, spd: 10, skill: "讓大家看看究竟是一碗還是兩碗", trigger: "主動", desc: "55%機率發動，使我方物理屬性最高的隊友對隨機敵方單體造成該隊友物理屬性×20的傷害", ctrl: "無" },
+            { name: "神雷霆aka宙斯", role: "輸出", phy: 0, mag: 10, def: 2, spd: 8, skill: "抽陀螺", trigger: "回合技", desc: "輪到自己時以當前速度×5造成傷害；每次造成傷害後速度+2。我方擊倒敵方角色時，自身最大生命值增加自身魔法屬性×100", ctrl: "無" },
+            { name: "補習班老師", role: "輔助", phy: 0, mag: 10, def: 3, spd: 7, skill: "我只希望你好好用功讀書", trigger: "主動", desc: "65%機率發動，使我方魔法屬性最低的角色魔法+2、速度+2", ctrl: "強化" },
+            { name: "三點半睡六點起床的學測生", role: "輸出", phy: 0, mag: 12, def: 0, spd: 8, skill: "醫生，我的心臟好像在打心悸大戰", trigger: "主動", desc: "50%機率發動，扣除自身200生命值，魔法+4", ctrl: "強化" },
+            { name: "教育部", role: "輔助", phy: 0, mag: 10, def: 10, spd: 0, skill: "交出你的學習歷程", trigger: "被動", desc: "敵方獲得增益、屬性增加或回復生命時，對該敵方造成自身魔法×10傷害；若其魔法低於自身，額外對敵方全體造成自身魔法×20真實傷害，並依敵方最低魔法屬性增加自身魔法", ctrl: "反制" },
+            { name: "高職+9", role: "輸出", phy: 8, mag: 1, def: 3, spd: 8, skill: "誇小", trigger: "被動", desc: "開局使場地進入煙霧狀態；敵方每次行動時受到(11-防禦)×5傷害。敵方對自身施加負面效果或改變自身屬性時，我方全體對該敵方發動一次物攻屬性×15的強化普攻（可觸發追擊）", ctrl: "反擊" },
             { name: "炎拳", role: "輸出", phy: 10, mag: 5, def: 0, spd: 5, skill: "炎拳", trigger: "主動", desc: "自身有焚燒時，65%機率發動自帶技能；使用過後防禦歸零", ctrl: "焚燒" },
             { name: "重裝穿透單位修正版", role: "全能", phy: 9, mag: 0, def: 5, spd: 6, skill: "穿透打擊修正版", trigger: "主動", desc: "45%機率觸發；造成300%物攻基準無視防禦物理傷害，並附加焚燒", ctrl: "焚燒" },
             { name: "t3", role: "輸出", phy: 7, mag: 0, def: 3, spd: 10, skill: "擲骰", trigger: "被動", desc: "普攻時隨機增傷10%~60%。為60%時施加恐懼；為10%或自身受到技窮效果而無法發動時，使我方隨機角色技窮並增傷60%", ctrl: "恐懼" },
@@ -670,12 +677,23 @@
         }
 
         // Core Combat Engine
+        function notifyTrackedStatChange(f,stat,oldValue,newValue){
+            if(!battleState||!battleState.activeCharacterTurn||battleState._statHookDepth||oldValue===newValue)return;
+            const actorId=battleState.activeCharacterTurn.actorId;
+            const actor=battleState.fighters?.find(x=>x.id===actorId);
+            if(!actor)return;
+            battleState._statHookDepth=(battleState._statHookDepth||0)+1;
+            try{
+                if(actor.team!==f.team&&f.name==="高職+9")triggerHighNineRetaliation(actor,f,"屬性點變動");
+                if(newValue>oldValue)triggerPassiveSkills("statUp",actor,f,{stat,amount:newValue-oldValue});
+            }finally{battleState._statHookDepth--;}
+        }
         function createFighter(charObj,genericSkillName,team,id){
             const skillTraits=getCharacterSkillTraits(charObj.name);
             const hasShield=skillTraits.includes("defenseShield"),hasTwoLives=skillTraits.includes("twoLivesPresident");
             const baseMaxHp=hasShield?100:2000;
             const maxHp=hasTwoLives?Math.floor(baseMaxHp*0.5):baseMaxHp;
-            return {id,name:charObj.name,displayName:charObj.name,team,role:charObj.role,phy:charObj.phy,mag:charObj.mag,def:charObj.def,spd:charObj.spd,
+            const fighter={id,name:charObj.name,displayName:charObj.name,team,role:charObj.role,phy:charObj.phy,mag:charObj.mag,def:charObj.def,spd:charObj.spd,
                 intrinsicSkill:charObj.skill,intrinsicDesc:charObj.desc,replacedSkillSource:null,skillReplaced:false,genericSkill:genericSkillName,
                 skillTraits,skillCounters:{hearts:0,spades:0,diamonds:0,clubs:0},
                 hp:maxHp,maxHp,lives:hasTwoLives?2:(hasShield||charObj.name==="梁念容LV.999"?10:1),
@@ -684,6 +702,8 @@
                 roundsInBattle:0,_deathResolved:false,_lunaTransferred:false,_damageDealt:0,_totalDamageDealt:0,_totalDamageTaken:0,votes:0,permanentStatuses:[],dingNier:false,
                 deathRound:null,hpHistory:[{round:0,pct:100}],_lastRecordedRound:0,_roundCounterTriggered:false,
                 _burnSourcePower:0,_babySummoned:false,formName:null};
+            ["phy","mag","def","spd"].forEach(stat=>{let value=fighter[stat];Object.defineProperty(fighter,stat,{enumerable:true,configurable:true,get(){return value;},set(next){const old=value;value=Number(next)||0;notifyTrackedStatChange(fighter,stat,old,value);}});});
+            return fighter;
         }
         function initializeSpecialFighterState(f){if(!f)return f;if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer")||hasSkillTrait(f,"damageControlImmunity"))f.statuses.taunt=999;if(f.name==="我是L"||f.genericSkill==="我是L"){f.pendingLethalImmune=true;f.usedLethalGuard=false;}return f;}
         function restartBattle() {
@@ -717,6 +737,7 @@
             battleState.fighters = [...battleState.alpha, ...battleState.beta];
             // 開局永久狀態：蔣萬安的「你的市長」，以及沈伯洋發起的「滴能兒」洋流。
             battleState.fighters.filter(f=>f.name==="蔣萬安").forEach(f=>f.permanentStatuses.push("你的市長"));
+            if(battleState.fighters.some(f=>f.name==="高職+9"))logMsg("  🚬 高職+9開局抽菸！戰場進入煙霧瀰漫狀態。");
             battleState.fighters.filter(f=>f.name==="沈伯洋").forEach(f=>{
                 f.permanentStatuses.push("滴能兒");f.dingNier=true;
                 const ally=randomAlive(teamOf(f).filter(a=>a.id!==f.id));
@@ -840,13 +861,32 @@
         function negativeCount(f) {
             return STATUS_KEYS.filter(k => (f.statuses[k] || 0) > 0).length;
         }
+        function triggerHighNineRetaliation(source,target,reason="屬性變動"){
+            if(!source||!target||source.team===target.team||target.name!=="高職+9"||battleState._highNineRetaliating)return;
+            battleState._highNineRetaliating=true;
+            try{
+                const allies=alive(source.team==="alpha"?battleState.alpha:battleState.beta);
+                allies.forEach(ally=>{
+                    if(ally.hp<=0||source.hp<=0)return;
+                    const amount=Math.max(0,ally.phy)*15;
+                    if(amount<=0)return;
+                    const dealt=dealRaw(ally,source,amount,"誇小・"+reason+"強化普攻");
+                    if(dealt>0)doChaseSkills(ally,source,{damage:dealt,source:"basic"});
+                });
+                logMsg("  🚬 高職+9觸發【誇小】！敵方"+source.name+"使其受到"+reason+"，我方全體發動強化普攻！");
+            }finally{battleState._highNineRetaliating=false;}
+        }
         function addStatus(target,key,turns=1,max=99,source=null){
             if(!target||target.hp<=0||!(key in target.statuses))return false;
             if(hasSkillTrait(target,"damageControlImmunity")&&canActivateSkill(target,true)&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown","speedDown"].includes(key)&&Math.random()<0.75){logMsg(`  <span class="text-emerald-400">🛡️ ${target.name} 無視了【${key}】效果！</span>`);return false;}
             const before=target.statuses[key]||0;const effectiveMax=key==="burn"?5:max;target.statuses[key]=Math.min(effectiveMax,before+turns);const applied=target.statuses[key]>before;
             if(key==="taunt"&&source){target._tauntSourceId=source.id;target._tauntSourceTeam=source.team;}
             if(applied&&key==="burn"&&source)target._burnSourcePower=Math.max(target._burnSourcePower||0,Math.max(Number(source.phy)||0,Number(source.mag)||0)*50);
-            if(applied&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown","speedDown"].includes(key))triggerPassiveSkills("debuff",source,target,{status:key});
+            if(applied&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown","speedDown"].includes(key)){
+                triggerPassiveSkills("debuff",source,target,{status:key});
+                if(target.name==="高職+9"&&source&&source.team!==target.team)triggerHighNineRetaliation(source,target,"負面效果");
+            }
+            if(applied&&["confidence","damageUp"].includes(key))triggerPassiveSkills("buff",source,target,{status:key});
             return applied;
         }
         function addAllNegative(target,turns=1,source=null){
@@ -982,6 +1022,10 @@
             // 統計實際扣除的生命值，不把超過當前生命值的溢傷灌進輸出/承傷榜。
             const appliedDmg=Math.min(finalDmg,Math.max(0,defender.hp));
             defender.hp-=finalDmg;defender._totalDamageTaken=(defender._totalDamageTaken||0)+appliedDmg;
+            if(attacker&&attacker.name==="神雷霆aka宙斯"&&appliedDmg>0){
+                attacker.spd+=2;
+                logMsg("  ⚡ 抽陀螺命中！神雷霆速度+2，現在 "+attacker.spd+"。");
+            }
             if(defender.name==="蔣萬安"&&defender.permanentStatuses?.includes("你的市長")){
                 const gained=(1+Math.floor(Math.random()*7))*5;defender.votes=(defender.votes||0)+gained;
                 logMsg("  🗳️【你的市長】觸發！蔣萬安獲得 "+gained+" 張選票，目前 "+defender.votes+" 張。");
@@ -996,13 +1040,27 @@
                     if(shen){const gained=(1+Math.floor(Math.random()*7))*5;shen.votes=(shen.votes||0)+gained;logMsg("  🌊【滴能兒】觸發！沈伯洋獲得 "+gained+" 張選票，目前 "+shen.votes+" 張。");}
                 }
             });
+            if(!opts.skipRickTrigger){
+                const rick=attacker?.name==="Rick Astley"?attacker:(defender.name==="Rick Astley"?defender:null);
+                const rickTarget=rick?(rick===attacker?defender:attacker):null;
+                if(rick&&rickTarget&&rickTarget.team!==rick.team&&rickTarget.hp>0){
+                    dealRaw(rick,rickTarget,statPower(rick,"mag")*5,"Never gonna give you up・反制魔法傷害",{skipRickTrigger:true});
+                }
+            }
             triggerPassiveSkills("damaged",attacker,defender,{damage:appliedDmg});checkKamenRiderCounters(defender,battleState,attacker);
             if(hasSkillTrait(defender,"bambooSpread")&&canActivateSkill(defender,false)&&!opts.skipBambooSpread&&finalDmg>=500&&defender.hp>0&&attacker&&attacker.hp>0){
                 const spreadDamage=Math.floor(finalDmg*0.3);
                 dealRaw(defender,attacker,spreadDamage,"蔓延反擊",{ignoreDefense:true,skipBambooSpread:true});
                 heal(defender,200,"蔓延");
             }
-            if(defender.hp<=0)resolveFighterDefeat(defender,dmgType);
+            if(defender.hp<=0){
+                if(attacker&&attacker.team!==defender.team&&!defender._zeusHpBonusApplied){
+                    defender._zeusHpBonusApplied=true;
+                    const zeuses=alive(attacker.team==="alpha"?battleState.alpha:battleState.beta).filter(a=>a.name==="神雷霆aka宙斯");
+                    zeuses.forEach(z=>{const bonus=Math.max(0,z.mag)*100;z.maxHp+=bonus;logMsg("  ⚡ 神雷霆擊倒敵方！最大生命值+"+bonus+"，目前 "+z.maxHp+"。");});
+                }
+                resolveFighterDefeat(defender,dmgType);
+            }
             battleState.fighters.filter(x=>x.hp>0).forEach(checkAllIn);
             renderFighterCards();return finalDmg;
         }
@@ -1155,7 +1213,7 @@
 
         // 自帶主動技能的發動率；未觸發時改為普通攻擊。炎拳另須先有焚燒。
         function shouldTriggerIntrinsicActiveSkill(f, sourceName){
-            const rates={"重裝穿透單位修正版":0.45,"破盾重擊者修正版":0.55,"薩恩":0.40,"雙層嘲諷戰士修正版":0.60,"柯文哲":0.45,"黃宏成台灣阿成世界偉人財神總統":0.60};
+            const rates={"重裝穿透單位修正版":0.45,"破盾重擊者修正版":0.55,"薩恩":0.40,"雙層嘲諷戰士修正版":0.60,"柯文哲":0.45,"黃宏成台灣阿成世界偉人財神總統":0.60,"胡萬":0.55,"補習班老師":0.65,"三點半睡六點起床的學測生":0.50};
             if(sourceName==="炎拳")return (f.statuses.burn||0)>0&&Math.random()<0.65;
             return Object.prototype.hasOwnProperty.call(rates,sourceName)?Math.random()<rates[sourceName]:true;
         }
@@ -1178,6 +1236,11 @@
                 logMsg("  🌙 蔣萬安目前剩餘 "+f.votes+" 張選票。");
                 return;
             }
+            if(sourceName==="神雷霆aka宙斯"){
+                const target=randomAlive(enemiesOf(f));
+                if(target)dealRaw(f,target,Math.max(0,f.spd)*5,"抽陀螺・速度傷害");
+                return;
+            }
             if(sourceName==="沈伯洋"){
                 const target=randomAlive(enemiesOf(f));
                 if(target){
@@ -1191,6 +1254,13 @@
                     }
                 }
                 return;
+            }
+            if(sourceName==="高職+9"){
+                enemiesOf(f).filter(e=>e.hp>0).forEach(e=>{
+                    const smokeDamage=Math.max(0,(11-e.def)*5);
+                    if(smokeDamage>0)dealRaw(null,e,smokeDamage,"誇小・開局煙霧",{trueDamage:true,skipRickTrigger:true});
+                });
+                if(f.hp<=0)return;
             }
             if(sourceName==="巧克力"&&!f.chocolateUsed&&canActivateSkill(f,false)){
                 f.chocolateUsed=true;f.hp-=200;addStatus(f,"disarm",1,99,f);addStatus(f,"taunt",1,99,f);
@@ -1248,6 +1318,34 @@
             if(f.transformed&&f.intrinsicSkill==="Wild Cyclone（狂嘯疾風）"){const strong=f.spd>=target.spd&&f.def>=target.def&&f.phy>=target.phy;dealRaw(f,target,statPower(f,"phy")*(strong?2:1),"Wild Cyclone");return;}
             if(f.transformed&&f.intrinsicSkill==="Royal Straight Flush（皇家同花順）"){enemiesOf(f).filter(e=>e.hp>0).forEach(e=>dealRaw(f,e,statPower(f,"phy")*1.6,"Royal Straight Flush"));return;}
             const special = (name, fn) => { if (sourceName === name) { fn(); return true; } return false; };
+
+            if (special("補習班老師",()=>{
+                const allies=alive(teamOf(f));
+                if(allies.length){
+                    const minMag=Math.min(...allies.map(a=>a.mag));
+                    const candidates=allies.filter(a=>a.mag===minMag);
+                    const ally=candidates[Math.floor(Math.random()*candidates.length)];
+                    ally.mag+=2;ally.spd+=2;
+                    logMsg("  📚 補習班老師鼓勵 "+ally.name+"！魔法+2、速度+2。");
+                }
+            })) return;
+
+            if (special("三點半睡六點起床的學測生",()=>{
+                f.hp-=200;
+                logMsg("  📖 學測生支付200生命值，魔法屬性+4！");
+                if(f.hp<=0){defeatFighter(f,"心悸大戰・生命代價",true);return;}
+                f.mag+=4;
+            })) return;
+
+            if (special("胡萬",()=>{
+                const ally=alive(teamOf(f)).sort((a,b)=>b.phy-a.phy)[0];
+                const enemy=randomAlive(enemiesOf(f));
+                if(ally&&enemy){
+                    const damage=dealRaw(ally,enemy,Math.max(0,ally.phy)*20,"讓大家看看究竟是一碗還是兩碗・強化普攻");
+                    if(damage>0)doChaseSkills(ally,enemy,{damage,source:"basic"});
+                    logMsg("  🍚 胡萬號召 "+ally.name+" 對 "+enemy.name+" 發動強化普攻！");
+                }
+            })) return;
 
             if (special("黃宏成台灣阿成世界偉人財神總統",()=>{
                 const eggTarget=target;
@@ -1377,6 +1475,21 @@
         function executeIntrinsicPassive(f,event,actor,target,context={}){
             if(!f||f.hp<=0)return;
             const owner=f.replacedSkillSource||f.name;
+            if(owner==="教育部"&&["healed","buff","statUp"].includes(event)&&target&&target.team!==f.team){
+                const primary=Math.max(0,f.mag)*10;
+                dealRaw(f,target,primary,"交出你的學習歷程・審查傷害");
+                if((target.mag||0)<f.mag){
+                    const enemies=alive(enemiesOf(f));
+                    enemies.forEach(e=>dealRaw(f,e,Math.max(0,f.mag)*20,"交出你的學習歷程・真實傷害",{trueDamage:true,skipRickTrigger:true}));
+                    const lowest=enemies.length?Math.min(...enemies.map(e=>Math.max(0,e.mag||0))):0;
+                    if(lowest>0){
+                        battleState._statHookDepth=(battleState._statHookDepth||0)+1;
+                        f.mag+=lowest;
+                        battleState._statHookDepth--;
+                        logMsg("  🏫 教育部依敵方最低魔法屬性，魔法+"+lowest+"。");
+                    }
+                }
+            }
             if(owner==="晨晨"&&event==="damaged"&&target&&target.team===f.team&&(!actor||actor.team!==f.team)){
                 const turn=battleState.activeCharacterTurn;
                 if(!turn)return;
@@ -1389,6 +1502,7 @@
                 if(counterDamage>0)teamOf(f).filter(a=>a.hp>0).forEach(a=>heal(a,Math.floor(counterDamage*0.15),"晨晨"));
                 if(Math.random()<0.30)teamOf(f).filter(a=>a.hp>0).forEach(a=>{a.spd=Math.floor(a.spd*1.5);logMsg("  ⚡ 晨晨使 "+a.name+" 速度提升50%！");});
             }
+            if(owner==="神雷霆aka宙斯"&&event==="turn"&&actor===f){/* 抽陀螺在角色回合主流程執行 */ }
             if(hasSkillTrait(f,"damageControlImmunity")&&event==="damaged"&&target===f)addStatus(f,"taunt",2,99,f);
             if(owner==="受擊嘲諷坦克修正版"&&event==="damaged"&&target===f){f.mag+=context.damage||0;addStatus(f,"taunt",2,99,f);}
             if(owner==="陳星偉"&&event==="turn"&&actor===f)f.baseDamageMult=Math.min(20,(f.baseDamageMult||1)*1.5);
