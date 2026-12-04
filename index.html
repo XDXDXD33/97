@@ -378,7 +378,7 @@
             "竹子": ["bambooSpread"]
         });
         const PROBABILITY_BASED_INTRINSIC_ACTIONS = new Set(["炎拳","重裝穿透單位修正版","破盾重擊者修正版","薩恩","雙層嘲諷戰士修正版","柯文哲"]);
-        const PROBABILITY_BASED_GENERIC_SKILLS = new Set(["給你一拳","支援","攻擊","硬控","打斷你的腿","嘿嘿見鬼啦！","把你罵破防","盲盒年度出清","毀滅光線","你別死啊！","Royal Straight Flush（皇家同花順）","孤注一擲","Explosion","菜刀借我用","兩岸猿聲啼不斷","喊著什麼友情啊羈絆啊衝過去","好啦我幫你看火車票","老師菜菜撈撈","點個名認識一下各位，才知道期末要當誰","推背圖五十四象","魔法封鎖追擊修正版","把經書撿起來","物理追擊修正版","團隊傷害追擊修正版","追加攻擊修正版","盲盒年度出清","關我屁事阿","興許是迴圈","受擊防禦強化修正版"]);
+        const PROBABILITY_BASED_GENERIC_SKILLS = new Set(["給你一拳","支援","攻擊","硬控","全隊增幅修正版","打斷你的腿","嘿嘿見鬼啦！","把你罵破防","盲盒年度出清","毀滅光線","你別死啊！","Royal Straight Flush（皇家同花順）","孤注一擲","Explosion","火球術","Wild Cyclone（狂嘯疾風）","菜刀借我用","兩岸猿聲啼不斷","喊著什麼友情啊羈絆啊衝過去","好啦我幫你看火車票","老師菜菜撈撈","點個名認識一下各位，才知道期末要當誰","推背圖五十四象","魔法封鎖追擊修正版","把經書撿起來","物理追擊修正版","團隊傷害追擊修正版","追加攻擊修正版","盲盒年度出清","關我屁事阿","興許是迴圈","受擊防禦強化修正版"]);
         function getCharacterSkillTraits(name){return [...(CHARACTER_SKILL_TRAITS[name]||[])];}
         function hasSkillTrait(f,trait){return !!f&&Array.isArray(f.skillTraits)&&f.skillTraits.includes(trait);}
         function canActivateSkill(f,probabilityBased=false){if(!f||(f.statuses?.imprisoned||0)>0)return false;if(probabilityBased&&(f.statuses?.silence||0)>0)return false;if(!probabilityBased&&(f.statuses?.fatigue||0)>0)return false;return true;}
@@ -1081,7 +1081,7 @@
             if(f._hardControlBuff&&(f.statuses.imprisoned||0)<=0){f.phy=f._hardControlBuff.phy;f.mag=f._hardControlBuff.mag;f._hardControlBuff=null;}
         }
 
-        function resolvePendingTeamHeal(teamKey){const team=teamKey==="alpha"?battleState.alpha:battleState.beta;const owner=team.find(a=>a.hp>0&&a.genericSkill==="你別死啊！"&&a._teamHealPending);if(!owner||!team.some(a=>a.hp>0&&a.hp<a.maxHp*0.5))return false;owner._teamHealPending=false;logMsg("  💚【你別死啊！】待命條件達成，全隊恢復45%最大生命值！");team.filter(a=>a.hp>0).forEach(a=>heal(a,a.maxHp*0.45,"你別死啊！"));return true;}
+        function resolvePendingTeamHeal(teamKey,state){const team=teamKey==="alpha"?state.alpha:state.beta;const owner=team.find(a=>a.hp>0&&a.genericSkill==="你別死啊！"&&a._teamHealPending);if(!owner||!team.some(a=>a.hp>0&&a.hp<a.maxHp*0.5))return false;owner._teamHealPending=false;logMsg("  💚【你別死啊！】待命條件達成，全隊恢復45%最大生命值！");team.filter(a=>a.hp>0).forEach(a=>heal(a,a.maxHp*0.45,"你別死啊！"));return true;}
         function applyDamage(attacker,defender,rawDmg,dmgType,battleState,opts={}){
             if(!defender||defender.hp<=0||!(rawDmg>0))return 0;
             // 萊爾校長：隊友受擊時有20%機率完全免傷並清除該隊友全部負面狀態。
@@ -1142,7 +1142,7 @@
                     dealRaw(rick,rickTarget,Math.max(0,Number(rick.mag)||0)*5,"Never gonna give you up・反制魔法傷害",{skipRickTrigger:true});
                 }
             }
-            triggerPassiveSkills("damaged",attacker,defender,{damage:appliedDmg,skipMorningCounter:!!opts.skipMorningCounter});checkKamenRiderCounters(defender,battleState,attacker);resolvePendingTeamHeal(defender.team);
+            triggerPassiveSkills("damaged",attacker,defender,{damage:appliedDmg,skipMorningCounter:!!opts.skipMorningCounter});checkKamenRiderCounters(defender,battleState,attacker);resolvePendingTeamHeal(defender.team,battleState);
             if(hasSkillTrait(defender,"bambooSpread")&&canActivateSkill(defender,false)&&!opts.skipBambooSpread&&finalDmg>=500&&defender.hp>0&&attacker&&attacker.hp>0){
                 const spreadDamage=Math.floor(finalDmg*0.3);
                 dealRaw(defender,attacker,spreadDamage,"蔓延反擊",{ignoreDefense:true,skipBambooSpread:true});
@@ -1792,7 +1792,7 @@
                 case "支援": { if(!genericSkillRoll(f,0.65))break; const t=slowestAlly(f); if(t)heal(t,(f.mag+f.def)*10,"支援"); break; }
                 case "攻擊": if(genericSkillRoll(f,0.70))dealRaw(f,target,Math.max(0,f.phy)*15,"攻擊"); break;
                 case "硬控": { if(!genericSkillRoll(f,0.25))break; const t=randomAlive(enemiesOf(f)); if(!t)break; if(!t._hardControlBuff)t._hardControlBuff={phy:t.phy,mag:t.mag}; t.phy=t._hardControlBuff.phy*7; t.mag=t._hardControlBuff.mag*7; const had=t.statuses.imprisoned||0; t.statuses.imprisoned=Math.max(1,had); if(!had)triggerPassiveSkills("debuff",f,t,{status:"imprisoned",bypassImmunity:true}); break; }
-                case "全隊增幅修正版": { const t=randomAlive(teamOf(f)); if(t){t.baseDamageMult=(t.baseDamageMult||1)*2;t.spd+=35;} break; }
+                case "全隊增幅修正版": { if(!genericSkillRoll(f,0.35))break; const t=randomAlive(teamOf(f)); if(t){t.baseDamageMult=(t.baseDamageMult||1)*1.5;t.spd+=Math.max(1,Math.floor(f.spd*1.5));} break; }
                 case "打斷你的腿": { if(!genericSkillRoll(f,0.40))break; const t=randomAlive(enemiesOf(f)); if(!t)break; t.spd=Math.max(0,t.spd-3); t._speedDownFlat=(t._speedDownFlat||0)+3; t.statuses.speedDown=Math.max(t.statuses.speedDown||0,2); t.statuses.damageDown=Math.max(t.statuses.damageDown||0,2); break; }
                 case "魔法打擊修正版": dealRaw(f,target,150,"魔法傷害"); break;
                 case "嘿嘿見鬼啦！": if(genericSkillRoll(f,0.40)){addStatus(target,"fear",1,99,f);addStatus(target,"shieldBreak",1,99,f);} break;
@@ -1805,9 +1805,9 @@
                 case "Explosion": if(genericSkillRoll(f,0.30)){battleState.fighters.filter(x=>x.hp>0&&x.id!==f.id).forEach(x=>dealRaw(f,x,(f.phy+f.mag)*25,"Explosion"));addStatus(f,"silence",1,99,f);} break;
                 case "半夜吃火鍋": heal(f,100,"半夜吃火鍋"); break;
                 case "Wild Cyclone（狂嘯疾風）":
-                    if(f.spd>=target.spd && f.def>=target.def && f.phy>=target.phy) dealRaw(f,target,statPower(f,"phy")*2,"Wild Cyclone"); else dealRaw(f,target,statPower(f,"phy"),"Wild Cyclone"); break;
+                    if(genericSkillRoll(f,0.40)){if(f.spd>=target.spd && f.def>=target.def && f.phy>=target.phy)dealRaw(f,target,statPower(f,"phy")*2,"Wild Cyclone");else dealRaw(f,target,statPower(f,"phy"),"Wild Cyclone");} break;
                 case "Royal Straight Flush（皇家同花順）": if(genericSkillRoll(f,0.25))enemiesOf(f).filter(x=>x.hp>0).forEach(e=>dealRaw(f,e,Math.max(0,f.phy)*15,"Royal Straight Flush")); break;
-                case "孤注一擲": if(genericSkillRoll(f,0.45)){const cost=Math.floor(f.maxHp*0.08);f.hp=Math.max(1,f.hp-cost);f.reroll=true;logMsg("  🎲 "+f.name+" 扣除最大生命值8%（"+cost+"），謝羿捷獲得重新抽取能力！");} break;
+                case "孤注一擲": if(genericSkillRoll(f,0.45)){const cost=Math.floor(f.maxHp*0.08);f.hp=Math.max(1,f.hp-cost);const xie=teamOf(f).find(a=>a.name==="謝羿捷");if(xie)xie.reroll=true;logMsg("  🎲 "+f.name+" 扣除最大生命值8%（"+cost+"），謝羿捷獲得重新抽取能力！");} break;
                 default:
                     // Other generic skills are driven by passive/chase/round handlers.
                     break;
@@ -1831,10 +1831,10 @@
         }
         function executeGenericChase(f,target,context={}){
             if(!f||f.hp<=0||!canActivateSkill(f,isProbabilityBasedGenericSkill(f))||!["basic","loop"].includes(context.source))return;
-            if(f.genericSkill==="魔法封鎖追擊修正版"&&target&&Math.random()<0.65){dealRaw(f,target,400,"魔法追擊");if(target.hp>0)addStatus(target,"silence",1,99,f);}
-            if(f.genericSkill==="物理追擊修正版"&&target&&Math.random()<0.70)dealRaw(f,target,250,"物理追擊");
+            if(f.genericSkill==="魔法封鎖追擊修正版"&&target&&Math.random()<0.65){dealRaw(f,target,Math.max(0,f.mag)*15,"魔法追擊");if(target.hp>0)addStatus(target,"silence",1,99,f);}
+            if(f.genericSkill==="物理追擊修正版"&&target&&Math.random()<0.70)dealRaw(f,target,Math.max(0,f.phy)*15,"物理追擊");
             if(f.genericSkill==="團隊傷害追擊修正版"&&target&&Math.random()<0.65){const total=teamOf(f)._roundDamageDealt||0;if(total>0)dealRaw(f,target,total*0.5,"團隊追擊");}
-            if(f.genericSkill==="虛弱物理追擊修正版"&&target){dealRaw(f,target,450,"追擊傷害");if(target.hp>0)addStatus(target,"weakness",1,99,f);}
+            if(f.genericSkill==="虛弱物理追擊修正版"&&target){dealRaw(f,target,Math.max(0,f.phy)*15,"追擊傷害");if(target.hp>0)addStatus(target,"weakness",1,99,f);}
             if(f.genericSkill==="追加攻擊修正版"&&Math.random()<0.60){const t=target&&target.hp>0?target:randomAlive(enemiesOf(f));if(t)performBasicAttack(f,t,false);}
             if(f.genericSkill==="噴水")teamOf(f).forEach(a=>{a.statuses.burn=0;a._burnSourcePower=0;});
         }
