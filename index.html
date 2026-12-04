@@ -86,7 +86,7 @@
                     <article class="bg-slate-900/70 rounded-lg p-4 border border-slate-700">
                         <div class="flex items-center gap-2 mb-2"><span class="text-slate-300 font-bold">v1.0</span><span class="text-xs text-slate-500">初始版本紀錄</span></div>
                         <ul class="list-disc list-inside space-y-1 text-sm text-slate-300">
-                            <li>收錄角色 54 名（包含後續補齊的 8 名角色技能），角色資料與選角共用同一份資料表。</li>
+                            <li>收錄角色 56 名（包含後續補齊的 8 名角色技能），角色資料與選角共用同一份資料表。</li>
                             <li>收錄通用技能 50 項，另提供「無額外通用技能」選項；圖鑑可搜尋角色與技能。</li>
                             <li>提供 1v1／3v3／5v5 對戰、即時戰鬥及戰後結算。</li>
                             <li>戰後顯示角色輸出與承傷長條圖、可勾選角色的生命值百分比折線圖，以及陣亡回合。</li>
@@ -260,7 +260,7 @@
         <div id="tab-codex" class="hidden space-y-6">
             <div class="bg-slate-800 rounded-xl p-4 border border-slate-700 flex flex-wrap items-center justify-between gap-4">
                 <div class="flex space-x-2">
-                    <button onclick="switchCodexSubTab('chars')" id="subnav-chars" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">角色圖鑑 (54)</button>
+                    <button onclick="switchCodexSubTab('chars')" id="subnav-chars" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">角色圖鑑 (56)</button>
                     <button onclick="switchCodexSubTab('skills')" id="subnav-skills" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-300">通用技能庫 (50)</button>
                 </div>
                 <input type="text" id="codex-search" oninput="renderCodex()" placeholder="搜尋角色/技能名稱或效果..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500 w-64">
@@ -311,10 +311,10 @@
             { name: "謝新達", role: "輔助", phy: 10, mag: 0, def: 5, spd: 5, skill: "豬大哥沒死", trigger: "被動", desc: "血量折半但有2條命。首次死亡變身「中華民國總統」，物攻2倍且全體繳械", ctrl: "繳械" },
             { name: "牢大科比", role: "坦克", phy: 10, mag: 0, def: 0, spd: 10, skill: "牢大想你了", trigger: "被動", desc: "受擊時50%機率完全免疫所有傷害", ctrl: "無" },
             { name: "謝羿捷", role: "全能", phy: 10, mag: 5, def: 2, spd: 3, skill: "奇蹟大獎", trigger: "主動", desc: "抽獎：扳手(75%物傷)、靜思語(150%魔傷+2控制)、鐵鏟(200%破盾物傷)、三角錐(數值翻倍+全發動)", ctrl: "破盾" },
-            { name: "防禦盾", role: "坦克", phy: 10, mag: 0, def: 10, spd: 0, skill: "防禦盾10%", trigger: "被動", desc: "受傷8倍、獲得嘲諷；血量固定100但擁有10條命", ctrl: "嘲諷" },
+            { name: "防禦盾", role: "坦克", phy: 10, mag: 0, def: 10, spd: 0, skill: "防禦盾10%", trigger: "被動", desc: "存活時永久嘲諷敵方；血量固定350但擁有5條命", ctrl: "嘲諷" },
             { name: "雙層嘲諷戰士修正版", role: "全能", phy: 3, mag: 8, def: 9, spd: 1, skill: "雙層嘲諷魔法修正版", trigger: "主動", desc: "60%機率發動；施加嘲諷與恐懼；雙層時造成800%魔攻基準傷害、奪取50%物攻與魔攻並施加混亂", ctrl: "恐懼/混亂" },
             { name: "柯文哲", role: "輸出", phy: 0, mag: 10, def: 3, spd: 7, skill: "民進黨才是共匪", trigger: "主動", desc: "45%機率發動；造成250%魔攻基準無視防禦傷害，滿2層背信罪觸發監禁2回合", ctrl: "監禁" },
-            { name: "晨晨", role: "回復", phy: 0, mag: 3, def: 7, spd: 10, skill: "靠我力量", trigger: "被動", desc: "我方任一成員受傷時，魔攻提升2並反擊；全隊各回復反擊實際傷害的15%生命；30%機率使全隊速度提升50%", ctrl: "無" },
+            { name: "晨晨", role: "回復", phy: 0, mag: 3, def: 7, spd: 10, skill: "靠我力量", trigger: "被動", desc: "我方任一成員受傷時，魔攻提升2並以自身魔法屬性×10反擊；隨機一名隊友回復反擊傷害的15%生命；30%機率使我方隨機一名角色速度提升30%", ctrl: "無" },
             { name: "真龍天子唐新民", role: "全能", phy: 5, mag: 5, def: 5, spd: 5, skill: "搶救大屯火山", trigger: "回合技", desc: "每回合開始隨機發生：10%大屯火山爆發（50%以自身物攻+魔攻×25及敵方最大生命15%造成單體真實傷害，否則我方全體受自身最大生命20%物理傷害）；20%蜥蜴人入侵（80%敵方單體受自身最大生命10%真實傷害並監禁1回合，否則我方全體速度降低10% 1回合）；60%締造奇蹟（我方全體速度永久+30%、回復20%最大生命、傷害+25% 2回合）；10%扛下所有（隊友回復10%最大生命、敵方全體受5%最大生命真實傷害並降速10% 1回合、唐新民受200魔法傷害）", ctrl: "無" },
             { name: "竹子", role: "輔助", phy: 10, mag: 0, def: 5, spd: 5, skill: "雨後春筍", trigger: "被動", desc: "受到單次500點以上傷害且傷後仍存活時觸發「蔓延」：對攻擊者造成此次實際所受傷害30%的無視防禦傷害，並回復自身200點生命", ctrl: "虛弱" },
             { name: "Chance", role: "全能", phy: 5, mag: 5, def: 5, spd: 5, skill: "叮！up up up", trigger: "回合技", desc: "多項獨立機率效果：傷害、虛弱、嘲諷、追加攻擊、團隊治療與強化，並含極低機率特殊效果", ctrl: "無" },
@@ -329,6 +329,8 @@
             { name: "陳守琦", role: "全能", phy: 10, mag: 0, def: 9, spd: 1, skill: "全負面重擊修正版", trigger: "追擊", desc: "普攻後25%機率追擊：對敵方物攻最高者隨機施加恐懼、虛弱、繳械、技窮、破盾、嘲諷中的三種", ctrl: "隨機三種負面" },
             { name: "陳米荻", role: "輸出", phy: 0, mag: 10, def: 5, spd: 5, skill: "詭異貓叫", trigger: "回合技", desc: "可愛的喵一下，造成150%魔攻基準的魔法傷害，並恢復造成傷害的2倍生命", ctrl: "無" },
             { name: "戰斬", role: "坦克", phy: 5, mag: 4, def: 5, spd: 6, skill: "焙樋咎逝鷂樋茴覷", trigger: "被動", desc: "我方單回合累積受到超過1000點傷害時，對造成傷害的敵方發動反擊，傷害為我方全隊物理攻擊屬性總和×50", ctrl: "無" }
+            { name: "乾妹", role: "輔助", phy: 0, mag: 2, def: 8, spd: 10, skill: "葛~~幫我打他", trigger: "回合技", desc: "每次自身行動時有80%機率發動，使我方物理屬性最高的其他存活角色強制成為下一個行動角色（將其原定行動提前，其他角色順延），並使其物理屬性+1", ctrl: "強化/行動順序" },
+            { name: "乾葛", role: "輸出", phy: 12, mag: 0, def: 0, spd: 8, skill: "+9拳頭", trigger: "回合技", desc: "每次輪到自己行動時，對敵方隨機單體造成自身當前物理屬性×30傷害；另有40%機率使自身物理屬性+2", ctrl: "單體傷害/強化" }
         ];
 
         // 依角色表中「發動本身有機率門檻」的觸發描述列入；
@@ -735,12 +737,12 @@
         function createFighter(charObj,genericSkillName,team,id){
             const skillTraits=getCharacterSkillTraits(charObj.name);
             const hasShield=skillTraits.includes("defenseShield"),hasTwoLives=skillTraits.includes("twoLivesPresident");
-            const baseMaxHp=hasShield?100:2000;
+            const baseMaxHp=hasShield?350:2000;
             const maxHp=hasTwoLives?Math.floor(baseMaxHp*0.5):baseMaxHp;
             const fighter={id,name:charObj.name,displayName:charObj.name,team,role:charObj.role,phy:charObj.phy,mag:charObj.mag,def:charObj.def,spd:charObj.spd,
                 intrinsicSkill:charObj.skill,intrinsicDesc:charObj.desc,replacedSkillSource:null,skillReplaced:false,genericSkill:genericSkillName,
                 skillTraits,skillCounters:{hearts:0,spades:0,diamonds:0,clubs:0},
-                hp:maxHp,maxHp,lives:hasTwoLives?2:(hasShield||charObj.name==="梁念容LV.999"?10:1),
+                hp:maxHp,maxHp,lives:hasTwoLives?2:(hasShield?5:(charObj.name==="梁念容LV.999"?10:1)),
                 transformed:false,tauntStacks:0,statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0,speedDown:0},
                 crown:0,strongAttack:0,baseDamageMult:1,pendingLethalImmune:genericSkillName==="我是L",usedLethalGuard:false,damageTakenSinceL:0,allInTriggered:false,
                 roundsInBattle:0,_deathResolved:false,_lunaTransferred:false,_damageDealt:0,_totalDamageDealt:0,_totalDamageTaken:0,votes:0,permanentStatuses:[],dingNier:false,
@@ -1026,6 +1028,7 @@
         function decrementStatusesForFighter(f,snapshot={}) {
             if(!f||f.hp<=0)return;
             ["imprisoned","fear","weakness","disarm","silence","taunt","shieldBreak","confidence","confusion","damageDown","damageUp","fatigue","speedDown"].forEach(k=>{
+                if(k==="taunt"&&hasSkillTrait(f,"defenseShield")){f.statuses.taunt=999;return;}
                 if((snapshot[k]||0)>0&&(f.statuses[k]||0)>0){f.statuses[k]=Math.max(0,f.statuses[k]-1);if(k==="taunt"&&f.statuses.taunt<=0){f._tauntSourceId=null;f._tauntSourceTeam=null;}if(k==="speedDown"&&f.statuses.speedDown<=0&&f._speedDownFactor>0){f.spd=Math.round(f.spd/f._speedDownFactor);delete f._speedDownFactor;}}
             });
             // 只遞減本回合開始前已存在的增傷層，避免自己施放時立即消耗一回合。
@@ -1084,7 +1087,6 @@
             if(finalDmg<=0)return 0;
             if(defender.statuses.fear>0)finalDmg=Math.floor(finalDmg*1.2);
             if(defender.statuses.imprisoned>0)finalDmg=Math.floor(finalDmg*1.3);
-            if(hasSkillTrait(defender,"defenseShield"))finalDmg*=8;
             if(Number.isFinite(opts.multiplier)&&opts.multiplier>0)finalDmg=Math.floor(finalDmg*opts.multiplier);
             if(Number.isFinite(opts.maxDamage)&&opts.maxDamage>=0)finalDmg=Math.min(finalDmg,opts.maxDamage);
             if(defender.pendingLethalImmune&&canActivateSkill(defender,false)&&finalDmg>=defender.hp){defender.pendingLethalImmune=false;defender.usedLethalGuard=true;if(defender.pendingLethalFullHeal)defender.hp=defender.maxHp;defender.pendingLethalFullHeal=false;return 0;}
@@ -1116,7 +1118,7 @@
                     dealRaw(rick,rickTarget,Math.max(0,Number(rick.mag)||0)*5,"Never gonna give you up・反制魔法傷害",{skipRickTrigger:true});
                 }
             }
-            triggerPassiveSkills("damaged",attacker,defender,{damage:appliedDmg});checkKamenRiderCounters(defender,battleState,attacker);
+            triggerPassiveSkills("damaged",attacker,defender,{damage:appliedDmg,skipMorningCounter:!!opts.skipMorningCounter});checkKamenRiderCounters(defender,battleState,attacker);
             if(hasSkillTrait(defender,"bambooSpread")&&canActivateSkill(defender,false)&&!opts.skipBambooSpread&&finalDmg>=500&&defender.hp>0&&attacker&&attacker.hp>0){
                 const spreadDamage=Math.floor(finalDmg*0.3);
                 dealRaw(defender,attacker,spreadDamage,"蔓延反擊",{ignoreDefense:true,skipBambooSpread:true});
@@ -1223,7 +1225,7 @@
                 if(tauntSource)return tauntSource;
             }
             // 自帶嘲諷或嘲諷自己者會吸引敵方攻擊自己。
-            const tauntingEnemy = aliveEnemies.find(e => e.statuses.taunt > 0);
+            const tauntingEnemy = aliveEnemies.find(e => e.statuses.taunt > 0 || hasSkillTrait(e,"defenseShield"));
             if (tauntingEnemy) return tauntingEnemy;
 
             return aliveEnemies[Math.floor(Math.random() * aliveEnemies.length)];
@@ -1288,6 +1290,16 @@
             return Object.prototype.hasOwnProperty.call(rates,sourceName)?Math.random()<Math.min(1,rates[sourceName]+bonus):true;
         }
 
+        function forceNextQueuedAction(f){
+            if(!f||f.hp<=0||!Array.isArray(battleState.turnQueue))return false;
+            const queue=battleState.turnQueue;
+            const nextIndex=Math.max(0,Math.min(Number(battleState.turnIndex)||0,queue.length));
+            const pendingIndex=queue.indexOf(f.id,nextIndex);
+            if(pendingIndex>=0)queue.splice(pendingIndex,1);
+            queue.splice(nextIndex,0,f.id);
+            return true;
+        }
+
         function executeFighterTurnCore(f){
             if(!f||f.hp<=0)return;
             processMahjongActionDraws();
@@ -1346,6 +1358,23 @@
                     const gt=chooseSkillTarget(f,true);
                     if(gt){const hp=gt.hp;executeGenericSkill(f,gt);const dealt=Math.max(0,hp-gt.hp);if(dealt>0)doChaseSkills(f,gt,{damage:dealt,source:"generic"});}
                 }
+            }
+            if(sourceName==="乾妹"&&canActivateSkill(f,true)&&Math.random()<0.80){
+                const allies=teamOf(f).filter(a=>a.hp>0&&a.id!==f.id);
+                if(allies.length){
+                    const highest=Math.max(...allies.map(a=>Number(a.phy)||0));
+                    const candidates=allies.filter(a=>(Number(a.phy)||0)===highest);
+                    const chosen=candidates[Math.floor(Math.random()*candidates.length)];
+                    chosen.phy+=1;
+                    forceNextQueuedAction(chosen);
+                    logMsg("  🫶【葛~~幫我打他】發動！"+chosen.name+" 物攻+1，立即成為下一個行動角色，其餘行動順延。");
+                }
+            }
+            if(sourceName==="乾葛"){
+                const target=randomAlive(enemiesOf(f));
+                if(target)dealRaw(f,target,Math.max(0,Number(f.phy)||0)*30,"+9拳頭");
+                if(Math.random()<0.40){f.phy+=2;logMsg("  👊【+9拳頭】強化成功！乾葛物攻+2，目前 "+f.phy+"。");}
+                return;
             }
             const target=getValidTarget(f,battleState);
             if(!target)return;
@@ -1577,17 +1606,16 @@
                     }
                 }
             }
-            if(owner==="晨晨"&&event==="damaged"&&target&&target.team===f.team&&(!actor||actor.team!==f.team)){
-                const turn=battleState.activeCharacterTurn;
-                if(!turn)return;
-                const used=turn.reactionCounts[f.id]||0;
-                if(used>=2)return;
-                turn.reactionCounts[f.id]=used+1;
+            if(owner==="晨晨"&&event==="damaged"&&!context.skipMorningCounter&&target&&target.team===f.team&&(!actor||actor.team!==f.team)){
                 f.mag+=2;
                 const enemy=randomAlive(enemiesOf(f));
-                const counterDamage=enemy?dealRaw(f,enemy,Math.max(100,statPower(f,"mag")),"晨晨反擊"):0;
-                if(counterDamage>0)teamOf(f).filter(a=>a.hp>0).forEach(a=>heal(a,Math.floor(counterDamage*0.15),"晨晨"));
-                if(Math.random()<0.30)teamOf(f).filter(a=>a.hp>0).forEach(a=>{a.spd=Math.floor(a.spd*1.5);logMsg("  ⚡ 晨晨使 "+a.name+" 速度提升50%！");});
+                const counterDamage=enemy?dealRaw(f,enemy,Math.max(0,f.mag)*10,"晨晨反擊",{skipMorningCounter:true}):0;
+                const healer=randomAlive(teamOf(f));
+                if(healer&&counterDamage>0)heal(healer,Math.floor(counterDamage*0.15),"晨晨");
+                if(Math.random()<0.30){
+                    const speedAlly=randomAlive(teamOf(f));
+                    if(speedAlly){speedAlly.spd=Math.floor(speedAlly.spd*1.3);logMsg("  ⚡ 晨晨使 "+speedAlly.name+" 速度提升30%！");}
+                }
             }
             if(owner==="神雷霆aka宙斯"&&event==="turn"&&actor===f){/* 抽陀螺在角色回合主流程執行 */ }
             if(hasSkillTrait(f,"damageControlImmunity")&&event==="damaged"&&target===f)addStatus(f,"taunt",2,99,f);
