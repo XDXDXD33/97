@@ -1205,7 +1205,7 @@
             logMsg("  💥 "+(attacker?(attacker.displayName||attacker.name):"環境")+" 對 "+(defender.displayName||defender.name)+" 造成 "+appliedDmg+" 點"+dmgType+"！");
             // 滴能兒：自身造成傷害或受到傷害時，各自判定20%機率替同隊沈伯洋增加選票。
             [attacker,defender].filter((x,i,a)=>x&&x.dingNier&&a.indexOf(x)===i).forEach(x=>{
-                if(Math.random()<0.2){
+                if(Math.random()<Math.min(1,0.20+(Number(x.skillRateBonus)||0))){
                     const shen=(x.team==="alpha"?battleState.alpha:battleState.beta).find(p=>p.hp>0&&p.name==="沈伯洋");
                     if(shen){const gained=(2+Math.floor(Math.random()*6))*5;shen.votes=(shen.votes||0)+gained;logMsg("  🌊【滴能兒】觸發！沈伯洋獲得 "+gained+" 張選票，目前 "+shen.votes+" 張。");}
                 }
