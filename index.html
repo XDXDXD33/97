@@ -336,14 +336,14 @@
             { name: "五歲抖音小屁孩", role: "坦克", phy: 0, mag: 10, def: 10, spd: 0, skill: "你才大便", trigger: "被動", desc: "受到攻擊時80%機率發動，自身魔攻+1、防禦+1；另有50%機率使攻擊者嘲諷自身2回合", ctrl: "嘲諷" },
             { name: "奶媽", role: "回復", phy: 0, mag: 8, def: 2, spd: 10, skill: "孩子你多吃點", trigger: "主動", desc: "80%機率發動，回復我方隨機一名存活角色（包含自身）自身魔攻×30生命", ctrl: "無" },
             { name: "露娜", role: "輔助", phy: 10, mag: 10, def: 0, spd: 0, skill: "活下去", trigger: "被動", desc: "入場時嘲諷敵方全體。死亡時將自身物攻、魔攻、防禦、速度全數疊加給存活的「炎拳」，優先給我方；若我方沒有存活炎拳才給敵方炎拳。雙方皆無存活炎拳則無人承接", ctrl: "嘲諷" },
-            { name: "t王", role: "輸出", phy: 9, mag: 9, def: 2, spd: 0, skill: "欲戴王冠 必承其重", trigger: "回合技", desc: "溢出治療轉為[王冠]。回合開始時將物魔及王冠總值轉為強攻，重擊帶恐懼之敵", ctrl: "無" },
+            { name: "t王", role: "輸出", phy: 9, mag: 9, def: 2, spd: 0, skill: "欲戴王冠 必承其重", trigger: "回合技", desc: "溢出治療轉為[王冠]。輪到自己回合時將物攻、魔攻及王冠總值轉為強攻，優先重擊恐懼敵人", ctrl: "無" },
             { name: "酒駕司機", role: "輔助", phy: 8, mag: 2, def: 4, spd: 6, skill: "挖底底龍", trigger: "回合技", desc: "輪到自己回合時進行隨機判定：10%生命歸零、35%受到監禁1回合、55%獲得兩回合40%增傷，並對敵方隨機1~3名角色造成自身物理×25傷害", ctrl: "無" },
             { name: "薩恩", role: "輸出", phy: 2, mag: 8, def: 4, spd: 6, skill: "神罰「炎拳」", trigger: "主動", desc: "40%機率觸發；隨機選擇一名其他存活隊友，處死並完全吸收其數值，永久替換自帶技能", ctrl: "無" },
             { name: "黑手", role: "輸出", phy: 10, mag: 0, def: 3, spd: 7, skill: "見沒見過黑社會", trigger: "追擊", desc: "普攻後30%機率打出黑閃，對普攻對象造成自身物理×40傷害", ctrl: "無" },
             { name: "斷水流大師兄", role: "坦克", phy: 2, mag: 4, def: 10, spd: 4, skill: "我是說在座的各位都是垃圾", trigger: "被動", desc: "受到傷害時45%機率免疫該次傷害與控制，並對攻擊者施加嘲諷1回合", ctrl: "嘲諷" },
             { name: "超級大胖", role: "輸出", phy: 8, mag: 0, def: 8, spd: 4, skill: "泰山壓頂", trigger: "主動", desc: "50%機率發動，使敵方隨機單體速度歸零並監禁1回合；另有25%機率使其受到最大生命值15%傷害", ctrl: "繳械" },
             { name: "阿帕契", role: "輔助", phy: 10, mag: 2, def: 0, spd: 8, skill: "咻咻咻蹦蹦蹦", trigger: "回合技", desc: "輪到自己回合時，對敵方隨機三名角色造成自身物理×15傷害；每名目標另有25%機率受到繳械1回合", ctrl: "繳械" },
-            { name: "高職廁所召喚師", role: "輔助", phy: 0, mag: 10, def: 0, spd: 10, skill: "天崩開局寶寶", trigger: "被動", desc: "開局召喚「寶寶」作為我方支援單位（物攻25、魔攻0、防禦0、速度100、生命100）；寶寶輪到自己回合時造成物攻×10特殊普攻，無視普攻傷害上限；開局使敵方全體恐懼2回合", ctrl: "恐懼" },
+            { name: "高職廁所召喚師", role: "輔助", phy: 0, mag: 10, def: 0, spd: 10, skill: "天崩開局寶寶", trigger: "被動", desc: "開局召喚「寶寶」作為我方支援單位（物攻25、魔攻0、防禦0、速度100、生命100）；寶寶每次行動造成物攻×10特殊普攻，無視普攻傷害上限；開局使敵方全體恐懼2回合", ctrl: "恐懼" },
             { name: "國士無雙", role: "輔助", phy: 0, mag: 10, def: 8, spd: 2, skill: "十三面", trigger: "回合技", desc: "開局獲得監禁4回合及45%減傷4回合；輪到自己回合時聽牌摸牌，25%胡牌（對敵方隨機單體造成其最大生命值80%傷害），否則自摸（480+自身魔攻×40）生命值", ctrl: "無" },
             { name: "黃伯超", role: "輸出", phy: 10, mag: 0, def: 5, spd: 5, skill: "超派鐵拳", trigger: "回合技", desc: "輪到自己回合時，扣除我方速度最慢隊友250生命（最低保留1），自身物攻+3，並對敵方單體造成自身物攻×25傷害；40%機率額外附加虛弱1回合", ctrl: "破盾" },
             { name: "劉偉建", role: "回復", phy: 6, mag: 10, def: 4, spd: 0, skill: "超甲組的醋飯超難吃", trigger: "追擊", desc: "普攻後75%機率追擊：我方全體各扣200生命（最低保留1），自身魔攻+8；對敵方隨機單體造成自身魔攻×30傷害，並附加嘲諷2回合", ctrl: "嘲諷" },
@@ -355,22 +355,22 @@
             { name: "青鳥", role: "全能", phy: 2, mag: 8, def: 9, spd: 1, skill: "在網路上散布爭議言論", trigger: "主動", desc: "55%機率發動，對敵方隨機單體施加嘲諷與恐懼1回合；我方每造成一次嘲諷便獲得一層【台灣價值】；造成自身魔攻×（40+層數×2）傷害，20%機率奪取目標50%物攻與魔攻並施加混亂1回合", ctrl: "恐懼/混亂" },
             { name: "柯文哲", role: "輸出", phy: 0, mag: 10, def: 3, spd: 7, skill: "賴祥德偶似不會區湖的", trigger: "主動", desc: "45%機率發動，對敵方隨機單體造成自身魔攻×25傷害；並以自身已損失生命百分比作為機率，額外監禁目標3回合（最高100%）", ctrl: "監禁" },
             { name: "晨晨", role: "回復", phy: 0, mag: 3, def: 7, spd: 10, skill: "靠我力量", trigger: "被動", desc: "我方任一成員受傷時，魔攻提升2並以自身魔法屬性×10反擊；隨機一名隊友回復反擊傷害的15%生命；30%機率使我方隨機一名角色速度提升30%", ctrl: "無" },
-            { name: "真龍天子唐新民", role: "全能", phy: 5, mag: 5, def: 5, spd: 5, skill: "搶救大屯火山", trigger: "回合技", desc: "每回合開始隨機發生：10%大屯火山爆發（50%以自身物攻+魔攻×25及敵方最大生命15%造成單體真實傷害，否則我方全體受自身最大生命20%物理傷害）；20%蜥蜴人入侵（80%敵方單體受自身最大生命10%真實傷害並監禁1回合，否則我方全體速度降低10% 1回合）；60%締造奇蹟（我方全體速度永久+30%、回復20%最大生命、傷害+25% 2回合）；10%扛下所有（隊友回復10%最大生命、敵方全體受5%最大生命真實傷害並降速10% 1回合、唐新民受200魔法傷害）", ctrl: "無" },
+            { name: "真龍天子唐新民", role: "全能", phy: 5, mag: 5, def: 5, spd: 5, skill: "搶救大屯火山", trigger: "回合技", desc: "輪到自己回合時隨機發生：10%大屯火山爆發（50%以自身物攻+魔攻×25及敵方最大生命15%造成單體真實傷害，否則我方全體受自身最大生命20%物理傷害）；20%蜥蜴人入侵（80%敵方單體受自身最大生命10%真實傷害並監禁1回合，否則我方全體速度降低10% 1回合）；60%締造奇蹟（我方全體速度永久+30%、回復20%最大生命、傷害+25% 2回合）；10%扛下所有（隊友回復10%最大生命、敵方全體受5%最大生命真實傷害並降速10% 1回合、唐新民受200魔法傷害）", ctrl: "無" },
             { name: "竹子", role: "輔助", phy: 10, mag: 0, def: 5, spd: 5, skill: "雨後春筍", trigger: "被動", desc: "受到單次500點以上傷害且傷後仍存活時觸發「蔓延」：對攻擊者造成此次實際所受傷害30%的無視防禦傷害，並回復自身200點生命", ctrl: "虛弱" },
             { name: "Chance", role: "全能", phy: 5, mag: 5, def: 5, spd: 5, skill: "叮！up up up", trigger: "被動", desc: "開局使我方全體永久增傷10%、永久減傷10%、永久技能發動率+15%", ctrl: "無" },
             { name: "假面騎士Chalice", role: "輸出", phy: 10, mag: 0, def: 5, spd: 5, skill: "Wild Form 狂野型態", trigger: "被動", desc: "受擊累積紅心(13張)變身狂野型態(數值2倍)，解鎖主動技能 Wild Cyclone", ctrl: "無" },
             { name: "假面騎士blade", role: "全能", phy: 10, mag: 0, def: 2, spd: 8, skill: "King Form 皇帝形態", trigger: "被動", desc: "受擊累積黑桃，任三花色滿13張變身皇帝形態(數值5倍)，解鎖 Royal Straight Flush", ctrl: "無" },
             { name: "假面騎士Garren", role: "輔助", phy: 10, mag: 0, def: 10, spd: 0, skill: "橘前輩！難道你背叛我們了嗎", trigger: "追擊", desc: "普攻後70%機率追擊：對場上除自己外所有角色造成自身物攻×15傷害；若受攻擊對象為敵方，對該對象傷害×1.2並有70%機率混亂1回合；13張方塊進入Jack Form（防禦×2，並對敵方隨機兩人嘲諷1回合）", ctrl: "混亂" },
             { name: "假面騎士Leangle", role: "回復", phy: 1, mag: 9, def: 6, spd: 4, skill: "完全封印", trigger: "被動", desc: "受擊累積梅花(13張)進行完全封印：自身攻擊砍半，敵方全體繳械2回合", ctrl: "繳械" },
-            { name: "機率判定者修正版", role: "輸出", phy: 5, mag: 0, def: 5, spd: 10, skill: "機率判定修正版", trigger: "回合技", desc: "連續進行40次隨機判定並取最低結果：1%強化、2%全屬性提升、其餘結果施加負面效果", ctrl: "無" },
-            { name: "巧克力", role: "輔助", phy: 0, mag: 0, def: 10, spd: 10, skill: "老大該吃巧克力了", trigger: "主動", desc: "扣200血使最強物攻隊友立即行動一次（機率型隊友行動兩次），獲得嘲諷", ctrl: "嘲諷" },
-            { name: "梁念容LV.999", role: "全能", phy: 10, mag: 10, def: 10, spd: 10, skill: "別管問就是全能", trigger: "回合技", desc: "秒殺敵方全體、滿血恢復我方、賦予全負面、可復活10次", ctrl: "無" },
+            { name: "機率判定者修正版", role: "輸出", phy: 5, mag: 0, def: 5, spd: 10, skill: "機率判定修正版", trigger: "回合技", desc: "輪到自己回合時連續進行40次隨機判定並取最低結果：1%強化、2%全屬性提升、其餘結果施加負面效果", ctrl: "無" },
+            { name: "巧克力", role: "輔助", phy: 0, mag: 0, def: 10, spd: 10, skill: "老大該吃巧克力了", trigger: "主動", desc: "輪到自己回合時扣200生命，使最強物攻隊友立即行動一次（機率型隊友行動兩次），自身獲得嘲諷", ctrl: "嘲諷" },
+            { name: "梁念容LV.999", role: "全能", phy: 10, mag: 10, def: 10, spd: 10, skill: "別管問就是全能", trigger: "回合技", desc: "輪到自己回合時秒殺敵方全體、滿血恢復我方並賦予全負面；自身可復活10次", ctrl: "無" },
             { name: "陳星偉", role: "輔助", phy: 10, mag: 10, def: 0, spd: 0, skill: "持續傷害增幅修正版", trigger: "被動", desc: "每次自己行動回合，傷害累積乘1.5倍", ctrl: "無" },
             { name: "陳守琦", role: "全能", phy: 10, mag: 0, def: 9, spd: 1, skill: "盲盒年度出清", trigger: "追擊", desc: "普攻後25%機率追擊：對敵方物攻最高者隨機施加恐懼、虛弱、繳械、技窮、破盾、嘲諷中的三種", ctrl: "隨機三種負面" },
-            { name: "陳米荻", role: "輸出", phy: 0, mag: 10, def: 5, spd: 5, skill: "詭異貓叫", trigger: "回合技", desc: "可愛的喵一下，造成150%魔攻基準的魔法傷害，並恢復造成傷害的2倍生命", ctrl: "無" },
+            { name: "陳米荻", role: "輸出", phy: 0, mag: 10, def: 5, spd: 5, skill: "詭異貓叫", trigger: "回合技", desc: "輪到自己回合時可愛地喵一下，造成150%魔攻基準的魔法傷害，並恢復造成傷害的2倍生命", ctrl: "無" },
             { name: "戰斬", role: "坦克", phy: 5, mag: 4, def: 5, spd: 6, skill: "焙樋咎逝鷂樋茴覷", trigger: "被動", desc: "我方單回合累積受到超過1000點傷害時，對造成傷害的敵方發動反擊，傷害為我方全隊物理攻擊屬性總和×50", ctrl: "無" },
-            { name: "乾妹", role: "輔助", phy: 0, mag: 2, def: 8, spd: 10, skill: "葛~~幫我打他", trigger: "回合技", desc: "每次自身行動時有80%機率發動，使我方物理屬性最高的其他存活角色強制成為下一個行動角色（將其原定行動提前，其他角色順延），並使其物理屬性+1", ctrl: "強化/行動順序" },
-            { name: "乾葛", role: "輸出", phy: 12, mag: 0, def: 0, spd: 8, skill: "+9拳頭", trigger: "回合技", desc: "每次輪到自己行動時，對敵方隨機單體造成自身當前物理屬性×30傷害；另有40%機率使自身物理屬性+2", ctrl: "單體傷害/強化" },
+            { name: "乾妹", role: "輔助", phy: 0, mag: 2, def: 8, spd: 10, skill: "葛~~幫我打他", trigger: "回合技", desc: "輪到自己回合時80%機率發動，使我方物理屬性最高的其他存活角色強制成為下一個行動角色（將其原定行動提前，其他角色順延），並使其物理屬性+1", ctrl: "強化/行動順序" },
+            { name: "乾葛", role: "輸出", phy: 12, mag: 0, def: 0, spd: 8, skill: "+9拳頭", trigger: "回合技", desc: "輪到自己回合時，對敵方隨機單體造成自身當前物理屬性×30傷害；另有40%機率使自身物理屬性+2", ctrl: "單體傷害/強化" },
             { name: "蚊子", role: "輸出", phy: 10, mag: 0, def: 0, spd: 10, skill: "嘿嘿是不是打不到我", trigger: "被動", desc: "閃避率提升45%；受到敵方物理傷害時，依自身閃避率判定閃避，成功則免疫該次傷害並以自身物理×反擊係數反擊；初始係數35，每成功閃避一次下降5", ctrl: "閃避/反擊" },
             { name: "超粗健身熊", role: "坦克", phy: 8, mag: 0, def: 10, spd: 2, skill: "練它！", trigger: "回合技", desc: "每次輪到自己時60%機率嘲諷敵方隨機兩名角色1回合；每次受到傷害後，永久獲得5%減傷，最高40%", ctrl: "嘲諷/減傷" },
             { name: "蛋白粉製造商", role: "輔助", phy: 2, mag: 4, def: 6, spd: 8, skill: "孩子快長大", trigger: "回合技", desc: "每次輪到自己時，使我方隨機一名存活隊友物理+1、防禦+1", ctrl: "強化" },
@@ -411,7 +411,7 @@
             { name: "無額外通用技能", trigger: "無", desc: "僅使用角色天生技能" },
             { name: "在將對方燒成灰燼前不會停下來的火焰", trigger: "被動", desc: "回合結束無焚燒則+1層；攻擊或受擊時100%為對方附上1~3層【焚燒】(最多15層)" },
             { name: "給你一拳", trigger: "主動", desc: "45%機率發動，造成自身物理×30傷害；造成傷害後有50%機率附加破盾1回合" },
-            { name: "修補", trigger: "回合技", desc: "每次輪到自己行動時，恢復自身（魔法+防禦）×10點生命值" },
+            { name: "修補", trigger: "回合技", desc: "輪到自己回合時，恢復自身（魔法+防禦）×10點生命值" },
             { name: "支援", trigger: "主動", desc: "65%機率發動，選擇我方速度最慢的存活角色，恢復（自身魔法+自身防禦）×10點生命值" },
             { name: "攻擊", trigger: "主動", desc: "70%機率發動，對敵方單體造成自身物理×15傷害" },
             { name: "斬擊", trigger: "被動", desc: "普攻命中後，額外造成自身物理×15傷害" },
@@ -437,7 +437,7 @@
             { name: "把你罵破防", trigger: "主動", desc: "35%機率發動，對敵方單體造成自身魔法×25傷害，並附加破盾1回合" },
             { name: "盲盒年度出清", trigger: "主動", desc: "20%機率發動，對敵方全體造成（物理+魔法）×17傷害，並隨機附加三種不同負面效果各1回合" },
             { name: "毀滅光線", trigger: "主動", desc: "25%機率發動，對敵方單體造成自身魔法×35傷害" },
-            { name: "全體魔法封鎖修正版", trigger: "特殊技", desc: "對敵方單體造成自身魔法×20傷害，並對敵方全體施加技窮1回合" },
+            { name: "全體魔法封鎖修正版", trigger: "特殊技", desc: "100%機率發動，對敵方單體造成自身魔法×20傷害，並對敵方全體施加技窮1回合" },
             { name: "你別死啊！", trigger: "主動", desc: "10%機率發動；若我方尚無角色低於50%生命，先儲存技能；否則全隊恢復自身最大生命值的45%" },
             { name: "直升飛機起飛囉", trigger: "回合技", desc: "每回合輪到自己時，對隨機敵方單體造成自身物理×15傷害並附加焚燒1回合" },
             { name: "我是L", trigger: "被動", desc: "免疫一次致命傷害；之後每累積受到自身最大生命值10%的傷害，使我方隨機存活角色速度+10、防禦+1" },
@@ -454,7 +454,7 @@
             { name: "興許是迴圈", trigger: "被動", desc: "每次造成傷害時55%機率對該目標追加一次普攻；每觸發一次，永久提升自身物攻1點" },
             { name: "菜刀借我用", trigger: "主動", desc: "50%機率發動，我方物理屬性最高隊友對敵方隨機單體造成其物理屬性×15傷害；我方魔法屬性最高隊友對敵方隨機單體造成其魔法屬性×15傷害" },
             { name: "兩岸猿聲啼不斷", trigger: "主動", desc: "45%機率發動，降低敵方全體1點物理與魔法屬性，並提升我方隨機一名隊友3點物理屬性" },
-            { name: "喊著什麼友情啊羈絆啊衝過去", trigger: "主動", desc: "永久提升自身25%技能發動率及30%傷害" },
+            { name: "喊著什麼友情啊羈絆啊衝過去", trigger: "主動", desc: "50%機率發動，永久提升自身25%技能發動率及30%傷害" },
             { name: "好啦我幫你看火車票", trigger: "主動", desc: "60%機率發動，提升我方隨機一名隊友3點速度，並使我方隨機一名隊友傷害提升25%，持續兩回合" },
             { name: "老師菜菜撈撈", trigger: "主動", desc: "65%機率發動，隨機嘲諷一名敵方單體兩回合，並偷取敵方隨機單體1點魔法屬性" },
             { name: "點個名認識一下各位，才知道期末要當誰", trigger: "主動", desc: "75%機率發動，降低隨機敵方單體1點魔法屬性，並監禁敵方隨機單體一回合" },
@@ -1798,7 +1798,7 @@
                 if(event==="afterAttack"&&actor===f&&target&&target.team!==f.team)addStatus(target,"burn",Math.floor(Math.random()*3)+1,15,f);
                 if(event==="damaged"&&target===f&&actor&&actor.team!==f.team)addStatus(actor,"burn",Math.floor(Math.random()*3)+1,15,f);
             }
-            if(s==="斬擊"&&event==="afterAttack"&&actor===f&&target&&target.hp>0)dealRaw(f,target,Math.max(0,f.phy)*15,"斬擊");
+            
             if(s==="王的寶座"&&event==="healed"&&target===f&&context.sourceName!=="王的寶座")heal(f,mixedPower(f)*0.5,"王的寶座");
             if(s==="機械劍"&&event==="debuff"&&target&&target.team!==f.team){const candidates=alive(enemiesOf(f));if(candidates.length){const maxCount=Math.max(...candidates.map(negativeCount));const tied=candidates.filter(e=>negativeCount(e)===maxCount);const e=tied[Math.floor(Math.random()*tied.length)];if(e)dealRaw(f,e,(Math.max(0,f.phy)+Math.max(0,f.mag))*15,"機械劍");}}
             if(s==="齒輪飛鏢"&&event==="debuff"&&target){
@@ -1826,6 +1826,7 @@
         }
         function executeGenericChase(f,target,context={}){
             if(!f||f.hp<=0||!canActivateSkill(f,isProbabilityBasedGenericSkill(f))||context.source!=="basic"||(context.depth||0)>8)return;
+            if(f.genericSkill==="斬擊"&&target)dealRaw(f,target,Math.max(0,f.phy)*15,"斬擊");
             if(f.genericSkill==="魔法封鎖追擊修正版"&&target&&genericSkillRoll(f,0.55)){dealRaw(f,target,Math.max(0,f.mag)*15,"魔法追擊");if(target.hp>0)addStatus(target,"silence",1,99,f);}
             if(f.genericSkill==="物理追擊修正版"&&target&&genericSkillRoll(f,0.70))dealRaw(f,target,Math.max(0,f.phy)*15,"物理追擊");
             if(f.genericSkill==="這就是屬於猴子的羈絆"&&target&&(context.damage||0)>0&&genericSkillRoll(f,0.60)){const total=alive(teamOf(f)).reduce((n,a)=>n+Math.max(0,a.phy),0);if(total>0)dealRaw(f,target,total*16,"這就是屬於猴子的羈絆");}
