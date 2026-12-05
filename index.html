@@ -851,13 +851,14 @@
             ["phy","mag","def","spd"].forEach(stat=>{let value=fighter[stat];Object.defineProperty(fighter,stat,{enumerable:true,configurable:true,get(){return value;},set(next){const old=value;value=Number(next)||0;notifyTrackedStatChange(fighter,stat,old,value);}});});
             return fighter;
         }
-        function initializeSpecialFighterState(f){if(!f)return f;if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer"))f.statuses.taunt=999;if(f.name==="我是L"||f.genericSkill==="我是L"){f.pendingLethalImmune=true;f.usedLethalGuard=false;}if(f.name==="蚊子")f.dodgeRate=Math.min(0.75,(f.dodgeRate||0)+0.45);if(f.name==="寵物溝通師")f.damageReduction=Math.min(0.75,(f.damageReduction||0)+Math.max(0,f.mag)*0.025);if(f.genericSkill==="大盾牌"){f.damageReduction=Math.min(0.75,(f.damageReduction||0)+0.15);f.def+=2;}return f;}
+        function initializeSpecialFighterState(f){if(!f)return f;if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer"))f.statuses.taunt=999;if(f.name==="我是L"||f.genericSkill==="我是L"){f.pendingLethalImmune=true;f.usedLethalGuard=false;}if(f.name==="蚊子")f.dodgeRate=Math.min(0.75,(f.dodgeRate||0)+0.45);if(f.genericSkill==="大盾牌"){f.damageReduction=Math.min(0.75,(f.damageReduction||0)+0.15);f.def+=2;}return f;}
         function createBabySummon(owner){return {id:owner.id+"_baby",name:"寶寶",displayName:"寶寶",team:owner.team,hp:100,maxHp:100,phy:25,mag:0,def:0,spd:100,role:"支援單位",isSummon:true,isBaby:true,ownerId:owner.id,genericSkill:"無額外通用技能",intrinsicSkill:"特殊普攻",intrinsicDesc:"物攻×10特殊普攻",lives:1,roundsInBattle:0,_deathResolved:false,_totalDamageDealt:0,_totalDamageTaken:0,baseDamageMult:1,damageBonus:0,damageReduction:0,critRate:0,critDamageRate:0,dodgeRate:0,skillRateBonus:0,votes:0,permanentStatuses:[],_combatBuffs:[],_timedSpeedBuffs:[],_timedDamageBuffs:[],_trainDamageBuffs:[],statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0,speedDown:0}};}
         function applyPetCommunicatorProtection(team){
             const communicators=(team==="alpha"?battleState.alpha:battleState.beta).filter(x=>x.hp>0&&x.name==="寵物溝通師");
             const summons=(team==="alpha"?battleState.alpha:battleState.beta).filter(x=>x.hp>0&&x.isSummon);
             if(!communicators.length||!summons.length)return;
             const owner=communicators[0],summon=summons[0],bonus=Math.max(0,owner.def)*10;
+            if(!owner._petCommDRApplied){owner.damageReduction=Math.min(0.75,(owner.damageReduction||0)+Math.max(0,owner.mag)*0.025);owner._petCommDRApplied=true;}
             if(summon._petBonusOwnerId===owner.id)return;
             summon._petBonusHp=bonus;summon._petBonusOwnerId=owner.id;
             logMsg("  🐾【你不乖就飼料減半】"+summon.name+"獲得"+bonus+"點額外護盾生命。");
@@ -1074,8 +1075,8 @@
             const lunaCanTransfer=hasSkillTrait(f,"lunaTransfer")&&canActivateSkill(f,false);
             f.hp=0;f._deathResolved=true;f.deathRound=battleState.round||1;ALL_STATUS_KEYS.forEach(k=>{if(f.statuses[k]!==undefined)f.statuses[k]=0;});
             logMsg(`  <span class="text-rose-500 font-bold">💀 ${f.displayName||f.name} 陣亡！${reason?`（${reason}）`:""}</span>`);
-            if(f.isSummon&&f._petBonusOwnerId){const team=(f.team==="alpha"?battleState.alpha:battleState.beta);const next=team.find(x=>x.hp>0&&x.isSummon&&x.id!==f.id);const owner=battleState.fighters.find(x=>x.id===f._petBonusOwnerId&&x.hp>0);if(next&&owner){next._petBonusHp=Math.max(0,next._petBonusHp||0)+Math.max(0,f._petBonusHp||0);next._petBonusOwnerId=owner.id;logMsg("  🐾【寵物溝通師】額外生命效果轉移至"+next.name+"。");}}
-            if(f.name==="寵物溝通師"){(f.team==="alpha"?battleState.alpha:battleState.beta).filter(x=>x.isSummon&&x._petBonusOwnerId===f.id).forEach(x=>{x._petBonusHp=0;delete x._petBonusOwnerId;});}
+            if(f.isSummon&&f._petBonusOwnerId){const team=(f.team==="alpha"?battleState.alpha:battleState.beta);const next=team.find(x=>x.hp>0&&x.isSummon&&x.id!==f.id);const owner=battleState.fighters.find(x=>x.id===f._petBonusOwnerId&&x.hp>0);if(next&&owner){next._petBonusHp=Math.max(0,next._petBonusHp||0)+Math.max(0,f._petBonusHp||0);next._petBonusOwnerId=owner.id;logMsg("  🐾【寵物溝通師】額外生命效果轉移至"+next.name+"。");}else if(owner&&owner._petCommDRApplied){owner.damageReduction=Math.max(0,(owner.damageReduction||0)-Math.max(0,owner.mag)*0.025);owner._petCommDRApplied=false;}}
+            if(f.name==="寵物溝通師"){(f.team==="alpha"?battleState.alpha:battleState.beta).filter(x=>x.isSummon&&x._petBonusOwnerId===f.id).forEach(x=>{x._petBonusHp=0;delete x._petBonusOwnerId;});if(f._petCommDRApplied){f.damageReduction=Math.max(0,(f.damageReduction||0)-Math.max(0,f.mag)*0.025);f._petCommDRApplied=false;}}
             if(lunaCanTransfer)transferLunaInheritance(f);return true;
         }
         function defeatFighter(f,reason="",force=false){if(!f||(f.hp<=0&&f._deathResolved))return false;if(force)f.lives=1;f.hp=0;return resolveFighterDefeat(f,reason);}
