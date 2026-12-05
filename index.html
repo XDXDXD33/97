@@ -34,7 +34,7 @@
                 <div class="flex items-center space-x-3">
                     <i class="fa-solid fa-gamepad text-amber-400 text-2xl font-bold"></i>
                     <span class="font-extrabold text-xl tracking-wider text-amber-400">《偉大計劃》對戰模擬器</span>
-                    <span class="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full hidden sm:inline-block">v1.3</span>
+                    <span class="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full hidden sm:inline-block">v1.5</span>
                 </div>
                 <nav class="flex space-x-2">
                     <button id="nav-setup" onclick="switchTab('setup')" class="px-4 py-2 rounded-lg text-sm font-bold bg-amber-500 text-slate-950 transition flex items-center">
@@ -68,9 +68,18 @@
                 </div>
                 <div id="changelog-content" class="hidden px-4 pb-4 space-y-3">
                     <div class="flex items-center justify-between gap-3">
-                        <span class="text-xs font-bold rounded-full px-3 py-1 bg-amber-500/15 text-amber-300 border border-amber-500/30">目前版本 v1.4</span>
+                        <span class="text-xs font-bold rounded-full px-3 py-1 bg-amber-500/15 text-amber-300 border border-amber-500/30">目前版本 v1.5</span>
                         <span class="text-xs text-slate-500">更新紀錄</span>
                     </div>
+                    <article class="bg-slate-900/70 rounded-lg p-4 border border-amber-500/20">
+                        <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v1.5</span><span class="text-xs text-slate-500">技能修正版與戰鬥結算重整</span></div>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-slate-300">
+                            <li>依新規格更新技能效果、觸發率、目標選擇及追擊連鎖。</li>
+                            <li>新增興許是迴圈、噴水與 ALL IN；調整解及 Wild Cyclone。</li>
+                            <li>增減傷改為百分比加算，減傷上限75%、增傷上限500%。</li>
+                            <li>調整致命傷害時的免死、歸零觸發及復活判定順序。</li>
+                        </ul>
+                    </article>
                     <article class="bg-slate-900/70 rounded-lg p-4 border border-amber-500/20">
                         <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v1.4</span><span class="text-xs text-slate-500">新增角色、戰鬥屬性與通用技能</span></div>
                         <ul class="list-disc list-inside space-y-1 text-sm text-slate-300">
@@ -391,7 +400,7 @@
             "竹子": ["bambooSpread"]
         });
         const PROBABILITY_BASED_INTRINSIC_ACTIONS = new Set(["炎拳","重裝穿透單位修正版","破盾重擊者修正版","薩恩","雙層嘲諷戰士修正版","柯文哲","某大咖冠軍寶可夢訓練家"]);
-        const PROBABILITY_BASED_GENERIC_SKILLS = new Set(["Yes！Yes！Yes！！","給你一拳","支援","攻擊","硬控","全隊增幅修正版","打斷你的腿","嘿嘿見鬼啦！","把你罵破防","盲盒年度出清","毀滅光線","你別死啊！","Royal Straight Flush（皇家同花順）","孤注一擲","Explosion","火球術","Wild Cyclone（狂嘯疾風）","菜刀借我用","兩岸猿聲啼不斷","喊著什麼友情啊羈絆啊衝過去","好啦我幫你看火車票","老師菜菜撈撈","點個名認識一下各位，才知道期末要當誰","推背圖五十四象","魔法封鎖追擊修正版","把經書撿起來","物理追擊修正版","團隊傷害追擊修正版","追加攻擊修正版","盲盒年度出清","關我屁事阿","興許是迴圈","受擊防禦強化修正版"]);
+        const PROBABILITY_BASED_GENERIC_SKILLS = new Set(["Yes！Yes！Yes！！","給你一拳","支援","攻擊","硬控","全隊增幅修正版","打斷你的腿","嘿嘿見鬼啦！","把你罵破防","盲盒年度出清","毀滅光線","你別死啊！","Royal Straight Flush（皇家同花順）","孤注一擲","Explosion","火球術","Wild Cyclone（狂嘯疾風）","菜刀借我用","兩岸猿聲啼不斷","喊著什麼友情啊羈絆啊衝過去","好啦我幫你看火車票","老師菜菜撈撈","點個名認識一下各位，才知道期末要當誰","推背圖五十四象","魔法封鎖追擊修正版","把經書撿起來","物理追擊修正版","這就是屬於猴子的羈絆","追加攻擊修正版","盲盒年度出清","關我屁事阿","興許是迴圈","受擊防禦強化修正版","噴水","ALL IN"]);
         function getCharacterSkillTraits(name){return [...(CHARACTER_SKILL_TRAITS[name]||[])];}
         function hasSkillTrait(f,trait){return !!f&&Array.isArray(f.skillTraits)&&f.skillTraits.includes(trait);}
         function canActivateSkill(f,probabilityBased=false){if(!f||(f.statuses?.imprisoned||0)>0)return false;if(probabilityBased&&(f.statuses?.silence||0)>0)return false;if(!probabilityBased&&(f.statuses?.fatigue||0)>0)return false;return true;}
@@ -412,23 +421,23 @@
             { name: "斬擊", trigger: "被動", desc: "普攻命中後，額外造成自身物理×15傷害" },
             { name: "硬控", trigger: "主動", desc: "25%機率發動，隨機指定敵方單體，監禁1回合並使其物攻、魔攻提升至原本的7倍；監禁無視免控" },
             { name: "王的寶座", trigger: "被動", desc: "受治療時，額外獲得(物攻+魔攻)50%的治療效果" },
-            { name: "機械劍", trigger: "被動", desc: "敵方獲得負面效果時，對負面效果最多的敵人造成（物攻+魔攻）75%傷害；並列時隨機選擇" },
-            { name: "骰盅", trigger: "回合技", desc: "若速度為100：雙方各加恐懼與技窮，對敵造成(物攻+速)50%傷（有恐懼則100%）" },
-            { name: "齒輪飛鏢", trigger: "被動", desc: "對敵方施加負面時隨機敵人受到50%物攻傷害；我方受負面時，對負面最多的敵人造成75%（物攻+速度）傷害，並治療我方最慢隊友50%物攻" },
-            { name: "板金繃帶", trigger: "回合技", desc: "最快隊友增加自身魔攻50%的物攻；若自身有負面，最慢隊友獲得嘲諷及（魔攻+防禦）75%的治療" },
-            { name: "全隊增幅修正版", trigger: "主動", desc: "35%機率發動，使我方隨機存活角色基礎傷害倍率×1.5，並增加自身速度×1.5的速度" },
+            { name: "機械劍", trigger: "被動", desc: "敵方獲得負面效果時，對負面效果最多的敵人造成（物攻+魔攻）×15傷害；並列時隨機選擇" },
+            { name: "骰盅", trigger: "回合技", desc: "若速度≥10：雙方各隨機兩名角色獲得恐懼與技窮1回合；對隨機敵方造成（物攻+速度）×50傷害，目標有恐懼時改為×100" },
+            { name: "齒輪飛鏢", trigger: "被動", desc: "對敵方施加負面時，隨機敵人受到自身物理×15傷害；我方受負面時，對負面最多的敵人造成（物攻+速度）×20傷害，並治療我方最慢隊友物理×15生命值" },
+            { name: "板金繃帶", trigger: "回合技", desc: "最快隊友物攻增加自身魔攻×50%；若自身有負面，最慢隊友使敵方隨機兩人嘲諷1回合，並回復（魔攻+防禦）×14生命值" },
+            { name: "全隊增幅修正版", trigger: "主動", desc: "40%機率發動，使我方隨機存活角色造成傷害永久提高50%，自身速度增加原速度×1.5，持續2回合" },
             { name: "打斷你的腿", trigger: "主動", desc: "40%機率發動，降低隨機敵方單體速度3點、造成傷害降低15%，持續2回合" },
-            { name: "魔法封鎖追擊修正版", trigger: "追擊", desc: "普攻或連擊後65%機率造成自身魔法×15傷害，並附加技窮1回合" },
-            { name: "把經書撿起來", trigger: "追擊", desc: "最高傷害隊友攻擊後45%機率施加虛弱和恐懼" },
+            { name: "魔法封鎖追擊修正版", trigger: "追擊", desc: "普攻後55%機率追加自身魔法×15傷害，並附加技窮1回合" },
+            { name: "把經書撿起來", trigger: "追擊", desc: "我方物攻+魔攻最高的隊友造成傷害後45%機率施加虛弱與恐懼；並列隨機，該隊友陣亡後由新的最高者承接" },
             { name: "魔法打擊修正版", trigger: "回合技", desc: "每回合輪到自己時，對敵方單體造成自身魔法×15傷害" },
             { name: "嘿嘿見鬼啦！", trigger: "主動", desc: "40%機率發動，對敵方單體附加恐懼與破盾，各持續1回合" },
             { name: "物理追擊修正版", trigger: "追擊", desc: "普攻或連擊後70%機率造成自身物理×15傷害" },
-            { name: "受擊防禦強化修正版", trigger: "被動", desc: "受到敵方攻擊時45%機率使自身防禦提升60%" },
+            { name: "受擊防禦強化修正版", trigger: "被動", desc: "受到敵方攻擊時45%機率使自身防禦提升4點" },
             { name: "神愛世人", trigger: "回合技", desc: "每回合輪到自己時，我方全體各恢復自身（魔法+防禦）×50點生命值" },
-            { name: "團隊傷害追擊修正版", trigger: "追擊", desc: "造成傷害後65%機率追加我方總傷害50%的傷害" },
+            { name: "這就是屬於猴子的羈絆", trigger: "追擊", desc: "普攻造成傷害後60%機率對目標造成我方全體物攻加總×16傷害" },
             { name: "虛弱物理追擊修正版", trigger: "追擊", desc: "普攻或連擊造成傷害後，追加自身物理×15傷害並附加虛弱1回合" },
-            { name: "追加攻擊修正版", trigger: "追擊", desc: "60%機率再打一次" },
-            { name: "關我屁事阿", trigger: "被動", desc: "受擊時50%機率無視傷害" },
+            { name: "追加攻擊修正版", trigger: "追擊", desc: "普攻後80%機率再普攻一次，可觸發追擊技能" },
+            { name: "關我屁事阿", trigger: "被動", desc: "受擊時50%機率完全免疫此次傷害、自身防禦+1，並使攻擊者物攻-1" },
             { name: "把你罵破防", trigger: "主動", desc: "35%機率發動，對敵方單體造成自身魔法×25傷害，並附加破盾1回合" },
             { name: "盲盒年度出清", trigger: "主動", desc: "20%機率發動，對敵方全體造成（物理+魔法）×17傷害，並隨機附加三種不同負面效果各1回合" },
             { name: "毀滅光線", trigger: "主動", desc: "25%機率發動，對敵方單體造成自身魔法×35傷害" },
@@ -436,7 +445,7 @@
             { name: "你別死啊！", trigger: "主動", desc: "10%機率發動；若我方尚無角色低於50%生命，先儲存技能；否則全隊恢復自身最大生命值的45%" },
             { name: "直升飛機起飛囉", trigger: "回合技", desc: "每回合輪到自己時，對隨機敵方單體造成自身物理×15傷害並附加焚燒1回合" },
             { name: "我是L", trigger: "被動", desc: "免疫一次致命傷害；之後每累積受到自身最大生命值10%的傷害，使我方隨機存活角色速度+10、防禦+1" },
-            { name: "解", trigger: "回合技", desc: "每回合輪到自己時，對敵方單體造成（物理+魔法）×10傷害；每次連鎖有25%機率再觸發，後續傷害逐次減半" },
+            { name: "解", trigger: "回合技", desc: "每回合輪到自己時，對隨機敵方造成（物理+魔法）×12傷害；每次命中後50%機率再觸發，重新選敵，係數每次-2，最多追加4次" },
             { name: "再契象 五星級飯店收據", trigger: "被動", desc: "我方存活角色單次受到傷害達其最大生命值30%時，自身恢復（魔法+防禦）×10點生命值" },
             { name: "Wild Cyclone（狂嘯疾風）", trigger: "主動", desc: "40%機率發動；若自身速度、防禦、物理皆不低於目標，造成2倍物理基準傷害，否則造成1倍物理基準傷害" },
             { name: "Royal Straight Flush（皇家同花順）", trigger: "主動", desc: "25%機率發動，對敵方全體造成自身物理×15傷害" },
@@ -1119,10 +1128,12 @@
             if(hasSkillTrait(defender,"damageControlImmunity")&&canActivateSkill(defender,true)&&Math.random()<0.75)return 0;
             const dodgeChance=effectiveDodgeRate(defender);
             if(dodgeChance>0&&Math.random()<dodgeChance){logMsg("  💨 "+defender.name+" 觸發閃避（"+Math.round(dodgeChance*100)+"%），免疫此次傷害！");if(defender.name==="蚊子"&&attacker&&attacker.team!==defender.team&&!opts.skipMosquitoCounter&&String(dmgType).includes("物理")){const coefficient=Math.max(0,35-(defender._mosquitoDodgeCount||0)*5);defender._mosquitoDodgeCount=(defender._mosquitoDodgeCount||0)+1;if(coefficient>0&&attacker.hp>0){logMsg("  🦟 蚊子成功閃避，反擊係數"+coefficient+"（下次再降低5）！");dealRaw(defender,attacker,Math.max(0,defender.phy)*coefficient,"蚊子・閃避反擊",{skipMosquitoCounter:true});}}return 0;}
-            if(defender.genericSkill==="關我屁事阿"&&canActivateSkill(defender,true)&&Math.random()<0.5)return 0;
+            if(defender.genericSkill==="關我屁事阿"&&canActivateSkill(defender,true)&&Math.random()<0.5){defender.def+=1;if(attacker&&attacker.team!==defender.team)attacker.phy=Math.max(0,attacker.phy-1);logMsg("  🛡️【關我屁事阿】發動！"+defender.name+"免疫此次傷害、防禦+1"+(attacker&&attacker.team!==defender.team?"，"+attacker.name+"物攻-1。":"。"));return 0;}
             let attackDamage=rawDmg;
             if(attacker){
-                let outgoingMultiplier=(Number(attacker.baseDamageMult)||1)*(1+(Number(attacker.damageBonus)||0)+temporaryDamageBonus(attacker));
+                const legacyBaseBonus=Math.max(0,(Number(attacker.baseDamageMult)||1)-1);
+                const additiveBonus=legacyBaseBonus+(Number(attacker.damageBonus)||0)+temporaryDamageBonus(attacker);
+                let outgoingMultiplier=1+Math.max(-1,Math.min(5,additiveBonus));
                 if(attacker.statuses.weakness>0)outgoingMultiplier*=0.6;
                 if(attacker.statuses.confidence>0)outgoingMultiplier*=2;
                 if(attacker.statuses.damageUp>0)outgoingMultiplier*=2;
@@ -1136,7 +1147,7 @@
             if(defender.statuses.imprisoned>0)finalDmg=Math.floor(finalDmg*1.3);
             if(Number.isFinite(opts.multiplier)&&opts.multiplier>0)finalDmg=Math.floor(finalDmg*opts.multiplier);
             if(attacker&&(Number(attacker.critRate)||0)>0&&Math.random()<Math.min(1,Math.max(0,attacker.critRate))){const critMultiplier=(150+(Number(attacker.critDamageRate)||0))/100;finalDmg=Math.floor(finalDmg*critMultiplier);logMsg("  ✨ "+attacker.name+" 觸發爆擊！傷害倍率"+Math.round(critMultiplier*100)+"%。");}
-            finalDmg=Math.floor(finalDmg*Math.max(0,1-Math.min(0.9,Number(defender.damageReduction)||0)));
+            finalDmg=Math.floor(finalDmg*Math.max(0,1-Math.min(0.75,Math.max(0,Number(defender.damageReduction)||0))));
             if(Number.isFinite(opts.maxDamage)&&opts.maxDamage>=0)finalDmg=Math.min(finalDmg,opts.maxDamage);
             if(defender.pendingLethalImmune&&canActivateSkill(defender,false)&&finalDmg>=defender.hp){defender.pendingLethalImmune=false;defender.usedLethalGuard=true;if(defender.pendingLethalFullHeal)defender.hp=defender.maxHp;defender.pendingLethalFullHeal=false;return 0;}
             // 統計實際扣除的生命值，不把超過當前生命值的溢傷灌進輸出/承傷榜。
