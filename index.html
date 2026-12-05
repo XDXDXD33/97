@@ -1317,7 +1317,7 @@
         }
         function processStartOfRoundSkills(){
             const previousTurn=battleState.activeCharacterTurn||null;
-            battleState.activeCharacterTurn={actorId:"round-start",reactionCounts:Object.create(null)};
+            battleState.activeCharacterTurn={actorId:"round-start-"+battleState.round,reactionCounts:Object.create(null)};
             processZeusReturns();
             try{
                 const order=battleState.fighters.filter(f=>f.hp>0).sort((a,b)=>b.spd-a.spd);
