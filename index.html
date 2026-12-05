@@ -34,7 +34,7 @@
                 <div class="flex items-center space-x-3">
                     <i class="fa-solid fa-gamepad text-amber-400 text-2xl font-bold"></i>
                     <span class="font-extrabold text-xl tracking-wider text-amber-400">《偉大計劃》對戰模擬器</span>
-                    <span class="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full hidden sm:inline-block">v1.6</span>
+                    <span class="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full hidden sm:inline-block">v1.7</span>
                 </div>
                 <nav class="flex space-x-2">
                     <button id="nav-setup" onclick="switchTab('setup')" class="px-4 py-2 rounded-lg text-sm font-bold bg-amber-500 text-slate-950 transition flex items-center">
@@ -68,9 +68,18 @@
                 </div>
                 <div id="changelog-content" class="hidden px-4 pb-4 space-y-3">
                     <div class="flex items-center justify-between gap-3">
-                        <span class="text-xs font-bold rounded-full px-3 py-1 bg-amber-500/15 text-amber-300 border border-amber-500/30">目前版本 v1.6</span>
+                        <span class="text-xs font-bold rounded-full px-3 py-1 bg-amber-500/15 text-amber-300 border border-amber-500/30">目前版本 v1.7</span>
                         <span class="text-xs text-slate-500">更新紀錄</span>
                     </div>
+                    <article class="bg-slate-900/70 rounded-lg p-4 border border-amber-500/20">
+                        <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v1.7</span><span class="text-xs text-slate-500">角色技能觸發校正與被動效果整理</span></div>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-slate-300">
+                            <li>重新核對全部60名角色與53項通用技能的觸發分類，依技能描述規則校驗，沒有分類不符項目。</li>
+                            <li>修正青鳥的台灣價值層數，只在嘲諷成功施加時增加。</li>
+                            <li>整理t2「補丁」效果，只有普攻後依自身技窮狀態選擇單體或全隊治療，不再額外於受到技窮時觸發未描述的治療。</li>
+                            <li>確認每回合速度佇列、陣亡跳過、回合內速度變化與下一回合重新排序的規則。</li>
+                        </ul>
+                    </article>
                     <article class="bg-slate-900/70 rounded-lg p-4 border border-amber-500/20">
                         <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v1.6</span><span class="text-xs text-slate-500">角色更新、技能分類與回合流程修正</span></div>
                         <ul class="list-disc list-inside space-y-1 text-sm text-slate-300">
@@ -1004,7 +1013,7 @@
             if(hasSkillTrait(target,"damageControlImmunity")&&canActivateSkill(target,true)&&controlKeys.includes(key)&&Math.random()<Math.min(1,0.45+(Number(target.skillRateBonus)||0))){logMsg(`  <span class="text-emerald-400">🛡️ ${target.name} 無視了【${key}】效果！</span>`);return false;}
             const before=target.statuses[key]||0;const effectiveMax=key==="burn"?5:max;target.statuses[key]=Math.min(effectiveMax,before+turns);const applied=target.statuses[key]>before;
             if(key==="taunt"&&source){target._tauntSourceId=source.id;target._tauntSourceTeam=source.team;}
-            if(key==="taunt"&&source){(battleState.fighters||[]).filter(x=>x.hp>0&&x.team===source.team&&x.name==="青鳥").forEach(bird=>{bird.taiwanValueStacks=(bird.taiwanValueStacks||0)+1;logMsg("  🐦【台灣價值】"+bird.name+"獲得一層，累積"+bird.taiwanValueStacks+"層。");});}
+            if(applied&&key==="taunt"&&source){(battleState.fighters||[]).filter(x=>x.hp>0&&x.team===source.team&&x.name==="青鳥").forEach(bird=>{bird.taiwanValueStacks=(bird.taiwanValueStacks||0)+1;logMsg("  🐦【台灣價值】"+bird.name+"獲得一層，累積"+bird.taiwanValueStacks+"層。");});}
             if(applied&&key==="burn"&&source)target._burnSourcePower=Math.max(target._burnSourcePower||0,Math.max(Number(source.phy)||0,Number(source.mag)||0)*50);
             if(applied&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown","speedDown"].includes(key)){
                 triggerPassiveSkills("debuff",source,target,{status:key});
@@ -1617,7 +1626,7 @@
             if(owner==="高職廁所召喚師"&&event==="turn"&&actor===f&&!f._babySummoned){/* summon is created at battle start */}
             if(owner==="陳星偉"&&event==="turn"&&actor===f)f.baseDamageMult=Math.min(20,(f.baseDamageMult||1)*1.5);
             if(owner==="t2"&&event==="afterAttack"&&actor===f){if((f.statuses.silence||0)>0){teamOf(f).filter(a=>a.hp>0).forEach(a=>heal(a,Math.max(0,f.mag)*15,"補丁"));battleState.fighters.filter(x=>x.hp>0&&(x.statuses.fear||0)>0).forEach(x=>addStatus(x,"fear",1,99,f));}else{const a=slowestAlly(f);if(a)heal(a,Math.max(0,f.mag)*15,"補丁");}}
-            if(owner==="t2"&&event==="debuff"&&target===f&&context.status==="silence"){teamOf(f).filter(x=>x.hp>0).forEach(x=>heal(x,statPower(f,"mag")*0.75,"補丁"));const e=alive(enemiesOf(f)).find(x=>x.statuses.fear>0);if(e)addStatus(e,"fear",1,99,f);}
+            
             if(owner==="五歲抖音小屁孩"&&event==="damaged"&&target===f&&actor&&actor.team!==f.team){if(Math.random()<Math.min(1,0.80+(Number(f.skillRateBonus)||0))){f.mag+=1;f.def+=1;if(Math.random()<0.50)addStatus(actor,"taunt",2,99,f);}}
             if(owner==="黃伯超"&&event==="afterAttack"&&actor===f&&target&&target.hp>0&&!f.yellowSkillUsed){f.yellowSkillUsed=true;const a=slowestAlly(f);if(a&&a.id!==f.id&&a.hp>100)dealRaw(f,a,100,"隊友生命消耗");f.phy*=3;dealRaw(f,target,statPower(f,"phy"),"超派鐵拳",{ignoreDefense:true});}
             if(owner==="消波塊"&&event==="turn"&&actor===f&&!f.selfSacrificeUsed){f.selfSacrificeUsed=true;const t=getValidTarget(f,battleState);if(t)executeIntrinsicSkill(f,t);}
