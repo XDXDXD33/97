@@ -1141,7 +1141,7 @@
         function resolvePendingTeamHeal(teamKey,state){const team=teamKey==="alpha"?state.alpha:state.beta;const owner=team.find(a=>a.hp>0&&a.genericSkill==="你別死啊！"&&a._teamHealPending);if(!owner||!team.some(a=>a.hp>0&&a.hp<a.maxHp*0.5))return false;owner._teamHealPending=false;logMsg("  💚【你別死啊！】待命條件達成，全隊恢復45%最大生命值！");team.filter(a=>a.hp>0).forEach(a=>heal(a,a.maxHp*0.45,"你別死啊！"));return true;}
         function applyDamage(attacker,defender,rawDmg,dmgType,battleState,opts={}){
             if(!defender||defender.hp<=0||!(rawDmg>0))return 0;
-            // 萊爾校長：隊友受擊時有20%機率完全免傷並清除該隊友全部負面狀態。
+            // 萊爾校長：隊友受擊時有25%機率完全免傷並清除該隊友全部負面狀態。
             const protector= (defender.team==="alpha"?battleState.alpha:battleState.beta).find(f=>f.hp>0&&f.name==="萊爾校長");
             if(protector&&canActivateSkill(protector,true)&&Math.random()<Math.min(1,0.25+(Number(protector.skillRateBonus)||0))){
                 defender.hp=Math.min(defender.maxHp,defender.hp);
@@ -1501,7 +1501,7 @@
 
             if (special("黃宏成台灣阿成世界偉人財神總統",()=>{const votes=teamOf(f).reduce((n,a)=>n+Math.max(0,a.votes||0),0),damage=Math.max(0,f.phy)*25*votes*0.01;dealRaw(f,target,damage,"一定當選・巨蛋");target.spd=Math.max(0,Math.floor(target.spd*0.8));if((target.votes||0)>0)target.votes=Math.floor(target.votes*0.9);logMsg("  🥚 巨蛋命中 "+target.name+"，我方總選票"+votes+"，傷害"+Math.floor(damage)+"。");})) return;
 
-            if (special("炎拳",()=>{})) return;
+            
 
             if (special("天安門好夥伴",()=>{dealRaw(f,target,Math.max(0,f.phy)*30,"掃地專業戶・真實傷害",{trueDamage:true});if(target.hp>0)addStatus(target,"burn",1,99,f);} )) return;
             if (special("奶媽",()=>{const ally=randomAlive(teamOf(f));if(ally)heal(ally,Math.max(0,f.mag)*30,"孩子你多吃點");})) return;
@@ -1510,7 +1510,7 @@
 
             if (special("t3",()=>{})) return; // 擲骰效果已整合至普攻傷害計算
 
-            if (special("高風險攤販修正版",()=>{})) return; // handled at round start
+            
 
             if (special("露娜",()=>{
                 addStatus(f,"taunt",999); logMsg(`  <span class="text-amber-300">👑 露娜入場嘲諷對手！</span>`);
@@ -1544,23 +1544,13 @@
 
             if (special("超級大胖",()=>{target.spd=0;addStatus(target,"imprisoned",1,99,f);if(Math.random()<0.25)dealRaw(f,target,target.maxHp*0.15,"泰山壓頂・生命傷害",{trueDamage:true});})) return;
 
-            if (special("國士無雙",()=>{})) return;
+            if (special("國士無雙",()=>{processMahjongActionDraws(f);})) return;
 
-            if (special("黃伯超",()=>{
-                const ally=slowestAlly(f); if(ally && ally.id!==f.id && ally.hp>100) dealRaw(f,ally,100,"隊友生命消耗");
-                f.phy*=3; dealRaw(f,target,f.phy*60,"超派鐵拳",{ignoreDefense:true});
-            })) return;
+            if (special("黃伯超",()=>{const ally=slowestAlly(f);if(ally){ally.hp=Math.max(0,ally.hp-250);if(ally.hp<=0)resolveFighterDefeat(ally,"超派鐵拳・隊友生命代價");}if(f.hp<=0)return;f.phy+=3;dealRaw(f,target,Math.max(0,f.phy)*25,"超派鐵拳");if(target.hp>0&&Math.random()<0.40)addStatus(target,"weakness",1,99,f);} )) return;
 
-            if (special("劉偉建",()=>{
-                teamOf(f).filter(x=>x.hp>0).forEach(x=>x.hp=Math.max(1,x.hp-100));
-                addStatus(f,"taunt",1,99,f); f.mag*=3; dealRaw(f,target,f.mag*60,"醋飯反擊");
-            })) return;
+            if (special("劉偉建",()=>{teamOf(f).filter(x=>x.hp>0).forEach(x=>x.hp=Math.max(1,x.hp-200));f.mag+=8;const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,Math.max(0,f.mag)*30,"超甲組的醋飯超難吃");addStatus(t,"taunt",2,99,f);}})) return;
 
-            if (special("消波塊",()=>{
-                dealRaw(f,target,target.hp*0.8,"裡面的人");
-                enemiesOf(f).forEach(e=>addStatus(e,"imprisoned",1,99,f));
-                defeatFighter(f,"自我犧牲技能",true);
-            })) return;
+            if (special("消波塊",()=>{const t=randomAlive(enemiesOf(f));if(t)dealRaw(f,t,f.hp*0.80,"裡面的人");enemiesOf(f).filter(e=>e.hp>0).forEach(e=>addStatus(e,"imprisoned",1,99,f));defeatFighter(f,"裡面的人・自我犧牲",true);} )) return;
 
             if (special("謝羿捷",()=>{ executeXieSkill(f); })) return;
 
@@ -1568,7 +1558,7 @@
 
             if (special("青鳥",()=>{addStatus(target,"taunt",1,99,f);addStatus(target,"fear",1,99,f);const stacks=f.taiwanValueStacks||0;dealRaw(f,target,Math.max(0,f.mag)*(40+stacks*2),"在網路上散布爭議言論");if(target.hp>0&&Math.random()<0.20){const p=Math.floor(target.phy*0.5),m=Math.floor(target.mag*0.5);target.phy-=p;target.mag-=m;f.phy+=p;f.mag+=m;addStatus(target,"confusion",1,99,f);}})) return;
 
-            if (special("柯文哲",()=>{dealRaw(f,target,Math.max(0,f.mag)*25,"賴祥德偶似不會區湖的");const chance=Math.min(1,Math.max(0,f.maxHp-f.hp)/Math.max(1,f.maxHp));if(Math.random()<chance)addStatus(target,"imprisoned",3,99,f);} )) return;
+            if (special("柯文哲",()=>{dealRaw(f,target,Math.max(0,f.mag)*25,"賴祥德偶似不會區湖的");const chance=Math.min(1,Math.max(0,f.maxHp-f.hp)*0.01);if(Math.random()<chance)addStatus(target,"imprisoned",3,99,f);} )) return;
 
             if (special("謝新達",()=>{})) return;
 
