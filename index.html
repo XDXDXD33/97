@@ -856,10 +856,10 @@
             battleState.fighters.filter(f=>f.name==="蔣萬安").forEach(f=>f.permanentStatuses.push("你的市長"));
             battleState.fighters.filter(f=>f.name==="沈伯洋").forEach(f=>{f.permanentStatuses.push("滴能兒");f.dingNier=true;const ally=randomAlive(teamOf(f).filter(a=>a.id!==f.id));if(ally){ally.permanentStatuses.push("滴能兒");ally.dingNier=true;logMsg("  🌊 "+ally.name+" 永久獲得【滴能兒】。");}});
             battleState.fighters.filter(f=>f.name==="Rick Astley").forEach(f=>{f._rickPromoter=true;f.permanentStatuses.push("瑞克搖推廣者");const ally=randomAlive(teamOf(f).filter(a=>a.id!==f.id));if(ally){ally._rickPromoter=true;ally.permanentStatuses.push("瑞克搖推廣者");logMsg("  🎵 "+ally.name+" 獲得【瑞克搖推廣者】。");}});
-            battleState.fighters.filter(f=>f.name==="Chance").forEach(f=>teamOf(f).filter(a=>a.hp>0).forEach(a=>{a.damageBonus=Math.min(5,(a.damageBonus||0)+0.10);a.damageReduction=Math.min(0.75,(a.damageReduction||0)+0.10);a.skillRateBonus=(a.skillRateBonus||0)+0.15;}));
             battleState.fighters.filter(f=>f.name==="國士無雙").forEach(f=>{f.statuses.imprisoned=4;f.damageReduction=Math.min(0.75,(f.damageReduction||0)+0.45);f._guoshiDRTurns=4;});
             battleState.fighters.filter(f=>f.name==="露娜").forEach(f=>enemiesOf(f).forEach(e=>addStatus(e,"taunt",999,999,f)));
             battleState.fighters.filter(f=>f.name==="高職廁所召喚師").forEach(f=>{if(!f._babySummoned){f._babySummoned=true;const baby=createBabySummon(f);f.baby=baby;teamOf(f).push(baby);battleState.fighters.push(baby);enemiesOf(f).filter(e=>e.hp>0).forEach(e=>addStatus(e,"fear",2,99,f));logMsg("  👶【天崩開局寶寶】召喚寶寶加入戰場，敵方全體恐懼2回合！");}});
+            battleState.fighters.filter(f=>f.name==="Chance").forEach(f=>teamOf(f).filter(a=>a.hp>0).forEach(a=>{a.damageBonus=Math.min(5,(a.damageBonus||0)+0.10);a.damageReduction=Math.min(0.75,(a.damageReduction||0)+0.10);a.skillRateBonus=(a.skillRateBonus||0)+0.15;}));
             // 開局永久狀態：蔣萬安的「你的市長」，以及沈伯洋發起的「滴能兒」洋流。
             if(battleState.fighters.some(f=>f.name==="高職+9"))logMsg("  🚬 高職+9開局抽菸！戰場進入煙霧瀰漫狀態。");
 
@@ -1141,6 +1141,7 @@
         function resolvePendingTeamHeal(teamKey,state){const team=teamKey==="alpha"?state.alpha:state.beta;const owner=team.find(a=>a.hp>0&&a.genericSkill==="你別死啊！"&&a._teamHealPending);if(!owner||!team.some(a=>a.hp>0&&a.hp<a.maxHp*0.5))return false;owner._teamHealPending=false;logMsg("  💚【你別死啊！】待命條件達成，全隊恢復45%最大生命值！");team.filter(a=>a.hp>0).forEach(a=>heal(a,a.maxHp*0.45,"你別死啊！"));return true;}
         function applyDamage(attacker,defender,rawDmg,dmgType,battleState,opts={}){
             if(!defender||defender.hp<=0||!(rawDmg>0))return 0;
+            if(defender.name==="蔣萬安"&&defender.permanentStatuses?.includes("你的市長")){const gained=(1+Math.floor(Math.random()*7))*5;defender.votes=(defender.votes||0)+gained;logMsg("  🗳️【你的市長】觸發！蔣萬安獲得 "+gained+" 張選票，目前 "+defender.votes+" 張。");}
             // 萊爾校長：隊友受擊時有25%機率完全免傷並清除該隊友全部負面狀態。
             const protector= (defender.team==="alpha"?battleState.alpha:battleState.beta).find(f=>f.hp>0&&f.name==="萊爾校長");
             if(protector&&canActivateSkill(protector,true)&&Math.random()<Math.min(1,0.25+(Number(protector.skillRateBonus)||0))){
@@ -1185,10 +1186,6 @@
             if(attacker&&attacker.name==="神雷霆aka宙斯"&&appliedDmg>0){
                 attacker.spd+=2;
                 logMsg("  ⚡ 抽陀螺命中！神雷霆速度+2，現在 "+attacker.spd+"。");
-            }
-            if(defender.name==="蔣萬安"&&defender.permanentStatuses?.includes("你的市長")){
-                const gained=(1+Math.floor(Math.random()*7))*5;defender.votes=(defender.votes||0)+gained;
-                logMsg("  🗳️【你的市長】觸發！蔣萬安獲得 "+gained+" 張選票，目前 "+defender.votes+" 張。");
             }
             const dt=defender.team==="alpha"?battleState.alpha:battleState.beta;dt._roundDamage=(dt._roundDamage||0)+appliedDmg;
             if(attacker){const at=attacker.team==="alpha"?battleState.alpha:battleState.beta;at._roundDamageDealt=(at._roundDamageDealt||0)+appliedDmg;attacker._damageDealt=(attacker._damageDealt||0)+appliedDmg;attacker._totalDamageDealt=(attacker._totalDamageDealt||0)+appliedDmg;}
@@ -1326,7 +1323,7 @@
             }finally{battleState.activeCharacterTurn=previousTurn;}
         }
 
-        function processMahjongActionDraws(f){if(!f||f.hp<=0||(f.replacedSkillSource||f.name)!=="國士無雙"||(f._guoshiOpeningTurns||0)>0)return;const target=randomAlive(enemiesOf(f));if(!target)return;if(Math.random()<0.25){dealRaw(f,target,target.maxHp*0.80,"十三面・胡牌",{trueDamage:true});logMsg("  🀄【十三面】胡牌！");}else{const amount=480+Math.max(0,f.mag)*40;alive(enemiesOf(f)).forEach(e=>dealRaw(f,e,amount,"十三面・自摸"));logMsg("  🀄【十三面】自摸，對敵方全體造成"+amount+"點傷害。");}}
+        function processMahjongActionDraws(f){if(!f||f.hp<=0||(f.replacedSkillSource||f.name)!=="國士無雙"||(f._guoshiOpeningTurns||0)>0)return;const target=randomAlive(enemiesOf(f));if(!target)return;if(Math.random()<0.25){dealRaw(f,target,target.maxHp*0.80,"十三面・胡牌");logMsg("  🀄【十三面】胡牌！");}else{const amount=480+Math.max(0,f.mag)*40;alive(enemiesOf(f)).forEach(e=>dealRaw(f,e,amount,"十三面・自摸"));logMsg("  🀄【十三面】自摸，對敵方全體造成"+amount+"點傷害。");}}
 
         // 自帶主動技能的發動率；未觸發時改為普通攻擊。炎拳另須先有焚燒。
         function shouldTriggerIntrinsicActiveSkill(f, sourceName){
@@ -1542,7 +1539,7 @@
                 }
             })) return;
 
-            if (special("超級大胖",()=>{target.spd=0;addStatus(target,"imprisoned",1,99,f);if(Math.random()<0.25)dealRaw(f,target,target.maxHp*0.15,"泰山壓頂・生命傷害",{trueDamage:true});})) return;
+            if (special("超級大胖",()=>{target.spd=0;addStatus(target,"imprisoned",1,99,f);if(Math.random()<0.25)dealRaw(f,target,target.maxHp*0.15,"泰山壓頂・生命傷害");})) return;
 
             if (special("國士無雙",()=>{processMahjongActionDraws(f);})) return;
 
