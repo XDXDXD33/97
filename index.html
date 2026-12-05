@@ -431,11 +431,11 @@
             { name: "把經書撿起來", trigger: "追擊", desc: "我方物攻+魔攻最高的隊友造成傷害後45%機率施加虛弱與恐懼；並列隨機，該隊友陣亡後由新的最高者承接" },
             { name: "魔法打擊修正版", trigger: "回合技", desc: "每回合輪到自己時，對敵方單體造成自身魔法×15傷害" },
             { name: "嘿嘿見鬼啦！", trigger: "主動", desc: "40%機率發動，對敵方單體附加恐懼與破盾，各持續1回合" },
-            { name: "物理追擊修正版", trigger: "追擊", desc: "普攻或連擊後70%機率造成自身物理×15傷害" },
+            { name: "物理追擊修正版", trigger: "追擊", desc: "普攻後70%機率追加自身物理×15傷害" },
             { name: "受擊防禦強化修正版", trigger: "被動", desc: "受到敵方攻擊時45%機率使自身防禦提升4點" },
             { name: "神愛世人", trigger: "回合技", desc: "每回合輪到自己時，我方全體各恢復自身（魔法+防禦）×50點生命值" },
-            { name: "這就是屬於猴子的羈絆", trigger: "追擊", desc: "普攻造成傷害後60%機率對目標造成我方全體物攻加總×16傷害" },
-            { name: "虛弱物理追擊修正版", trigger: "追擊", desc: "普攻或連擊造成傷害後，追加自身物理×15傷害並附加虛弱1回合" },
+            { name: "這就是屬於猴子的羈絆", trigger: "追擊", desc: "普攻造成傷害後60%機率對普攻目標造成我方全體存活角色物攻加總×16傷害" },
+            { name: "虛弱物理追擊修正版", trigger: "追擊", desc: "普攻後55%機率追加自身物理×15傷害，並附加虛弱1回合" },
             { name: "追加攻擊修正版", trigger: "追擊", desc: "普攻後80%機率再普攻一次，可觸發追擊技能" },
             { name: "關我屁事阿", trigger: "被動", desc: "受擊時50%機率完全免疫此次傷害、自身防禦+1，並使攻擊者物攻-1" },
             { name: "把你罵破防", trigger: "主動", desc: "35%機率發動，對敵方單體造成自身魔法×25傷害，並附加破盾1回合" },
@@ -447,15 +447,15 @@
             { name: "我是L", trigger: "被動", desc: "免疫一次致命傷害；之後每累積受到自身最大生命值10%的傷害，使我方隨機存活角色速度+10、防禦+1" },
             { name: "解", trigger: "回合技", desc: "每回合輪到自己時，對隨機敵方造成（物理+魔法）×12傷害；每次命中後50%機率再觸發，重新選敵，係數每次-2，最多追加4次" },
             { name: "再契象 五星級飯店收據", trigger: "被動", desc: "我方存活角色單次受到傷害達其最大生命值30%時，自身恢復（魔法+防禦）×10點生命值" },
-            { name: "Wild Cyclone（狂嘯疾風）", trigger: "主動", desc: "40%機率發動；若自身速度、防禦、物理皆不低於目標，造成2倍物理基準傷害，否則造成1倍物理基準傷害" },
+            { name: "Wild Cyclone（狂嘯疾風）", trigger: "主動", desc: "40%機率發動，隨機選擇敵方單體；自身速度、防禦、物理皆不低於目標時造成自身物理×35傷害，否則造成自身物理×20傷害" },
             { name: "Royal Straight Flush（皇家同花順）", trigger: "主動", desc: "25%機率發動，對敵方全體造成自身物理×15傷害" },
             { name: "孤注一擲", trigger: "主動", desc: "45%機率發動，扣除自身最大生命值8%，讓謝羿捷重新抽取一次能力" },
             { name: "半夜吃火鍋", trigger: "回合技", desc: "每回合輪到自己時，恢復自身（魔法+防禦）×10點生命值" },
-            { name: "ALL IN", trigger: "被動", desc: "自身生命低於最大生命25%，且有敵方生命低於其最大生命30%時，立即行動並使用一次主動技能；若本次行動未擊倒敵人，自身生命歸零" },
+            { name: "ALL IN", trigger: "歸零觸發", desc: "自身生命≤最大生命25%，且敵方有人生命≤其最大生命30%時，立即行動並使用一次自帶技能，本次傷害提高50%；若未擊倒敵人則自身生命歸零，成功擊倒則永久增傷30%" },
             { name: "火球術", trigger: "主動", desc: "40%機率發動，對敵方單體造成自身魔法×15傷害並附加焚燒1回合" },
             { name: "Explosion", trigger: "主動", desc: "30%機率發動，對除自己以外所有角色造成（物理+魔法）×25傷害；自身技窮1回合" },
-            { name: "噴水", trigger: "追擊", desc: "解除隊伍所有人的焚燒效果" },
-            { name: "興許是迴圈", trigger: "被動", desc: "提高60%連擊率，連擊時也觸發追擊技能" },
+            { name: "噴水", trigger: "主動", desc: "65%機率發動，解除我方全體焚燒效果，並使敵方隨機單體速度降低2點" },
+            { name: "興許是迴圈", trigger: "被動", desc: "每次造成傷害時55%機率對該目標追加一次普攻；每觸發一次，永久提升自身物攻1點" },
             { name: "菜刀借我用", trigger: "主動", desc: "50%機率發動，我方物理屬性最高隊友對敵方隨機單體造成其物理屬性×15傷害；我方魔法屬性最高隊友對敵方隨機單體造成其魔法屬性×15傷害" },
             { name: "兩岸猿聲啼不斷", trigger: "主動", desc: "45%機率發動，降低敵方全體1點物理與魔法屬性，並提升我方隨機一名隊友3點物理屬性" },
             { name: "喊著什麼友情啊羈絆啊衝過去", trigger: "主動", desc: "永久提升自身25%技能發動率及30%傷害" },
@@ -1948,7 +1948,7 @@
             if(Math.random()<0.1599)addStatus(f,"taunt",1,99,f);
             if(Math.random()<0.10){const t=randomAlive(enemiesOf(f));if(t){logMsg("  🍀 Chance 觸發普通攻擊二倍傷害，對 "+t.name+" 進行一次強化攻擊！");performBasicAttack(f,t,false,2);}}
             if(Math.random()<0.05)teamOf(f).forEach(a=>heal(a,600,"Chance"));
-            if(Math.random()<0.05)teamOf(f).forEach(a=>a.baseDamageMult=Math.min(20,(a.baseDamageMult||1)*2));
+            if(Math.random()<0.05)teamOf(f).forEach(a=>a.damageBonus=Math.min(5,(a.damageBonus||0)+1));
             if(allowBurst&&Math.random()<0.01){for(let i=0;i<10;i++)executeChanceRoll(f,false);}
             if(allowBurst&&Math.random()<0.01){teamOf(f).forEach(a=>a.hp=a.maxHp);executeChanceRoll(f,false);}
             if(allowBurst&&Math.random()<0.01){const t=alive(enemiesOf(f)).find(x=>x.hp>1500);if(t)dealRaw(f,t,1e20,"Chance特殊傷害",{ignoreDefense:true});executeChanceRoll(f,false);}
