@@ -1145,7 +1145,7 @@
             if(hasSkillTrait(defender,"damageControlImmunity")&&canActivateSkill(defender,true)&&Math.random()<Math.min(1,0.45+(Number(defender.skillRateBonus)||0))){if(attacker&&attacker.team!==defender.team)addStatus(attacker,"taunt",1,99,defender);logMsg("  🛡️【我是說在座的各位都是垃圾】免疫傷害與控制，並嘲諷攻擊者！");return 0;}
             const dodgeChance=effectiveDodgeRate(defender);
             if(dodgeChance>0&&Math.random()<dodgeChance){logMsg("  💨 "+defender.name+" 觸發閃避（"+Math.round(dodgeChance*100)+"%），免疫此次傷害！");if(defender.name==="蚊子"&&attacker&&attacker.team!==defender.team&&!opts.skipMosquitoCounter&&String(dmgType).includes("物理")){const coefficient=Math.max(0,35-(defender._mosquitoDodgeCount||0)*5);defender._mosquitoDodgeCount=(defender._mosquitoDodgeCount||0)+1;if(coefficient>0&&attacker.hp>0){logMsg("  🦟 蚊子成功閃避，反擊係數"+coefficient+"（下次再降低5）！");dealRaw(defender,attacker,Math.max(0,defender.phy)*coefficient,"蚊子・閃避反擊",{skipMosquitoCounter:true});}}return 0;}
-            if(defender.genericSkill==="關我屁事阿"&&canActivateSkill(defender,true)&&Math.random()<0.5){defender.def+=1;if(attacker&&attacker.team!==defender.team)attacker.phy=Math.max(0,attacker.phy-1);logMsg("  🛡️【關我屁事阿】發動！"+defender.name+"免疫此次傷害、防禦+1"+(attacker&&attacker.team!==defender.team?"，"+attacker.name+"物攻-1。":"。"));return 0;}
+            if(defender.genericSkill==="關我屁事阿"&&canActivateSkill(defender,true)&&genericSkillRoll(defender,0.50)){defender.def+=1;if(attacker&&attacker.team!==defender.team)attacker.phy=Math.max(0,attacker.phy-1);logMsg("  🛡️【關我屁事阿】發動！"+defender.name+"免疫此次傷害、防禦+1"+(attacker&&attacker.team!==defender.team?"，"+attacker.name+"物攻-1。":"。"));return 0;}
             let attackDamage=rawDmg;
             if(attacker){
                 const legacyBaseBonus=Math.max(0,(Number(attacker.baseDamageMult)||1)-1);
@@ -1809,8 +1809,8 @@
                     const a=slowestAlly(f);if(a)heal(a,Math.max(0,f.phy)*15,"齒輪飛鏢");
                 }
             }
-            if(s==="受擊防禦強化修正版"&&event==="damaged"&&target===f&&actor&&actor.team!==f.team&&Math.random()<0.45){f.def+=4;logMsg("  🛡️【受擊防禦強化】"+f.name+"防禦+4。");}
-            if(s==="興許是迴圈"&&event==="dealtDamage"&&actor===f&&target&&target.hp>0&&(f._loopSkillDepth||0)<4&&Math.random()<0.55){
+            if(s==="受擊防禦強化修正版"&&event==="damaged"&&target===f&&actor&&actor.team!==f.team&&genericSkillRoll(f,0.45)){f.def+=4;logMsg("  🛡️【受擊防禦強化】"+f.name+"防禦+4。");}
+            if(s==="興許是迴圈"&&event==="dealtDamage"&&actor===f&&target&&target.hp>0&&(f._loopSkillDepth||0)<4&&genericSkillRoll(f,0.55)){
                 f.phy+=1;f._loopSkillDepth=(f._loopSkillDepth||0)+1;
                 logMsg("  🔁【興許是迴圈】觸發！"+f.name+"物攻+1，追加普攻。");
                 try{performBasicAttack(f,target,true,1,true,f._loopSkillDepth);}finally{f._loopSkillDepth--;}
@@ -1821,17 +1821,17 @@
                 const allies=alive(teamOf(f)),highest=allies.length?Math.max(...allies.map(a=>a.phy+a.mag)):-Infinity;
                 const candidates=allies.filter(a=>a.phy+a.mag===highest),chosen=candidates[Math.floor(Math.random()*candidates.length)];
                 const chaseTarget=target.hp>0?target:randomAlive(enemiesOf(f));
-                if(actor===chosen&&context.damage>0&&chaseTarget&&Math.random()<0.45){addStatus(chaseTarget,"weakness",1,99,f);addStatus(chaseTarget,"fear",1,99,f);}
+                if(actor===chosen&&context.damage>0&&chaseTarget&&genericSkillRoll(f,0.45)){addStatus(chaseTarget,"weakness",1,99,f);addStatus(chaseTarget,"fear",1,99,f);}
             }
         }
         function executeGenericChase(f,target,context={}){
             if(!f||f.hp<=0||!canActivateSkill(f,isProbabilityBasedGenericSkill(f))||context.source!=="basic"||(context.depth||0)>8)return;
-            if(f.genericSkill==="魔法封鎖追擊修正版"&&target&&Math.random()<0.55){dealRaw(f,target,Math.max(0,f.mag)*15,"魔法追擊");if(target.hp>0)addStatus(target,"silence",1,99,f);}
-            if(f.genericSkill==="物理追擊修正版"&&target&&Math.random()<0.70)dealRaw(f,target,Math.max(0,f.phy)*15,"物理追擊");
-            if(f.genericSkill==="這就是屬於猴子的羈絆"&&target&&(context.damage||0)>0&&Math.random()<0.60){const total=alive(teamOf(f)).reduce((n,a)=>n+Math.max(0,a.phy),0);if(total>0)dealRaw(f,target,total*16,"這就是屬於猴子的羈絆");}
-            if(f.genericSkill==="虛弱物理追擊修正版"&&target&&Math.random()<0.55){dealRaw(f,target,Math.max(0,f.phy)*15,"虛弱物理追擊");if(target.hp>0)addStatus(target,"weakness",1,99,f);}
-            if(f.genericSkill==="追加攻擊修正版"&&Math.random()<0.80){const t=target&&target.hp>0?target:randomAlive(enemiesOf(f));if(t)performBasicAttack(f,t,true,1,true,(context.depth||0)+1);}
-            if(f.genericSkill==="Yes！Yes！Yes！！"&&!context.skipYesCombo&&(context.damage||0)>0&&target&&Math.random()<0.5){const followTarget=target.hp>0?target:randomAlive(enemiesOf(f));if(followTarget){logMsg("  ⚡ "+f.name+" 觸發【Yes！Yes！Yes！！】，發動1.5倍強化普攻！");performBasicAttack(f,followTarget,true,1.5,false,(context.depth||0)+1);}}
+            if(f.genericSkill==="魔法封鎖追擊修正版"&&target&&genericSkillRoll(f,0.55)){dealRaw(f,target,Math.max(0,f.mag)*15,"魔法追擊");if(target.hp>0)addStatus(target,"silence",1,99,f);}
+            if(f.genericSkill==="物理追擊修正版"&&target&&genericSkillRoll(f,0.70))dealRaw(f,target,Math.max(0,f.phy)*15,"物理追擊");
+            if(f.genericSkill==="這就是屬於猴子的羈絆"&&target&&(context.damage||0)>0&&genericSkillRoll(f,0.60)){const total=alive(teamOf(f)).reduce((n,a)=>n+Math.max(0,a.phy),0);if(total>0)dealRaw(f,target,total*16,"這就是屬於猴子的羈絆");}
+            if(f.genericSkill==="虛弱物理追擊修正版"&&target&&genericSkillRoll(f,0.55)){dealRaw(f,target,Math.max(0,f.phy)*15,"虛弱物理追擊");if(target.hp>0)addStatus(target,"weakness",1,99,f);}
+            if(f.genericSkill==="追加攻擊修正版"&&genericSkillRoll(f,0.80)){const t=target&&target.hp>0?target:randomAlive(enemiesOf(f));if(t)performBasicAttack(f,t,true,1,true,(context.depth||0)+1);}
+            if(f.genericSkill==="Yes！Yes！Yes！！"&&!context.skipYesCombo&&(context.damage||0)>0&&target&&genericSkillRoll(f,0.50)){const followTarget=target.hp>0?target:randomAlive(enemiesOf(f));if(followTarget){logMsg("  ⚡ "+f.name+" 觸發【Yes！Yes！Yes！！】，發動1.5倍強化普攻！");performBasicAttack(f,followTarget,true,1.5,false,(context.depth||0)+1);}}
         }
 
                 function executeGenericTurnSkill(f){
