@@ -1191,11 +1191,8 @@
                 }
             });
             if(!opts.skipRickTrigger){
-                const rick=attacker?.name==="Rick Astley"?attacker:(defender.name==="Rick Astley"?defender:null);
-                const rickTarget=rick?(rick===attacker?defender:attacker):null;
-                if(rick&&rickTarget&&rickTarget.team!==rick.team&&rickTarget.hp>0){
-                    dealRaw(rick,rickTarget,Math.max(0,Number(rick.mag)||0)*5,"Never gonna give you up・反制魔法傷害",{skipRickTrigger:true});
-                }
+                const promoters=[attacker,defender].filter((x,i,a)=>x&&x._rickPromoter&&a.indexOf(x)===i);
+                promoters.forEach(promoter=>{const rick=(promoter.team==="alpha"?battleState.alpha:battleState.beta).find(x=>x.hp>0&&x.name==="Rick Astley");const enemy=promoter===attacker?defender:attacker;if(rick&&enemy&&enemy.hp>0&&enemy.team!==rick.team)dealRaw(rick,enemy,Math.max(0,rick.mag)*15,"Never gonna give you up・瑞克搖反擊",{skipRickTrigger:true});});
             }
             triggerPassiveSkills("damaged",attacker,defender,{damage:appliedDmg,skipMorningCounter:!!opts.skipMorningCounter});
             if(attacker&&attacker.hp>0)triggerPassiveSkills("dealtDamage",attacker,defender,{damage:appliedDmg});
@@ -1316,23 +1313,10 @@
                 const order=battleState.fighters.filter(f=>f.hp>0).sort((a,b)=>b.spd-a.spd);
                 order.forEach(f=>{f.roundsInBattle=(f.roundsInBattle||0)+1;});
                 order.forEach(f=>{if(f.statuses.burn>0){const p=f._burnSourcePower||Math.max(f.phy,f.mag);dealRaw(null,f,Math.max(20,Math.floor(p*0.4)*Math.min(5,f.statuses.burn)),"焚燒傷害");}});
-                // 回合技改為角色真正輪到自己行動時才執行，不再在全場回合開始時集體觸發。
-                order.filter(f=>f.hp>0&&canActivateSkill(f,false)).forEach(f=>{
-                    const owner=f.replacedSkillSource||f.name;
-                    if(owner==="t王"){f.strongAttack=f.phy+f.mag+f.crown;const t=alive(enemiesOf(f)).find(e=>e.statuses.fear>0)||randomAlive(enemiesOf(f));if(t&&f.strongAttack>0){dealRaw(f,t,f.strongAttack*50,"強攻物理傷害");f.strongAttack=0;}}
-                    else if(owner==="t王"){f.strongAttack=f.phy+f.mag+f.crown;const t=alive(enemiesOf(f)).find(e=>e.statuses.fear>0)||randomAlive(enemiesOf(f));if(t&&f.strongAttack>0){dealRaw(f,t,f.strongAttack*50,"強攻物理傷害");f.strongAttack=0;}}
-                    else if(owner==="機率判定者修正版")executeProbabilitySkill(f);
-                    else if(owner==="Chance"){};
-                    else if(owner==="梁念容LV.999")executeUltimateAll(f);
-                    else if(owner==="陳米荻"){};
-                    else if(owner==="陳米荻"){};
-                });
-            }finally{
-                battleState.activeCharacterTurn=previousTurn;
-            }
+            }finally{battleState.activeCharacterTurn=previousTurn;}
         }
 
-                        function processMahjongActionDraws(f){if(!f||f.hp<=0||(f.replacedSkillSource||f.name)!=="國士無雙"||(f._guoshiOpeningTurns||0)>0)return;const target=randomAlive(enemiesOf(f));if(!target)return;if(Math.random()<0.25){dealRaw(f,target,target.maxHp*0.80,"十三面・胡牌",{trueDamage:true});logMsg("  🀄【十三面】胡牌！");}else{const amount=480+Math.max(0,f.mag)*40;heal(f,amount,"十三面・自摸");logMsg("  🀄【十三面】自摸，回復"+amount+"生命。");}}
+        function processMahjongActionDraws(f){if(!f||f.hp<=0||(f.replacedSkillSource||f.name)!=="國士無雙"||(f._guoshiOpeningTurns||0)>0)return;const target=randomAlive(enemiesOf(f));if(!target)return;if(Math.random()<0.25){dealRaw(f,target,target.maxHp*0.80,"十三面・胡牌",{trueDamage:true});logMsg("  🀄【十三面】胡牌！");}else{const amount=480+Math.max(0,f.mag)*40;heal(f,amount,"十三面・自摸");logMsg("  🀄【十三面】自摸，回復"+amount+"生命。");}}
 
         // 自帶主動技能的發動率；未觸發時改為普通攻擊。炎拳另須先有焚燒。
         function shouldTriggerIntrinsicActiveSkill(f, sourceName){
@@ -1721,6 +1705,7 @@
             if(sourceName==="機率判定者修正版")executeProbabilitySkill(f);
             if(sourceName==="t王"){f.strongAttack=f.phy+f.mag+f.crown;const t=alive(enemiesOf(f)).find(e=>e.statuses.fear>0)||randomAlive(enemiesOf(f));if(t&&f.strongAttack>0){dealRaw(f,t,f.strongAttack*50,"強攻物理傷害");f.strongAttack=0;}}
             if(sourceName==="真龍天子唐新民")executeTangXinminRoundSkill(f);
+            if(sourceName==="梁念容LV.999")executeUltimateAll(f);
             if(sourceName==="消波塊"&&!f.selfSacrificeUsed){f.selfSacrificeUsed=true;const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,f.hp*0.80,"裡面的人");enemiesOf(f).filter(e=>e.hp>0).forEach(e=>addStatus(e,"imprisoned",1,99,f));}defeatFighter(f,"裡面的人・自我犧牲",true);}
         }
 
