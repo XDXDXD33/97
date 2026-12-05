@@ -809,7 +809,7 @@
             ["phy","mag","def","spd"].forEach(stat=>{let value=fighter[stat];Object.defineProperty(fighter,stat,{enumerable:true,configurable:true,get(){return value;},set(next){const old=value;value=Number(next)||0;notifyTrackedStatChange(fighter,stat,old,value);}});});
             return fighter;
         }
-        function initializeSpecialFighterState(f){if(!f)return f;if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer")||hasSkillTrait(f,"damageControlImmunity"))f.statuses.taunt=999;if(f.name==="我是L"||f.genericSkill==="我是L"){f.pendingLethalImmune=true;f.usedLethalGuard=false;}if(f.name==="蚊子")f.dodgeRate=Math.min(1,(f.dodgeRate||0)+0.45);if(f.genericSkill==="大盾牌"){f.damageReduction=Math.min(0.75,(f.damageReduction||0)+0.15);f.def+=2;}return f;}
+        function initializeSpecialFighterState(f){if(!f)return f;if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer"))f.statuses.taunt=999;if(f.name==="我是L"||f.genericSkill==="我是L"){f.pendingLethalImmune=true;f.usedLethalGuard=false;}if(f.name==="蚊子")f.dodgeRate=Math.min(1,(f.dodgeRate||0)+0.45);if(f.genericSkill==="大盾牌"){f.damageReduction=Math.min(0.75,(f.damageReduction||0)+0.15);f.def+=2;}return f;}
         function createBabySummon(owner){return {id:owner.id+"_baby",name:"寶寶",displayName:"寶寶",team:owner.team,hp:100,maxHp:100,phy:25,mag:0,def:0,spd:100,role:"支援單位",isSummon:true,isBaby:true,ownerId:owner.id,genericSkill:"無額外通用技能",intrinsicSkill:"特殊普攻",intrinsicDesc:"物攻×10特殊普攻",lives:1,roundsInBattle:0,_deathResolved:false,_totalDamageDealt:0,_totalDamageTaken:0,statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0,speedDown:0}};}
         function processZeusReturns(){battleState.fighters.filter(f=>f._zeusReturnRound&&battleState.round>=f._zeusReturnRound).forEach(z=>{const from=z.team==="alpha"?battleState.alpha:battleState.beta,to=z._zeusOriginalTeam==="alpha"?battleState.alpha:battleState.beta;const i=from.indexOf(z);if(i>=0)from.splice(i,1);if(!to.includes(z))to.push(z);z.team=z._zeusOriginalTeam;delete z._zeusReturnRound;logMsg("  ⚡ 神雷霆兩回合期限結束，回歸原隊伍！");});}
         function triggerZeusTeamTransfer(winningTeam){const zeuses=alive(winningTeam==="alpha"?battleState.alpha:battleState.beta).filter(z=>z.name==="神雷霆aka宙斯"&&!z._zeusTransferUsed);zeuses.forEach(z=>{z._zeusTransferUsed=true;z.maxHp+=Math.max(0,z.mag)*100;z._zeusOriginalTeam=z.team;const to=z.team==="alpha"?battleState.beta:battleState.alpha,from=z.team==="alpha"?battleState.alpha:battleState.beta;const i=from.indexOf(z);if(i>=0)from.splice(i,1);z.team=z.team==="alpha"?"beta":"alpha";to.push(z);z._zeusReturnRound=(battleState.round||1)+2;logMsg("  ⚡【抽陀螺】擊倒觸發！神雷霆最大生命+"+(Math.max(0,z.mag)*100)+"，暫時加入敵方兩回合。");});}
@@ -1092,6 +1092,8 @@
         }
         function decrementStatusesForFighter(f,snapshot={}) {
             if(!f||f.hp<=0)return;
+            if(f._guoshiDRTurns>0){f._guoshiDRTurns--;if(f._guoshiDRTurns===0)f.damageReduction=Math.max(0,(f.damageReduction||0)-0.45);}
+            if(Array.isArray(f._timedDamageBuffs)&&f._timedDamageBuffs.length){f._timedDamageBuffs.forEach(b=>{b.turns--;if(b.turns<=0)f.damageBonus=Math.max(0,(f.damageBonus||0)-b.amount);});f._timedDamageBuffs=f._timedDamageBuffs.filter(b=>b.turns>0);}
             const previousSpeedBuffs=snapshot._timedSpeedBuffs||[];
             previousSpeedBuffs.forEach(buff=>{if((f._timedSpeedBuffs||[]).includes(buff)){buff.turns--;if(buff.turns<=0){f.spd=Math.max(0,f.spd-buff.amount);f._timedSpeedBuffs=f._timedSpeedBuffs.filter(x=>x!==buff);}}});
             ["imprisoned","fear","weakness","disarm","silence","taunt","shieldBreak","confidence","confusion","damageDown","damageUp","fatigue","speedDown"].forEach(k=>{
@@ -1203,10 +1205,7 @@
                 dealRaw(defender,attacker,spreadDamage,"蔓延反擊",{ignoreDefense:true,skipBambooSpread:true});
                 heal(defender,200,"蔓延");
             }
-            if(defender.hp<=0){
-                if(attacker&&attacker.team!==defender.team)triggerZeusTeamTransfer(attacker.team);
-                resolveFighterDefeat(defender,dmgType);
-            }
+            if(defender.hp<=0){const wasDefeated=resolveFighterDefeat(defender,dmgType);if(wasDefeated&&attacker&&attacker.team!==defender.team)triggerZeusTeamTransfer(attacker.team);}
             battleState.fighters.filter(x=>x.hp>0).forEach(checkAllIn);
             renderFighterCards();return finalDmg;
         }
@@ -1253,8 +1252,8 @@
                 holder.skillCounters.diamonds++;
                 logMsg("  ♦️ "+holder.name+" 因「"+eventLabel+"」受傷事件，方塊個人計數 "+holder.skillCounters.diamonds+"/13（本方資源池 "+pool.diamonds+"）。");
                 if(holder.skillCounters.diamonds>=13&&!holder.transformed){
-                    holder.transformed=true;holder.def*=2;addStatus(holder,"taunt",3,99,holder);
-                    logMsg("  ♦️ "+holder.name+" 集滿13張方塊，進入【Jack Form 騎士形態】！防禦2倍並強制嘲諷！");
+                    holder.transformed=true;holder.def*=2;alive(enemiesOf(holder)).sort(()=>Math.random()-0.5).slice(0,2).forEach(e=>addStatus(e,"taunt",1,99,holder));
+                    logMsg("  ♦️ "+holder.name+" 集滿13張方塊，進入【Jack Form】！防禦2倍，並嘲諷敵方隨機兩人！");
                 }
             });
             leangles.forEach(holder=>{
@@ -1312,6 +1311,7 @@
         function processStartOfRoundSkills(){
             const previousTurn=battleState.activeCharacterTurn||null;
             battleState.activeCharacterTurn={actorId:"round-start",reactionCounts:Object.create(null)};
+            processZeusReturns();
             try{
                 const order=battleState.fighters.filter(f=>f.hp>0).sort((a,b)=>b.spd-a.spd);
                 order.forEach(f=>{f.roundsInBattle=(f.roundsInBattle||0)+1;});
@@ -1322,10 +1322,10 @@
                     if(owner==="t王"){f.strongAttack=f.phy+f.mag+f.crown;const t=alive(enemiesOf(f)).find(e=>e.statuses.fear>0)||randomAlive(enemiesOf(f));if(t&&f.strongAttack>0){dealRaw(f,t,f.strongAttack*50,"強攻物理傷害");f.strongAttack=0;}}
                     else if(owner==="t王"){f.strongAttack=f.phy+f.mag+f.crown;const t=alive(enemiesOf(f)).find(e=>e.statuses.fear>0)||randomAlive(enemiesOf(f));if(t&&f.strongAttack>0){dealRaw(f,t,f.strongAttack*50,"強攻物理傷害");f.strongAttack=0;}}
                     else if(owner==="機率判定者修正版")executeProbabilitySkill(f);
-                    else if(owner==="Chance")executeChanceSkill(f);
+                    else if(owner==="Chance"){};
                     else if(owner==="梁念容LV.999")executeUltimateAll(f);
-                    else if(owner==="陳米荻"){const t=randomAlive(enemiesOf(f));if(t){const d=dealRaw(f,t,statPower(f,"mag")*1.5,"喵叫魔法傷害");heal(f,d*2,"詭異貓叫");}}
-                    else if(owner==="陳米荻"){const t=randomAlive(enemiesOf(f));if(t){const d=dealRaw(f,t,statPower(f,"mag")*1.5,"喵叫魔法傷害");heal(f,d*2,"詭異貓叫");}}
+                    else if(owner==="陳米荻"){};
+                    else if(owner==="陳米荻"){};
                 });
             }finally{
                 battleState.activeCharacterTurn=previousTurn;
@@ -1362,6 +1362,7 @@
             executeTurnSkill(f);
             if(f.hp<=0)return;
             const sourceName=f.replacedSkillSource||f.name;
+            if(f.isBaby){const t=randomAlive(enemiesOf(f));if(t){const d=dealRaw(f,t,Math.max(0,f.phy)*10,"寶寶特殊普攻");if(d>0){triggerPassiveSkills("afterAttack",f,t,{damage:d});doChaseSkills(f,t,{damage:d,source:"basic"});}}return;}
             if(canActivateSkill(f,false)&&sourceName==="超粗健身熊"&&Math.random()<0.60){const targets=alive(enemiesOf(f)).slice().sort(()=>Math.random()-0.5).slice(0,2);targets.forEach(t=>addStatus(t,"taunt",1,99,f));if(targets.length)logMsg("  🐻【練它！】發動，嘲諷"+targets.map(t=>t.name).join("、")+" 1回合。");}
             if(canActivateSkill(f,false)&&sourceName==="蛋白粉製造商"){const ally=randomAlive(teamOf(f).filter(a=>a.id!==f.id));if(ally){ally.phy+=1;ally.def+=1;logMsg("  🥤【孩子快長大】發動，"+ally.name+" 物理+1、防禦+1。");}}
             if(canActivateSkill(f,false)&&f.genericSkill==="電風扇"){f.damageBonus=(f.damageBonus||0)+0.07;f.spd+=1;logMsg("  🌀【電風扇】"+f.name+" 傷害永久+7%、速度+1。");}
@@ -1538,7 +1539,7 @@
                     f.transformed=false;f.tauntStacks=0;f.formName=null;
                     f.crown=0;f.strongAttack=0;f.damageTakenSinceL=0;f.pendingLethalImmune=false;f.usedLethalGuard=false;
                     f.lives=hasSkillTrait(f,"defenseShield")?10:(hasSkillTrait(f,"twoLivesPresident")?2:1);
-                    if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer")||hasSkillTrait(f,"damageControlImmunity"))f.statuses.taunt=999;
+                    if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer"))f.statuses.taunt=999;
                     f.skillReplaced=true;
                     defeatFighter(victim,"薩恩處死",true);
                     logMsg(`  <span class="text-rose-400">☠️ 薩恩處死 ${victim.name}，完全吸收其數值；【神罰「炎拳」】永久替換為【${victim.intrinsicSkill}】！</span>`);
@@ -1649,7 +1650,7 @@
             }
             if(owner==="劉偉建"&&target&&Math.random()<0.75){teamOf(f).filter(x=>x.hp>0).forEach(x=>x.hp=Math.max(1,x.hp-200));f.mag+=8;const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,Math.max(0,f.mag)*30,"超甲組的醋飯超難吃");addStatus(t,"taunt",2,99,f);}}
             if(hasSkillTrait(f,"garrenJackForm")&&Math.random()<0.70){
-                battleState.fighters.filter(x=>x.hp>0&&x.id!==f.id).forEach(u=>{dealRaw(f,u,statPower(f,"phy")*0.5*(u.team!==f.team?1.2:1),"Garren追擊");if(u.team!==f.team&&u.hp>0)addStatus(u,"confusion",1);});
+                battleState.fighters.filter(x=>x.hp>0&&x.id!==f.id).forEach(u=>{const isTarget=u.id===target?.id,scale=isTarget&&u.team!==f.team?1.2:1;dealRaw(f,u,Math.max(0,f.phy)*15*scale,"橘前輩！難道你背叛我們了嗎");if(isTarget&&u.team!==f.team&&u.hp>0&&Math.random()<0.70)addStatus(u,"confusion",1,99,f);});
             }
         }
 
