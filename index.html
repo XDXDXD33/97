@@ -1971,7 +1971,7 @@
             const killed=enemies.some(e=>e.hp<=0);f.damageBonus=oldBonus;
             if(killed){f.damageBonus=Math.min(5,oldBonus+0.30);f.hp=Math.max(1,f.hp);logMsg("  🏆【ALL IN】成功擊倒敵人！永久造成傷害+30%。");return true;}
             f.hp=0;logMsg("  💥【ALL IN】未能擊倒敵人，自身生命歸零！");
-            if(options.fromLethal)resolveFighterDefeat(f,"ALL IN未能擊倒敵人");else defeatFighter(f,"ALL IN未能擊倒敵人",true);
+            resolveFighterDefeat(f,"ALL IN未能擊倒敵人");
             return false;
         }
         function isGameOver() {
