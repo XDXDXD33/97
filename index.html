@@ -1001,7 +1001,7 @@
             if(hasSkillTrait(target,"damageControlImmunity")&&canActivateSkill(target,true)&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown","speedDown"].includes(key)&&Math.random()<Math.min(1,0.45+(Number(target.skillRateBonus)||0))){logMsg(`  <span class="text-emerald-400">🛡️ ${target.name} 無視了【${key}】效果！</span>`);return false;}
             const before=target.statuses[key]||0;const effectiveMax=key==="burn"?5:max;target.statuses[key]=Math.min(effectiveMax,before+turns);const applied=target.statuses[key]>before;
             if(key==="taunt"&&source){target._tauntSourceId=source.id;target._tauntSourceTeam=source.team;}
-            if(applied&&key==="taunt"&&source){(battleState.fighters||[]).filter(x=>x.hp>0&&x.team===source.team&&x.name==="青鳥").forEach(bird=>{bird.taiwanValueStacks=(bird.taiwanValueStacks||0)+1;logMsg("  🐦【台灣價值】"+bird.name+"獲得一層，累積"+bird.taiwanValueStacks+"層。");});}
+            if(key==="taunt"&&source){(battleState.fighters||[]).filter(x=>x.hp>0&&x.team===source.team&&x.name==="青鳥").forEach(bird=>{bird.taiwanValueStacks=(bird.taiwanValueStacks||0)+1;logMsg("  🐦【台灣價值】"+bird.name+"獲得一層，累積"+bird.taiwanValueStacks+"層。");});}
             if(applied&&key==="burn"&&source)target._burnSourcePower=Math.max(target._burnSourcePower||0,Math.max(Number(source.phy)||0,Number(source.mag)||0)*50);
             if(applied&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown","speedDown"].includes(key)){
                 triggerPassiveSkills("debuff",source,target,{status:key});
@@ -1141,7 +1141,7 @@
         function resolvePendingTeamHeal(teamKey,state){const team=teamKey==="alpha"?state.alpha:state.beta;const owner=team.find(a=>a.hp>0&&a.genericSkill==="你別死啊！"&&a._teamHealPending);if(!owner||!team.some(a=>a.hp>0&&a.hp<a.maxHp*0.5))return false;owner._teamHealPending=false;logMsg("  💚【你別死啊！】待命條件達成，全隊恢復45%最大生命值！");team.filter(a=>a.hp>0).forEach(a=>heal(a,a.maxHp*0.45,"你別死啊！"));return true;}
         function applyDamage(attacker,defender,rawDmg,dmgType,battleState,opts={}){
             if(!defender||defender.hp<=0||!(rawDmg>0))return 0;
-            if(defender.name==="蔣萬安"&&defender.permanentStatuses?.includes("你的市長")){const gained=(1+Math.floor(Math.random()*7))*5;defender.votes=(defender.votes||0)+gained;logMsg("  🗳️【你的市長】觸發！蔣萬安獲得 "+gained+" 張選票，目前 "+defender.votes+" 張。");}
+            if(attacker&&attacker.team!==defender.team&&defender.name==="蔣萬安"&&defender.permanentStatuses?.includes("你的市長")){const gained=(1+Math.floor(Math.random()*7))*5;defender.votes=(defender.votes||0)+gained;logMsg("  🗳️【你的市長】觸發！蔣萬安獲得 "+gained+" 張選票，目前 "+defender.votes+" 張。");}
             // 萊爾校長：隊友受擊時有25%機率完全免傷並清除該隊友全部負面狀態。
             const protector= (defender.team==="alpha"?battleState.alpha:battleState.beta).find(f=>f.hp>0&&f.name==="萊爾校長");
             if(protector&&canActivateSkill(protector,true)&&Math.random()<Math.min(1,0.25+(Number(protector.skillRateBonus)||0))){
