@@ -1054,7 +1054,7 @@
                 // target was already resolved by getValidTarget; no extra reroll needed.
             }
             let base = Math.max(100, Math.max(f.phy, f.mag) * 50);
-            if(f.isSummon)base=Math.min(2000,base);
+            if(f.isSummon&&!f.isBaby)base=Math.min(2000,base);
             const owner=f.replacedSkillSource||f.name;
             // t3 的擲骰是必定觸發、結果隨機的被動：疲勞限制它，技窮不限制它。
             if(owner==="t3"){
@@ -1071,7 +1071,7 @@
             }
             base=Math.floor(base*Math.max(1,Number(damageMultiplier)||1));
             const type = f.phy >= f.mag ? "物理傷害" : "魔法傷害";
-            const dmg = dealRaw(f, target, base, type, f.isSummon?{maxDamage:2000}:{});
+            const dmg = dealRaw(f, target, base, type, f.isSummon&&!f.isBaby?{maxDamage:2000}:{});
             triggerPassiveSkills("afterAttack", f, target, {damage:dmg});
             if (allowChase) doChaseSkills(f, target, {damage:dmg,source:"basic",skipYesCombo:!allowYesCombo,depth:chaseDepth});
             return dmg;
@@ -1324,22 +1324,16 @@
                 const order=battleState.fighters.filter(f=>f.hp>0).sort((a,b)=>b.spd-a.spd);
                 order.forEach(f=>{f.roundsInBattle=(f.roundsInBattle||0)+1;});
                 order.forEach(f=>{if(f.statuses.burn>0){const p=f._burnSourcePower||Math.max(f.phy,f.mag);dealRaw(null,f,Math.max(20,Math.floor(p*0.4)*Math.min(5,f.statuses.burn)),"焚燒傷害");}});
-                order.filter(f=>f.hp>0).forEach(f=>executeTurnSkill(f));
+                // 回合技改為角色真正輪到自己行動時才執行，不再在全場回合開始時集體觸發。
                 order.filter(f=>f.hp>0&&canActivateSkill(f,false)).forEach(f=>{
                     const owner=f.replacedSkillSource||f.name;
-                    if(owner==="高風險攤販修正版"){if(Math.random()<0.2)addStatus(f,"imprisoned",2,99,f);else{const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,statPower(f,"mag"),"魔法傷害");addStatus(t,"weakness",1,99,f);}}}
-                    else if(owner==="隨機風險角色修正版"){const r=Math.random();if(r<0.2)defeatFighter(f,"隨機風險判定退場",true);else if(r<0.5)addStatus(f,"imprisoned",1,99,f);else addStatus(f,"confidence",1,99,f);}
+                    if(owner==="t王"){f.strongAttack=f.phy+f.mag+f.crown;const t=alive(enemiesOf(f)).find(e=>e.statuses.fear>0)||randomAlive(enemiesOf(f));if(t&&f.strongAttack>0){dealRaw(f,t,f.strongAttack*50,"強攻物理傷害");f.strongAttack=0;}}
                     else if(owner==="t王"){f.strongAttack=f.phy+f.mag+f.crown;const t=alive(enemiesOf(f)).find(e=>e.statuses.fear>0)||randomAlive(enemiesOf(f));if(t&&f.strongAttack>0){dealRaw(f,t,f.strongAttack*50,"強攻物理傷害");f.strongAttack=0;}}
                     else if(owner==="機率判定者修正版")executeProbabilitySkill(f);
                     else if(owner==="Chance")executeChanceSkill(f);
                     else if(owner==="梁念容LV.999")executeUltimateAll(f);
                     else if(owner==="陳米荻"){const t=randomAlive(enemiesOf(f));if(t){const d=dealRaw(f,t,statPower(f,"mag")*1.5,"喵叫魔法傷害");heal(f,d*2,"詭異貓叫");}}
-                    else if(owner==="空中支援單位修正版"){
-                        const targets=alive(battleState.fighters).filter(t=>t.id!==f.id);
-                        for(let i=targets.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[targets[i],targets[j]]=[targets[j],targets[i]];}
-                        targets.slice(0,3).forEach(t=>{logMsg("  🚁 空中支援選定目標："+f.name+" → "+t.name+"。");if(Math.random()<0.8)defeatFighter(t,"空中支援直接擊倒",true);else{addStatus(t,"disarm",1,99,f);addStatus(t,"imprisoned",1,99,f);}});
-                    }
-                    else if(owner==="召喚支援者修正版"&&!f._babySummoned){f._babySummoned=true;const baby={id:f.id+"_baby",name:"寶寶",displayName:"寶寶",team:f.team,hp:100,maxHp:100,phy:14,mag:0,def:0,spd:14,role:"召喚物",isSummon:true,statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0,speedDown:0},genericSkill:"無額外通用技能",intrinsicSkill:"寶寶恐懼衝擊修正版",lives:1,roundsInBattle:0,_deathResolved:false,_damageDealt:0};f.baby=baby;teamOf(f).push(baby);battleState.fighters.push(baby);const t=randomAlive(enemiesOf(f));if(t){dealRaw(baby,t,100,"寶寶攻擊");addStatus(t,"fear",1,99,baby);}}
+                    else if(owner==="陳米荻"){const t=randomAlive(enemiesOf(f));if(t){const d=dealRaw(f,t,statPower(f,"mag")*1.5,"喵叫魔法傷害");heal(f,d*2,"詭異貓叫");}}
                 });
             }finally{
                 battleState.activeCharacterTurn=previousTurn;
@@ -1358,9 +1352,9 @@
 
         // 自帶主動技能的發動率；未觸發時改為普通攻擊。炎拳另須先有焚燒。
         function shouldTriggerIntrinsicActiveSkill(f, sourceName){
-            const rates={"重裝穿透單位修正版":0.45,"破盾重擊者修正版":0.55,"薩恩":0.40,"雙層嘲諷戰士修正版":0.60,"柯文哲":0.45,"黃宏成台灣阿成世界偉人財神總統":0.60,"胡萬":0.55,"補習班老師":0.65,"三點半睡六點起床的學測生":0.50,"林智堅":0.70,"某大咖冠軍寶可夢訓練家":0.65};
+            const rates={"天安門好夥伴":0.45,"酒醉老爹":0.55,"青鳥":0.55,"柯文哲":0.45,"黃宏成台灣阿成世界偉人財神總統":0.60,"奶媽":0.80,"超級大胖":0.50,"薩恩":0.40,"胡萬":0.55,"補習班老師":0.65,"三點半睡六點起床的學測生":0.50,"林智堅":0.70,"某大咖冠軍寶可夢訓練家":0.65};
             const bonus=Math.max(0,Number(f?.skillRateBonus)||0);
-            if(sourceName==="炎拳")return (f.statuses.burn||0)>0&&Math.random()<Math.min(1,0.65+bonus);
+            if(sourceName==="炎拳")return false;
             return Object.prototype.hasOwnProperty.call(rates,sourceName)?Math.random()<Math.min(1,rates[sourceName]+bonus):true;
         }
 
@@ -1383,6 +1377,8 @@
             if(f.genericSkill==="修補")heal(f,(f.mag+f.def)*10,"修補");
             if(f.hp<=0)return;
             if((f.statuses.imprisoned||0)>0){logMsg("  🔒 "+f.name+" 處於【監禁】，本回合普攻及所有技能均被封鎖！");return;}
+            executeTurnSkill(f);
+            if(f.hp<=0)return;
             const sourceName=f.replacedSkillSource||f.name;
             if(canActivateSkill(f,false)&&sourceName==="超粗健身熊"&&Math.random()<0.60){const targets=alive(enemiesOf(f)).slice().sort(()=>Math.random()-0.5).slice(0,2);targets.forEach(t=>addStatus(t,"taunt",1,99,f));if(targets.length)logMsg("  🐻【練它！】發動，嘲諷"+targets.map(t=>t.name).join("、")+" 1回合。");}
             if(canActivateSkill(f,false)&&sourceName==="蛋白粉製造商"){const ally=randomAlive(teamOf(f).filter(a=>a.id!==f.id));if(ally){ally.phy+=1;ally.def+=1;logMsg("  🥤【孩子快長大】發動，"+ally.name+" 物理+1、防禦+1。");}}
@@ -1711,7 +1707,7 @@
         function executeIntrinsicChase(f,target,context={}){
             if(!f||f.hp<=0)return;
             const owner=f.replacedSkillSource||f.name;
-            const probabilityBased=hasSkillTrait(f,"garrenJackForm")||["黑手","劉偉建","陳守琦"].includes(owner);
+            const probabilityBased=hasSkillTrait(f,"garrenJackForm")||["黑手","劉偉建","陳守琦","假面騎士Garren"].includes(owner);
             if(!canActivateSkill(f,probabilityBased)||!["basic","loop"].includes(context.source))return;
             if(owner==="黑手"&&target&&Math.random()<0.3)dealRaw(f,target,Math.max(100,Math.max(f.phy,f.mag)*50)*3,"黑閃");
             if(owner==="陳守琦"&&Math.random()<0.25){
