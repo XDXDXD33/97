@@ -1361,7 +1361,7 @@
             if((f.statuses.imprisoned||0)>0){logMsg("  🔒 "+f.name+" 處於【監禁】，本回合普攻及所有技能均被封鎖！");return;}
             const sourceName=f.replacedSkillSource||f.name;
             if(canActivateSkill(f,false)&&sourceName==="超粗健身熊"&&Math.random()<0.60){const targets=alive(enemiesOf(f)).slice().sort(()=>Math.random()-0.5).slice(0,2);targets.forEach(t=>addStatus(t,"taunt",1,99,f));if(targets.length)logMsg("  🐻【練它！】發動，嘲諷"+targets.map(t=>t.name).join("、")+" 1回合。");}
-            if(canActivateSkill(f,false)&&sourceName==="蛋白粉製造商"){const ally=randomAlive(teamOf(f));if(ally){ally.phy+=1;ally.def+=1;logMsg("  🥤【孩子快長大】發動，"+ally.name+" 物理+1、防禦+1。");}}
+            if(canActivateSkill(f,false)&&sourceName==="蛋白粉製造商"){const ally=randomAlive(teamOf(f).filter(a=>a.id!==f.id));if(ally){ally.phy+=1;ally.def+=1;logMsg("  🥤【孩子快長大】發動，"+ally.name+" 物理+1、防禦+1。");}}
             if(canActivateSkill(f,false)&&f.genericSkill==="電風扇"){f.damageBonus=(f.damageBonus||0)+0.07;f.spd+=1;logMsg("  🌀【電風扇】"+f.name+" 傷害永久+7%、速度+1。");}
             // 高職+9的煙霧是全場地效果：每名敵方角色輪到自己行動時各自受一次真實傷害。
             const enemyHighNine=(f.team==="alpha"?battleState.beta:battleState.alpha).find(x=>x.hp>0&&x.name==="高職+9");
@@ -1867,7 +1867,7 @@
             if(f.genericSkill==="虛弱物理追擊修正版"&&target){dealRaw(f,target,Math.max(0,f.phy)*15,"追擊傷害");if(target.hp>0)addStatus(target,"weakness",1,99,f);}
             if(f.genericSkill==="追加攻擊修正版"&&Math.random()<0.60){const t=target&&target.hp>0?target:randomAlive(enemiesOf(f));if(t)performBasicAttack(f,t,false);}
             if(f.genericSkill==="噴水")teamOf(f).forEach(a=>{a.statuses.burn=0;a._burnSourcePower=0;});
-            if(f.genericSkill==="Yes！Yes！Yes！！"&&context.source==="basic"&&!context.skipYesCombo&&target&&Math.random()<0.5){const followTarget=target.hp>0?target:randomAlive(enemiesOf(f));if(followTarget){logMsg("  ⚡ "+f.name+" 觸發【Yes！Yes！Yes！！】，發動1.5倍強化普攻！");performBasicAttack(f,followTarget,true,1.5,false);}}
+            if(f.genericSkill==="Yes！Yes！Yes！！"&&context.source==="basic"&&!context.skipYesCombo&&(context.damage||0)>0&&target&&Math.random()<0.5){const followTarget=target.hp>0?target:randomAlive(enemiesOf(f));if(followTarget){logMsg("  ⚡ "+f.name+" 觸發【Yes！Yes！Yes！！】，發動1.5倍強化普攻！");performBasicAttack(f,followTarget,true,1.5,false);}}
         }
 
                 function executeGenericTurnSkill(f){
