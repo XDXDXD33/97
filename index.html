@@ -1154,6 +1154,7 @@
         function applyDamage(attacker,defender,rawDmg,dmgType,battleState,opts={}){
             if(!defender||defender.hp<=0||!(rawDmg>0))return 0;
             if(attacker&&attacker.team!==defender.team&&defender.name==="蔣萬安"&&defender.permanentStatuses?.includes("你的市長")){const gained=(1+Math.floor(Math.random()*7))*5;defender.votes=(defender.votes||0)+gained;logMsg("  🗳️【你的市長】觸發！蔣萬安獲得 "+gained+" 張選票，目前 "+defender.votes+" 張。");}
+            if(!opts.skipRickTrigger){const promoters=[attacker,defender].filter((x,i,a)=>x&&x._rickPromoter&&a.indexOf(x)===i);promoters.forEach(promoter=>{const rick=(promoter.team==="alpha"?battleState.alpha:battleState.beta).find(x=>x.hp>0&&x.name==="Rick Astley");const enemy=promoter===attacker?defender:attacker;if(rick&&enemy&&enemy.hp>0&&enemy.team!==rick.team)dealRaw(rick,enemy,Math.max(0,rick.mag)*15,"Never gonna give you up・瑞克搖反擊",{skipRickTrigger:true});});if(defender.hp<=0)return 0;}
             // 萊爾校長：隊友受擊時有25%機率完全免傷並清除該隊友全部負面狀態。
             const protector= (defender.team==="alpha"?battleState.alpha:battleState.beta).find(f=>f.hp>0&&f.name==="萊爾校長");
             if(protector&&canActivateSkill(protector,true)&&Math.random()<Math.min(1,0.25+(Number(protector.skillRateBonus)||0))){
@@ -1209,10 +1210,6 @@
                     if(shen){const gained=(2+Math.floor(Math.random()*6))*5;shen.votes=(shen.votes||0)+gained;logMsg("  🌊【滴能兒】觸發！沈伯洋獲得 "+gained+" 張選票，目前 "+shen.votes+" 張。");}
                 }
             });
-            if(!opts.skipRickTrigger){
-                const promoters=[attacker,defender].filter((x,i,a)=>x&&x._rickPromoter&&a.indexOf(x)===i);
-                promoters.forEach(promoter=>{const rick=(promoter.team==="alpha"?battleState.alpha:battleState.beta).find(x=>x.hp>0&&x.name==="Rick Astley");const enemy=promoter===attacker?defender:attacker;if(rick&&enemy&&enemy.hp>0&&enemy.team!==rick.team)dealRaw(rick,enemy,Math.max(0,rick.mag)*15,"Never gonna give you up・瑞克搖反擊",{skipRickTrigger:true});});
-            }
             triggerPassiveSkills("damaged",attacker,defender,{damage:appliedDmg,skipMorningCounter:!!opts.skipMorningCounter});
             if(attacker&&attacker.hp>0)triggerPassiveSkills("dealtDamage",attacker,defender,{damage:appliedDmg});
             checkKamenRiderCounters(defender,battleState,attacker);resolvePendingTeamHeal(defender.team,battleState);
