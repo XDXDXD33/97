@@ -809,7 +809,10 @@
             ["phy","mag","def","spd"].forEach(stat=>{let value=fighter[stat];Object.defineProperty(fighter,stat,{enumerable:true,configurable:true,get(){return value;},set(next){const old=value;value=Number(next)||0;notifyTrackedStatChange(fighter,stat,old,value);}});});
             return fighter;
         }
-        function initializeSpecialFighterState(f){if(!f)return f;if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer")||hasSkillTrait(f,"damageControlImmunity"))f.statuses.taunt=999;if(f.name==="我是L"||f.genericSkill==="我是L"){f.pendingLethalImmune=true;f.usedLethalGuard=false;}if(f.name==="蚊子")f.dodgeRate=Math.min(1,(f.dodgeRate||0)+0.45);if(f.genericSkill==="大盾牌"){f.damageReduction=Math.min(0.9,(f.damageReduction||0)+0.15);f.def+=2;}return f;}
+        function initializeSpecialFighterState(f){if(!f)return f;if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer")||hasSkillTrait(f,"damageControlImmunity"))f.statuses.taunt=999;if(f.name==="我是L"||f.genericSkill==="我是L"){f.pendingLethalImmune=true;f.usedLethalGuard=false;}if(f.name==="蚊子")f.dodgeRate=Math.min(1,(f.dodgeRate||0)+0.45);if(f.genericSkill==="大盾牌"){f.damageReduction=Math.min(0.75,(f.damageReduction||0)+0.15);f.def+=2;}return f;}
+        function createBabySummon(owner){return {id:owner.id+"_baby",name:"寶寶",displayName:"寶寶",team:owner.team,hp:100,maxHp:100,phy:25,mag:0,def:0,spd:100,role:"支援單位",isSummon:true,isBaby:true,ownerId:owner.id,genericSkill:"無額外通用技能",intrinsicSkill:"特殊普攻",intrinsicDesc:"物攻×10特殊普攻",lives:1,roundsInBattle:0,_deathResolved:false,_totalDamageDealt:0,_totalDamageTaken:0,statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0,speedDown:0}};}
+        function processZeusReturns(){battleState.fighters.filter(f=>f._zeusReturnRound&&battleState.round>=f._zeusReturnRound).forEach(z=>{const from=z.team==="alpha"?battleState.alpha:battleState.beta,to=z._zeusOriginalTeam==="alpha"?battleState.alpha:battleState.beta;const i=from.indexOf(z);if(i>=0)from.splice(i,1);if(!to.includes(z))to.push(z);z.team=z._zeusOriginalTeam;delete z._zeusReturnRound;logMsg("  ⚡ 神雷霆兩回合期限結束，回歸原隊伍！");});}
+        function triggerZeusTeamTransfer(winningTeam){const zeuses=alive(winningTeam==="alpha"?battleState.alpha:battleState.beta).filter(z=>z.name==="神雷霆aka宙斯"&&!z._zeusTransferUsed);zeuses.forEach(z=>{z._zeusTransferUsed=true;z.maxHp+=Math.max(0,z.mag)*100;z._zeusOriginalTeam=z.team;const to=z.team==="alpha"?battleState.beta:battleState.alpha,from=z.team==="alpha"?battleState.alpha:battleState.beta;const i=from.indexOf(z);if(i>=0)from.splice(i,1);z.team=z.team==="alpha"?"beta":"alpha";to.push(z);z._zeusReturnRound=(battleState.round||1)+2;logMsg("  ⚡【抽陀螺】擊倒觸發！神雷霆最大生命+"+(Math.max(0,z.mag)*100)+"，暫時加入敵方兩回合。");});}
         function restartBattle() {
             if (timerId) clearInterval(timerId);
 
@@ -838,15 +841,17 @@
                 if (bObj) battleState.beta.push(initializeSpecialFighterState(createFighter(bObj, bSkill, 'beta', `b_${i}`)));
             }
 
-            battleState.fighters = [...battleState.alpha, ...battleState.beta];
-            // 開局永久狀態：蔣萬安的「你的市長」，以及沈伯洋發起的「滴能兒」洋流。
+            battleState.fighters=[...battleState.alpha,...battleState.beta];
+            // 開局技能與永久狀態。
             battleState.fighters.filter(f=>f.name==="蔣萬安").forEach(f=>f.permanentStatuses.push("你的市長"));
+            battleState.fighters.filter(f=>f.name==="沈伯洋").forEach(f=>{f.permanentStatuses.push("滴能兒");f.dingNier=true;const ally=randomAlive(teamOf(f).filter(a=>a.id!==f.id));if(ally){ally.permanentStatuses.push("滴能兒");ally.dingNier=true;logMsg("  🌊 "+ally.name+" 永久獲得【滴能兒】。");}});
+            battleState.fighters.filter(f=>f.name==="Rick Astley").forEach(f=>{f._rickPromoter=true;f.permanentStatuses.push("瑞克搖推廣者");const ally=randomAlive(teamOf(f).filter(a=>a.id!==f.id));if(ally){ally._rickPromoter=true;ally.permanentStatuses.push("瑞克搖推廣者");logMsg("  🎵 "+ally.name+" 獲得【瑞克搖推廣者】。");}});
+            battleState.fighters.filter(f=>f.name==="Chance").forEach(f=>teamOf(f).filter(a=>a.hp>0).forEach(a=>{a.damageBonus=Math.min(5,(a.damageBonus||0)+0.10);a.damageReduction=Math.min(0.75,(a.damageReduction||0)+0.10);a.skillRateBonus=(a.skillRateBonus||0)+0.15;}));
+            battleState.fighters.filter(f=>f.name==="國士無雙").forEach(f=>{f.statuses.imprisoned=4;f.damageReduction=Math.min(0.75,(f.damageReduction||0)+0.45);f._guoshiDRTurns=4;});
+            battleState.fighters.filter(f=>f.name==="露娜").forEach(f=>enemiesOf(f).forEach(e=>addStatus(e,"taunt",999,999,f)));
+            battleState.fighters.filter(f=>f.name==="高職廁所召喚師").forEach(f=>{if(!f._babySummoned){f._babySummoned=true;const baby=createBabySummon(f);f.baby=baby;teamOf(f).push(baby);battleState.fighters.push(baby);enemiesOf(f).filter(e=>e.hp>0).forEach(e=>addStatus(e,"fear",2,99,f));logMsg("  👶【天崩開局寶寶】召喚寶寶加入戰場，敵方全體恐懼2回合！");}});
+            // 開局永久狀態：蔣萬安的「你的市長」，以及沈伯洋發起的「滴能兒」洋流。
             if(battleState.fighters.some(f=>f.name==="高職+9"))logMsg("  🚬 高職+9開局抽菸！戰場進入煙霧瀰漫狀態。");
-            battleState.fighters.filter(f=>f.name==="沈伯洋").forEach(f=>{
-                f.permanentStatuses.push("滴能兒");f.dingNier=true;
-                const ally=randomAlive(teamOf(f).filter(a=>a.id!==f.id));
-                if(ally){ally.permanentStatuses ||= [];ally.permanentStatuses.push("滴能兒");ally.dingNier=true;logMsg("  🌊 沈伯洋發起【洋流】！"+ally.name+" 永久獲得【滴能兒】狀態。");}
-            });
 
             // Show Rider Counter Panel if any Kamen Rider is present
             const hasRider = battleState.fighters.some(f => ["chaliceHearts","bladeKingForm","garrenJackForm","leangleCompleteSeal"].some(t=>hasSkillTrait(f,t)));
@@ -1180,7 +1185,7 @@
             [attacker,defender].filter((x,i,a)=>x&&x.dingNier&&a.indexOf(x)===i).forEach(x=>{
                 if(Math.random()<0.2){
                     const shen=(x.team==="alpha"?battleState.alpha:battleState.beta).find(p=>p.hp>0&&p.name==="沈伯洋");
-                    if(shen){const gained=(1+Math.floor(Math.random()*7))*5;shen.votes=(shen.votes||0)+gained;logMsg("  🌊【滴能兒】觸發！沈伯洋獲得 "+gained+" 張選票，目前 "+shen.votes+" 張。");}
+                    if(shen){const gained=(2+Math.floor(Math.random()*6))*5;shen.votes=(shen.votes||0)+gained;logMsg("  🌊【滴能兒】觸發！沈伯洋獲得 "+gained+" 張選票，目前 "+shen.votes+" 張。");}
                 }
             });
             if(!opts.skipRickTrigger){
@@ -1199,11 +1204,7 @@
                 heal(defender,200,"蔓延");
             }
             if(defender.hp<=0){
-                if(attacker&&attacker.team!==defender.team&&!defender._zeusHpBonusApplied){
-                    defender._zeusHpBonusApplied=true;
-                    const zeuses=alive(attacker.team==="alpha"?battleState.alpha:battleState.beta).filter(a=>a.name==="神雷霆aka宙斯");
-                    zeuses.forEach(z=>{const bonus=Math.max(0,z.mag)*100;z.maxHp+=bonus;logMsg("  ⚡ 神雷霆擊倒敵方！最大生命值+"+bonus+"，目前 "+z.maxHp+"。");});
-                }
+                if(attacker&&attacker.team!==defender.team)triggerZeusTeamTransfer(attacker.team);
                 resolveFighterDefeat(defender,dmgType);
             }
             battleState.fighters.filter(x=>x.hp>0).forEach(checkAllIn);
