@@ -853,12 +853,12 @@
 
             battleState.fighters=[...battleState.alpha,...battleState.beta];
             // 開局技能與永久狀態。
+            battleState.fighters.filter(f=>f.name==="高職廁所召喚師").forEach(f=>{if(!f._babySummoned){f._babySummoned=true;const baby=createBabySummon(f);f.baby=baby;teamOf(f).push(baby);battleState.fighters.push(baby);enemiesOf(f).filter(e=>e.hp>0).forEach(e=>addStatus(e,"fear",2,99,f));logMsg("  👶【天崩開局寶寶】召喚寶寶加入戰場，敵方全體恐懼2回合！");}});
             battleState.fighters.filter(f=>f.name==="蔣萬安").forEach(f=>f.permanentStatuses.push("你的市長"));
             battleState.fighters.filter(f=>f.name==="沈伯洋").forEach(f=>{f.permanentStatuses.push("滴能兒");f.dingNier=true;const ally=randomAlive(teamOf(f).filter(a=>a.id!==f.id));if(ally){ally.permanentStatuses.push("滴能兒");ally.dingNier=true;logMsg("  🌊 "+ally.name+" 永久獲得【滴能兒】。");}});
             battleState.fighters.filter(f=>f.name==="Rick Astley").forEach(f=>{f._rickPromoter=true;f.permanentStatuses.push("瑞克搖推廣者");const ally=randomAlive(teamOf(f).filter(a=>a.id!==f.id));if(ally){ally._rickPromoter=true;ally.permanentStatuses.push("瑞克搖推廣者");logMsg("  🎵 "+ally.name+" 獲得【瑞克搖推廣者】。");}});
             battleState.fighters.filter(f=>f.name==="國士無雙").forEach(f=>{f.statuses.imprisoned=4;f.damageReduction=Math.min(0.75,(f.damageReduction||0)+0.45);f._guoshiDRTurns=4;});
             battleState.fighters.filter(f=>f.name==="露娜").forEach(f=>enemiesOf(f).forEach(e=>addStatus(e,"taunt",999,999,f)));
-            battleState.fighters.filter(f=>f.name==="高職廁所召喚師").forEach(f=>{if(!f._babySummoned){f._babySummoned=true;const baby=createBabySummon(f);f.baby=baby;teamOf(f).push(baby);battleState.fighters.push(baby);enemiesOf(f).filter(e=>e.hp>0).forEach(e=>addStatus(e,"fear",2,99,f));logMsg("  👶【天崩開局寶寶】召喚寶寶加入戰場，敵方全體恐懼2回合！");}});
             battleState.fighters.filter(f=>f.name==="Chance").forEach(f=>teamOf(f).filter(a=>a.hp>0).forEach(a=>{a.damageBonus=Math.min(5,(a.damageBonus||0)+0.10);a.damageReduction=Math.min(0.75,(a.damageReduction||0)+0.10);a.skillRateBonus=(a.skillRateBonus||0)+0.15;}));
             // 開局永久狀態：蔣萬安的「你的市長」，以及沈伯洋發起的「滴能兒」洋流。
             if(battleState.fighters.some(f=>f.name==="高職+9"))logMsg("  🚬 高職+9開局抽菸！戰場進入煙霧瀰漫狀態。");
