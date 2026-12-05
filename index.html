@@ -998,7 +998,9 @@
         }
         function addStatus(target,key,turns=1,max=99,source=null){
             if(!target||target.hp<=0||!(key in target.statuses))return false;
-            if(hasSkillTrait(target,"damageControlImmunity")&&canActivateSkill(target,true)&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown","speedDown"].includes(key)&&Math.random()<Math.min(1,0.45+(Number(target.skillRateBonus)||0))){logMsg(`  <span class="text-emerald-400">🛡️ ${target.name} 無視了【${key}】效果！</span>`);return false;}
+            const controlKeys=["imprisoned","fear","disarm","silence","taunt","confusion","fatigue"];
+            if(controlKeys.includes(key)&&target._controlImmuneTurnId&&target._controlImmuneTurnId===battleState.activeCharacterTurn?.actorId)return false;
+            if(hasSkillTrait(target,"damageControlImmunity")&&canActivateSkill(target,true)&&controlKeys.includes(key)&&Math.random()<Math.min(1,0.45+(Number(target.skillRateBonus)||0))){logMsg(`  <span class="text-emerald-400">🛡️ ${target.name} 無視了【${key}】效果！</span>`);return false;}
             const before=target.statuses[key]||0;const effectiveMax=key==="burn"?5:max;target.statuses[key]=Math.min(effectiveMax,before+turns);const applied=target.statuses[key]>before;
             if(key==="taunt"&&source){target._tauntSourceId=source.id;target._tauntSourceTeam=source.team;}
             if(key==="taunt"&&source){(battleState.fighters||[]).filter(x=>x.hp>0&&x.team===source.team&&x.name==="青鳥").forEach(bird=>{bird.taiwanValueStacks=(bird.taiwanValueStacks||0)+1;logMsg("  🐦【台灣價值】"+bird.name+"獲得一層，累積"+bird.taiwanValueStacks+"層。");});}
@@ -1153,7 +1155,7 @@
                 renderFighterCards();return 0;
             }
             if(hasSkillTrait(defender,"kobeDamageImmunity")&&canActivateSkill(defender,true)&&Math.random()<0.5)return 0;
-            if(hasSkillTrait(defender,"damageControlImmunity")&&canActivateSkill(defender,true)&&Math.random()<Math.min(1,0.45+(Number(defender.skillRateBonus)||0))){if(attacker&&attacker.team!==defender.team)addStatus(attacker,"taunt",1,99,defender);logMsg("  🛡️【我是說在座的各位都是垃圾】免疫傷害與控制，並嘲諷攻擊者！");return 0;}
+            if(hasSkillTrait(defender,"damageControlImmunity")&&canActivateSkill(defender,true)&&Math.random()<Math.min(1,0.45+(Number(defender.skillRateBonus)||0))){defender._controlImmuneTurnId=battleState.activeCharacterTurn?.actorId||attacker?.id||null;if(attacker&&attacker.team!==defender.team)addStatus(attacker,"taunt",1,99,defender);logMsg("  🛡️【我是說在座的各位都是垃圾】免疫傷害與控制，並嘲諷攻擊者！");return 0;}
             const dodgeChance=effectiveDodgeRate(defender);
             if(dodgeChance>0&&Math.random()<dodgeChance){logMsg("  💨 "+defender.name+" 觸發閃避（"+Math.round(dodgeChance*100)+"%），免疫此次傷害！");if(defender.name==="蚊子"&&attacker&&attacker.team!==defender.team&&!opts.skipMosquitoCounter&&String(dmgType).includes("物理")){const coefficient=Math.max(0,35-(defender._mosquitoDodgeCount||0)*5);defender._mosquitoDodgeCount=(defender._mosquitoDodgeCount||0)+1;if(coefficient>0&&attacker.hp>0){logMsg("  🦟 蚊子成功閃避，反擊係數"+coefficient+"（下次再降低5）！");dealRaw(defender,attacker,Math.max(0,defender.phy)*coefficient,"蚊子・閃避反擊",{skipMosquitoCounter:true});}}return 0;}
             if(defender.genericSkill==="關我屁事阿"&&canActivateSkill(defender,true)&&genericSkillRoll(defender,0.50)){defender.def+=1;if(attacker&&attacker.team!==defender.team)attacker.phy=Math.max(0,attacker.phy-1);logMsg("  🛡️【關我屁事阿】發動！"+defender.name+"免疫此次傷害、防禦+1"+(attacker&&attacker.team!==defender.team?"，"+attacker.name+"物攻-1。":"。"));return 0;}
@@ -1437,6 +1439,7 @@
             try{return executeFighterTurnCore(f);}
             finally{
                 decrementStatusesForFighter(f,statusSnapshot);
+                battleState.fighters.forEach(x=>{if(x._controlImmuneTurnId===f.id)delete x._controlImmuneTurnId;});
                 battleState.activeCharacterTurn=previousTurn;
             }
         }
