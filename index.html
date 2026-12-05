@@ -1156,6 +1156,7 @@
             // 統計實際扣除的生命值，不把超過當前生命值的溢傷灌進輸出/承傷榜。
             const appliedDmg=Math.min(finalDmg,Math.max(0,defender.hp));
             defender.hp-=finalDmg;
+            checkAllIn(defender,{fromLethal:defender.hp<=0});
             if(defender.name==="超粗健身熊"&&appliedDmg>0){const before=defender.damageReduction||0;defender.damageReduction=Math.min(0.40,before+0.05);if(defender.damageReduction>before)logMsg("  🐻【練它！】受到傷害後減傷提升至"+Math.round(defender.damageReduction*100)+"%（上限40%）。");}defender._totalDamageTaken=(defender._totalDamageTaken||0)+appliedDmg;
             if(attacker&&attacker.name==="神雷霆aka宙斯"&&appliedDmg>0){
                 attacker.spd+=2;
@@ -1190,7 +1191,6 @@
                 dealRaw(defender,attacker,spreadDamage,"蔓延反擊",{ignoreDefense:true,skipBambooSpread:true});
                 heal(defender,200,"蔓延");
             }
-            if(defender.hp<=0)checkAllIn(defender,{fromLethal:true});
             if(defender.hp<=0){
                 if(attacker&&attacker.team!==defender.team&&!defender._zeusHpBonusApplied){
                     defender._zeusHpBonusApplied=true;
