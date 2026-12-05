@@ -363,7 +363,7 @@
             { name: "假面騎士Garren", role: "輔助", phy: 10, mag: 0, def: 10, spd: 0, skill: "橘前輩！難道你背叛我們了嗎", trigger: "追擊", desc: "普攻後70%機率追擊：對場上除自己外所有角色造成自身物攻×15傷害；若受攻擊對象為敵方，對該對象傷害×1.2並有70%機率混亂1回合；13張方塊進入Jack Form（防禦×2，並對敵方隨機兩人嘲諷1回合）", ctrl: "混亂" },
             { name: "假面騎士Leangle", role: "回復", phy: 1, mag: 9, def: 6, spd: 4, skill: "完全封印", trigger: "被動", desc: "受擊累積梅花(13張)進行完全封印：自身攻擊砍半，敵方全體繳械2回合", ctrl: "繳械" },
             { name: "機率判定者修正版", role: "輸出", phy: 5, mag: 0, def: 5, spd: 10, skill: "機率判定修正版", trigger: "回合技", desc: "輪到自己回合時連續進行40次隨機判定並取最低結果：1%強化、2%全屬性提升、其餘結果施加負面效果", ctrl: "無" },
-            { name: "巧克力", role: "輔助", phy: 0, mag: 0, def: 10, spd: 10, skill: "老大該吃巧克力了", trigger: "主動", desc: "輪到自己回合時扣200生命，使最強物攻隊友立即行動一次（機率型隊友行動兩次），自身獲得嘲諷", ctrl: "嘲諷" },
+            { name: "巧克力", role: "輔助", phy: 0, mag: 0, def: 10, spd: 10, skill: "老大該吃巧克力了", trigger: "回合技", desc: "輪到自己回合時扣200生命，使最強物攻隊友立即行動一次（機率型隊友行動兩次），自身獲得嘲諷", ctrl: "嘲諷" },
             { name: "梁念容LV.999", role: "全能", phy: 10, mag: 10, def: 10, spd: 10, skill: "別管問就是全能", trigger: "回合技", desc: "輪到自己回合時秒殺敵方全體、滿血恢復我方並賦予全負面；自身可復活10次", ctrl: "無" },
             { name: "陳星偉", role: "輔助", phy: 10, mag: 10, def: 0, spd: 0, skill: "持續傷害增幅修正版", trigger: "被動", desc: "每次自己行動回合，傷害累積乘1.5倍", ctrl: "無" },
             { name: "陳守琦", role: "全能", phy: 10, mag: 0, def: 9, spd: 1, skill: "盲盒年度出清", trigger: "追擊", desc: "普攻後25%機率追擊：對敵方物攻最高者隨機施加恐懼、虛弱、繳械、技窮、破盾、嘲諷中的三種", ctrl: "隨機三種負面" },
@@ -396,7 +396,7 @@
             "竹子": ["bambooSpread"]
         });
         const PROBABILITY_BASED_INTRINSIC_ACTIONS = new Set(["天安門好夥伴","酒醉老爹","青鳥","柯文哲","黃宏成台灣阿成世界偉人財神總統","奶媽","超級大胖","某大咖冠軍寶可夢訓練家"]);
-        const PROBABILITY_BASED_GENERIC_SKILLS = new Set(["Yes！Yes！Yes！！","給你一拳","支援","攻擊","硬控","全隊增幅修正版","打斷你的腿","嘿嘿見鬼啦！","把你罵破防","盲盒年度出清","毀滅光線","你別死啊！","Royal Straight Flush（皇家同花順）","孤注一擲","Explosion","火球術","Wild Cyclone（狂嘯疾風）","菜刀借我用","兩岸猿聲啼不斷","喊著什麼友情啊羈絆啊衝過去","好啦我幫你看火車票","老師菜菜撈撈","點個名認識一下各位，才知道期末要當誰","推背圖五十四象","魔法封鎖追擊修正版","把經書撿起來","物理追擊修正版","這就是屬於猴子的羈絆","追加攻擊修正版","盲盒年度出清","關我屁事阿","興許是迴圈","受擊防禦強化修正版","噴水","ALL IN","虛弱物理追擊修正版"]);
+        const PROBABILITY_BASED_GENERIC_SKILLS = new Set(["Yes！Yes！Yes！！","給你一拳","支援","攻擊","硬控","全隊增幅修正版","打斷你的腿","嘿嘿見鬼啦！","把你罵破防","盲盒年度出清","毀滅光線","你別死啊！","Royal Straight Flush（皇家同花順）","孤注一擲","Explosion","火球術","Wild Cyclone（狂嘯疾風）","菜刀借我用","兩岸猿聲啼不斷","喊著什麼友情啊羈絆啊衝過去","好啦我幫你看火車票","老師菜菜撈撈","點個名認識一下各位，才知道期末要當誰","推背圖五十四象","魔法封鎖追擊修正版","把經書撿起來","物理追擊修正版","這就是屬於猴子的羈絆","追加攻擊修正版","盲盒年度出清","關我屁事阿","興許是迴圈","受擊防禦強化修正版","噴水","ALL IN","虛弱物理追擊修正版","全體魔法封鎖修正版"]);
         function getCharacterSkillTraits(name){return [...(CHARACTER_SKILL_TRAITS[name]||[])];}
         function hasSkillTrait(f,trait){return !!f&&Array.isArray(f.skillTraits)&&f.skillTraits.includes(trait);}
         function canActivateSkill(f,probabilityBased=false){if(!f||(f.statuses?.imprisoned||0)>0)return false;if(probabilityBased&&(f.statuses?.silence||0)>0)return false;if(!probabilityBased&&(f.statuses?.fatigue||0)>0)return false;return true;}
@@ -414,7 +414,7 @@
             { name: "修補", trigger: "回合技", desc: "輪到自己回合時，恢復自身（魔法+防禦）×10點生命值" },
             { name: "支援", trigger: "主動", desc: "65%機率發動，選擇我方速度最慢的存活角色，恢復（自身魔法+自身防禦）×10點生命值" },
             { name: "攻擊", trigger: "主動", desc: "70%機率發動，對敵方單體造成自身物理×15傷害" },
-            { name: "斬擊", trigger: "被動", desc: "普攻命中後，額外造成自身物理×15傷害" },
+            { name: "斬擊", trigger: "追擊", desc: "普攻命中後，額外造成自身物理×15傷害" },
             { name: "硬控", trigger: "主動", desc: "25%機率發動，隨機指定敵方單體，監禁1回合並使其物攻、魔攻提升至原本的7倍；監禁無視免控" },
             { name: "王的寶座", trigger: "被動", desc: "受治療時，額外獲得(物攻+魔攻)50%的治療效果" },
             { name: "機械劍", trigger: "被動", desc: "敵方獲得負面效果時，對負面效果最多的敵人造成（物攻+魔攻）×15傷害；並列時隨機選擇" },
@@ -424,7 +424,7 @@
             { name: "全隊增幅修正版", trigger: "主動", desc: "40%機率發動，使我方隨機存活角色造成傷害永久提高50%，自身速度增加原速度×1.5，持續2回合" },
             { name: "打斷你的腿", trigger: "主動", desc: "40%機率發動，降低隨機敵方單體速度3點、造成傷害降低15%，持續2回合" },
             { name: "魔法封鎖追擊修正版", trigger: "追擊", desc: "普攻後55%機率追加自身魔法×15傷害，並附加技窮1回合" },
-            { name: "把經書撿起來", trigger: "追擊", desc: "我方物攻+魔攻最高的隊友造成傷害後45%機率施加虛弱與恐懼；並列隨機，該隊友陣亡後由新的最高者承接" },
+            { name: "把經書撿起來", trigger: "被動", desc: "我方物攻+魔攻最高的隊友造成傷害後45%機率施加虛弱與恐懼；並列隨機，該隊友陣亡後由新的最高者承接" },
             { name: "魔法打擊修正版", trigger: "回合技", desc: "輪到自己回合時，對敵方單體造成自身魔法×15傷害" },
             { name: "嘿嘿見鬼啦！", trigger: "主動", desc: "40%機率發動，對敵方單體附加恐懼與破盾，各持續1回合" },
             { name: "物理追擊修正版", trigger: "追擊", desc: "普攻後70%機率追加自身物理×15傷害" },
@@ -437,7 +437,7 @@
             { name: "把你罵破防", trigger: "主動", desc: "35%機率發動，對敵方單體造成自身魔法×25傷害，並附加破盾1回合" },
             { name: "盲盒年度出清", trigger: "主動", desc: "20%機率發動，對敵方全體造成（物理+魔法）×17傷害，並隨機附加三種不同負面效果各1回合" },
             { name: "毀滅光線", trigger: "主動", desc: "25%機率發動，對敵方單體造成自身魔法×35傷害" },
-            { name: "全體魔法封鎖修正版", trigger: "特殊技", desc: "100%機率發動，對敵方單體造成自身魔法×20傷害，並對敵方全體施加技窮1回合" },
+            { name: "全體魔法封鎖修正版", trigger: "主動", desc: "100%機率發動，對敵方單體造成自身魔法×20傷害，並對敵方全體施加技窮1回合" },
             { name: "你別死啊！", trigger: "主動", desc: "10%機率發動；若我方尚無角色低於50%生命，先儲存技能；否則全隊恢復自身最大生命值的45%" },
             { name: "直升飛機起飛囉", trigger: "回合技", desc: "每回合輪到自己時，對隨機敵方單體造成自身物理×15傷害並附加焚燒1回合" },
             { name: "我是L", trigger: "被動", desc: "免疫一次致命傷害；之後每累積受到自身最大生命值10%的傷害，使我方隨機存活角色速度+10、防禦+1" },
@@ -811,7 +811,7 @@
         }
         function initializeSpecialFighterState(f){if(!f)return f;if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer"))f.statuses.taunt=999;if(f.name==="我是L"||f.genericSkill==="我是L"){f.pendingLethalImmune=true;f.usedLethalGuard=false;}if(f.name==="蚊子")f.dodgeRate=Math.min(1,(f.dodgeRate||0)+0.45);if(f.genericSkill==="大盾牌"){f.damageReduction=Math.min(0.75,(f.damageReduction||0)+0.15);f.def+=2;}return f;}
         function createBabySummon(owner){return {id:owner.id+"_baby",name:"寶寶",displayName:"寶寶",team:owner.team,hp:100,maxHp:100,phy:25,mag:0,def:0,spd:100,role:"支援單位",isSummon:true,isBaby:true,ownerId:owner.id,genericSkill:"無額外通用技能",intrinsicSkill:"特殊普攻",intrinsicDesc:"物攻×10特殊普攻",lives:1,roundsInBattle:0,_deathResolved:false,_totalDamageDealt:0,_totalDamageTaken:0,statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0,speedDown:0}};}
-        function processZeusReturns(){battleState.fighters.filter(f=>f._zeusReturnRound&&battleState.round>=f._zeusReturnRound).forEach(z=>{const from=z.team==="alpha"?battleState.alpha:battleState.beta,to=z._zeusOriginalTeam==="alpha"?battleState.alpha:battleState.beta;const i=from.indexOf(z);if(i>=0)from.splice(i,1);if(!to.includes(z))to.push(z);z.team=z._zeusOriginalTeam;delete z._zeusReturnRound;logMsg("  ⚡ 神雷霆兩回合期限結束，回歸原隊伍！");});}
+        function processZeusReturns(){battleState.fighters.filter(f=>f.hp>0&&f._zeusReturnRound&&battleState.round>=f._zeusReturnRound).forEach(z=>{const from=z.team==="alpha"?battleState.alpha:battleState.beta,to=z._zeusOriginalTeam==="alpha"?battleState.alpha:battleState.beta;const i=from.indexOf(z);if(i>=0)from.splice(i,1);if(!to.includes(z))to.push(z);z.team=z._zeusOriginalTeam;delete z._zeusReturnRound;logMsg("  ⚡ 神雷霆兩回合期限結束，回歸原隊伍！");});}
         function triggerZeusTeamTransfer(winningTeam){const zeuses=alive(winningTeam==="alpha"?battleState.alpha:battleState.beta).filter(z=>z.name==="神雷霆aka宙斯"&&!z._zeusTransferUsed);zeuses.forEach(z=>{z._zeusTransferUsed=true;z.maxHp+=Math.max(0,z.mag)*100;z._zeusOriginalTeam=z.team;const to=z.team==="alpha"?battleState.beta:battleState.alpha,from=z.team==="alpha"?battleState.alpha:battleState.beta;const i=from.indexOf(z);if(i>=0)from.splice(i,1);z.team=z.team==="alpha"?"beta":"alpha";to.push(z);z._zeusReturnRound=(battleState.round||1)+2;logMsg("  ⚡【抽陀螺】擊倒觸發！神雷霆最大生命+"+(Math.max(0,z.mag)*100)+"，暫時加入敵方兩回合。");});}
         function restartBattle() {
             if (timerId) clearInterval(timerId);
@@ -1134,7 +1134,7 @@
             if(!defender||defender.hp<=0||!(rawDmg>0))return 0;
             // 萊爾校長：隊友受擊時有20%機率完全免傷並清除該隊友全部負面狀態。
             const protector= (defender.team==="alpha"?battleState.alpha:battleState.beta).find(f=>f.hp>0&&f.name==="萊爾校長");
-            if(protector&&Math.random()<Math.min(1,0.25+(Number(protector.skillRateBonus)||0))){
+            if(protector&&canActivateSkill(protector,true)&&Math.random()<Math.min(1,0.25+(Number(protector.skillRateBonus)||0))){
                 defender.hp=Math.min(defender.maxHp,defender.hp);
                 STATUS_KEYS.forEach(k=>{defender.statuses[k]=0;});
                 if(defender._hardControlBuff){defender.phy=defender._hardControlBuff.phy;defender.mag=defender._hardControlBuff.mag;defender._hardControlBuff=null;}
@@ -1348,7 +1348,7 @@
             if(f.hp<=0)return;
             if(f._skipCurrentAction){f._skipCurrentAction=false;f.statuses.imprisoned=0;return;}
             const sourceName=f.replacedSkillSource||f.name;
-            if(f.isBaby){const t=randomAlive(enemiesOf(f));if(t){const d=dealRaw(f,t,Math.max(0,f.phy)*10,"寶寶特殊普攻");if(d>0){triggerPassiveSkills("afterAttack",f,t,{damage:d});doChaseSkills(f,t,{damage:d,source:"basic"});}}return;}
+            if(f.isBaby){const t=getValidTarget(f,battleState);if(t){const d=dealRaw(f,t,Math.max(0,f.phy)*10,"寶寶特殊普攻");if(d>0){triggerPassiveSkills("afterAttack",f,t,{damage:d});doChaseSkills(f,t,{damage:d,source:"basic"});}}return;}
             if(canActivateSkill(f,false)&&sourceName==="超粗健身熊"&&Math.random()<0.60){const targets=alive(enemiesOf(f)).slice().sort(()=>Math.random()-0.5).slice(0,2);targets.forEach(t=>addStatus(t,"taunt",1,99,f));if(targets.length)logMsg("  🐻【練它！】發動，嘲諷"+targets.map(t=>t.name).join("、")+" 1回合。");}
             if(canActivateSkill(f,false)&&sourceName==="蛋白粉製造商"){const ally=randomAlive(teamOf(f).filter(a=>a.id!==f.id));if(ally){ally.phy+=1;ally.def+=1;logMsg("  🥤【孩子快長大】發動，"+ally.name+" 物理+1、防禦+1。");}}
             if(canActivateSkill(f,false)&&f.genericSkill==="電風扇"){f.damageBonus=(f.damageBonus||0)+0.07;f.spd+=1;logMsg("  🌀【電風扇】"+f.name+" 傷害永久+7%、速度+1。");}
@@ -1631,7 +1631,7 @@
             const probabilityBased=hasSkillTrait(f,"garrenJackForm")||["黑手","劉偉建","陳守琦","假面騎士Garren"].includes(owner);
             if(!canActivateSkill(f,probabilityBased)||!["basic","loop"].includes(context.source))return;
             if(owner==="黑手"&&target&&Math.random()<Math.min(1,0.30+(Number(f.skillRateBonus)||0)))dealRaw(f,target,Math.max(0,f.phy)*40,"黑閃");
-            if(owner==="陳守琦"&&Math.random()<0.25){
+            if(owner==="陳守琦"&&Math.random()<Math.min(1,0.25+(Number(f.skillRateBonus)||0))){
                 const enemy=strongestEnemyPhysical(f);
                 if(enemy){const debuffs=["fear","weakness","disarm","silence","shieldBreak","taunt"];const picked=[];while(picked.length<3){const k=debuffs[Math.floor(Math.random()*debuffs.length)];if(!picked.includes(k))picked.push(k);}picked.forEach(k=>addStatus(enemy,k,1,99,f));logMsg("  🧩 "+f.name+" 追擊成功，對 "+enemy.name+" 施加三種隨機負面效果："+picked.join("、")+"。");}
             }
