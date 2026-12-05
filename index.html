@@ -1802,7 +1802,7 @@
             if(s==="王的寶座"&&event==="healed"&&target===f&&context.sourceName!=="王的寶座")heal(f,mixedPower(f)*0.5,"王的寶座");
             if(s==="機械劍"&&event==="debuff"&&target&&target.team!==f.team){const candidates=alive(enemiesOf(f));if(candidates.length){const maxCount=Math.max(...candidates.map(negativeCount));const tied=candidates.filter(e=>negativeCount(e)===maxCount);const e=tied[Math.floor(Math.random()*tied.length)];if(e)dealRaw(f,e,(Math.max(0,f.phy)+Math.max(0,f.mag))*15,"機械劍");}}
             if(s==="齒輪飛鏢"&&event==="debuff"&&target){
-                if(actor===f&&target.team!==f.team){const e=randomAlive(enemiesOf(f));if(e)dealRaw(f,e,Math.max(0,f.phy)*15,"齒輪飛鏢");}
+                if(actor&&actor.team===f.team&&target.team!==f.team){const e=randomAlive(enemiesOf(f));if(e)dealRaw(f,e,Math.max(0,f.phy)*15,"齒輪飛鏢");}
                 else if(target.team===f.team&&(!actor||actor.team!==f.team)){
                     const enemies=alive(enemiesOf(f));
                     if(enemies.length){const maxCount=Math.max(...enemies.map(negativeCount));const tied=enemies.filter(e=>negativeCount(e)===maxCount);const e=tied[Math.floor(Math.random()*tied.length)];if(e)dealRaw(f,e,(Math.max(0,f.phy)+Math.max(0,f.spd))*20,"齒輪飛鏢反擊");}
