@@ -1157,19 +1157,19 @@
             const dodgeChance=effectiveDodgeRate(defender);
             if(dodgeChance>0&&Math.random()<dodgeChance){logMsg("  💨 "+defender.name+" 觸發閃避（"+Math.round(dodgeChance*100)+"%），免疫此次傷害！");if(defender.name==="蚊子"&&attacker&&attacker.team!==defender.team&&!opts.skipMosquitoCounter&&String(dmgType).includes("物理")){const coefficient=Math.max(0,35-(defender._mosquitoDodgeCount||0)*5);defender._mosquitoDodgeCount=(defender._mosquitoDodgeCount||0)+1;if(coefficient>0&&attacker.hp>0){logMsg("  🦟 蚊子成功閃避，反擊係數"+coefficient+"（下次再降低5）！");dealRaw(defender,attacker,Math.max(0,defender.phy)*coefficient,"蚊子・閃避反擊",{skipMosquitoCounter:true});}}return 0;}
             if(defender.genericSkill==="關我屁事阿"&&canActivateSkill(defender,true)&&genericSkillRoll(defender,0.50)){defender.def+=1;if(attacker&&attacker.team!==defender.team)attacker.phy=Math.max(0,attacker.phy-1);logMsg("  🛡️【關我屁事阿】發動！"+defender.name+"免疫此次傷害、防禦+1"+(attacker&&attacker.team!==defender.team?"，"+attacker.name+"物攻-1。":"。"));return 0;}
-            let attackDamage=rawDmg;
+            let outgoingMultiplier=1;
             if(attacker){
                 const legacyBaseBonus=Math.max(0,(Number(attacker.baseDamageMult)||1)-1);
                 const additiveBonus=legacyBaseBonus+(Number(attacker.damageBonus)||0)+temporaryDamageBonus(attacker);
-                let outgoingMultiplier=1+Math.max(-1,Math.min(5,additiveBonus));
+                outgoingMultiplier=1+Math.max(-1,Math.min(5,additiveBonus));
                 if(attacker.statuses.weakness>0)outgoingMultiplier*=0.6;
                 if(attacker.statuses.confidence>0)outgoingMultiplier*=2;
                 if(attacker.statuses.damageUp>0)outgoingMultiplier*=2;
                 if(attacker.statuses.damageDown>0)outgoingMultiplier*=0.85;
-                attackDamage=Math.floor(attackDamage*outgoingMultiplier);
             }
             let defStat=(opts.trueDamage||opts.ignoreDefense)?0:(defender.statuses.shieldBreak>0?0:defender.def);
-            let finalDmg=Math.max(0,Math.floor(attackDamage-defStat*5));
+            let finalDmg=Math.max(0,Math.floor(rawDmg-defStat*5));
+            if(attacker)finalDmg=Math.floor(finalDmg*outgoingMultiplier);
             if(finalDmg<=0)return 0;
             if(defender.statuses.fear>0)finalDmg=Math.floor(finalDmg*1.2);
             if(defender.statuses.imprisoned>0)finalDmg=Math.floor(finalDmg*1.3);
