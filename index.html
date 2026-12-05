@@ -1093,7 +1093,7 @@
         function decrementStatusesForFighter(f,snapshot={}) {
             if(!f||f.hp<=0)return;
             if(f._guoshiDRTurns>0){f._guoshiDRTurns--;if(f._guoshiDRTurns===0)f.damageReduction=Math.max(0,(f.damageReduction||0)-0.45);}
-            if(Array.isArray(f._timedDamageBuffs)&&f._timedDamageBuffs.length){f._timedDamageBuffs.forEach(b=>{b.turns--;if(b.turns<=0)f.damageBonus=Math.max(0,(f.damageBonus||0)-b.amount);});f._timedDamageBuffs=f._timedDamageBuffs.filter(b=>b.turns>0);}
+            const previousDamageBuffs=snapshot._timedDamageBuffs||[];previousDamageBuffs.forEach(b=>{if((f._timedDamageBuffs||[]).includes(b)){b.turns--;if(b.turns<=0){f.damageBonus=Math.max(0,(f.damageBonus||0)-b.amount);f._timedDamageBuffs=f._timedDamageBuffs.filter(x=>x!==b);}}});
             const previousSpeedBuffs=snapshot._timedSpeedBuffs||[];
             previousSpeedBuffs.forEach(buff=>{if((f._timedSpeedBuffs||[]).includes(buff)){buff.turns--;if(buff.turns<=0){f.spd=Math.max(0,f.spd-buff.amount);f._timedSpeedBuffs=f._timedSpeedBuffs.filter(x=>x!==buff);}}});
             ["imprisoned","fear","weakness","disarm","silence","taunt","shieldBreak","confidence","confusion","damageDown","damageUp","fatigue","speedDown"].forEach(k=>{
@@ -1316,7 +1316,7 @@
             }finally{battleState.activeCharacterTurn=previousTurn;}
         }
 
-        function processMahjongActionDraws(f){if(!f||f.hp<=0||(f.replacedSkillSource||f.name)!=="國士無雙"||(f._guoshiOpeningTurns||0)>0)return;const target=randomAlive(enemiesOf(f));if(!target)return;if(Math.random()<0.25){dealRaw(f,target,target.maxHp*0.80,"十三面・胡牌",{trueDamage:true});logMsg("  🀄【十三面】胡牌！");}else{const amount=480+Math.max(0,f.mag)*40;heal(f,amount,"十三面・自摸");logMsg("  🀄【十三面】自摸，回復"+amount+"生命。");}}
+        function processMahjongActionDraws(f){if(!f||f.hp<=0||(f.replacedSkillSource||f.name)!=="國士無雙"||(f._guoshiOpeningTurns||0)>0)return;const target=randomAlive(enemiesOf(f));if(!target)return;if(Math.random()<0.25){dealRaw(f,target,target.maxHp*0.80,"十三面・胡牌",{trueDamage:true});logMsg("  🀄【十三面】胡牌！");}else{const amount=480+Math.max(0,f.mag)*40;alive(enemiesOf(f)).forEach(e=>dealRaw(f,e,amount,"十三面・自摸"));logMsg("  🀄【十三面】自摸，對敵方全體造成"+amount+"點傷害。");}}
 
         // 自帶主動技能的發動率；未觸發時改為普通攻擊。炎拳另須先有焚燒。
         function shouldTriggerIntrinsicActiveSkill(f, sourceName){
@@ -1345,6 +1345,7 @@
             if((f.statuses.imprisoned||0)>0){logMsg("  🔒 "+f.name+" 處於【監禁】，本回合普攻及所有技能均被封鎖！");return;}
             executeTurnSkill(f);
             if(f.hp<=0)return;
+            if(f._skipCurrentAction){f._skipCurrentAction=false;return;}
             const sourceName=f.replacedSkillSource||f.name;
             if(f.isBaby){const t=randomAlive(enemiesOf(f));if(t){const d=dealRaw(f,t,Math.max(0,f.phy)*10,"寶寶特殊普攻");if(d>0){triggerPassiveSkills("afterAttack",f,t,{damage:d});doChaseSkills(f,t,{damage:d,source:"basic"});}}return;}
             if(canActivateSkill(f,false)&&sourceName==="超粗健身熊"&&Math.random()<0.60){const targets=alive(enemiesOf(f)).slice().sort(()=>Math.random()-0.5).slice(0,2);targets.forEach(t=>addStatus(t,"taunt",1,99,f));if(targets.length)logMsg("  🐻【練它！】發動，嘲諷"+targets.map(t=>t.name).join("、")+" 1回合。");}
@@ -1426,7 +1427,7 @@
             if(!f||f.hp<=0)return;
             const previousTurn=battleState.activeCharacterTurn||null;
             battleState.activeCharacterTurn={actorId:f.id,reactionCounts:Object.create(null)};
-            const statusSnapshot={...f.statuses,_trainDamageBuffs:[...(f._trainDamageBuffs||[])],_combatBuffs:[...(f._combatBuffs||[])],_timedSpeedBuffs:[...(f._timedSpeedBuffs||[])]};
+            const statusSnapshot={...f.statuses,_trainDamageBuffs:[...(f._trainDamageBuffs||[])],_combatBuffs:[...(f._combatBuffs||[])],_timedSpeedBuffs:[...(f._timedSpeedBuffs||[])],_timedDamageBuffs:[...(f._timedDamageBuffs||[])]};
             try{return executeFighterTurnCore(f);}
             finally{
                 decrementStatusesForFighter(f,statusSnapshot);
@@ -1493,6 +1494,7 @@
             if (special("炎拳",()=>{})) return;
 
             if (special("天安門好夥伴",()=>{dealRaw(f,target,Math.max(0,f.phy)*30,"掃地專業戶・真實傷害",{trueDamage:true});if(target.hp>0)addStatus(target,"burn",1,99,f);} )) return;
+            if (special("奶媽",()=>{const ally=randomAlive(teamOf(f));if(ally)heal(ally,Math.max(0,f.mag)*30,"孩子你多吃點");})) return;
 
             if (special("酒醉老爹",()=>{dealRaw(f,target,Math.max(0,f.phy)*25,"還敢頂嘴，我直接給你一拳");if(target.hp>0)addStatus(target,"shieldBreak",2,99,f);} )) return;
 
@@ -1695,8 +1697,8 @@
         function executeIntrinsicTurnSkill(f){
             const sourceName=f.replacedSkillSource||f.name;
             if(sourceName==="萊爾校長"){teamOf(f).filter(a=>a.hp>0).forEach(a=>a.mag+=1);teamOf(f).filter(a=>a.hp>0&&(a.votes||0)>0).forEach(a=>a.votes+=50);}
-            if(sourceName==="屏東公園的神奇阿婆"){if(Math.random()<0.20)addStatus(f,"imprisoned",1,99,f);else{const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,Math.max(0,f.mag)*20,"弟弟你要不要試試看");addStatus(t,"weakness",1,99,f);}}}
-            if(sourceName==="酒駕司機"){const roll=Math.random();if(roll<0.10){defeatFighter(f,"挖底底龍・隨機歸零",true);return;}if(roll<0.45){addStatus(f,"imprisoned",1,99,f);return;}f.damageBonus=Math.min(5,(f.damageBonus||0)+0.40);f._timedDamageBuffs=f._timedDamageBuffs||[];f._timedDamageBuffs.push({amount:0.40,turns:2});const targets=alive(enemiesOf(f)).sort(()=>Math.random()-0.5).slice(0,1+Math.floor(Math.random()*3));targets.forEach(t=>dealRaw(f,t,Math.max(0,f.phy)*25,"挖底底龍"));}
+            if(sourceName==="屏東公園的神奇阿婆"){if(Math.random()<0.20){f._skipCurrentAction=true;logMsg("  🔒【弟弟你要不要試試看】本回合受到監禁，跳過行動。");}else{const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,Math.max(0,f.mag)*20,"弟弟你要不要試試看");addStatus(t,"weakness",1,99,f);}}}
+            if(sourceName==="酒駕司機"){const roll=Math.random();if(roll<0.10){defeatFighter(f,"挖底底龍・隨機歸零",true);return;}if(roll<0.45){f._skipCurrentAction=true;logMsg("  🔒【挖底底龍】受到監禁，本回合跳過行動。");return;}f.damageBonus=Math.min(5,(f.damageBonus||0)+0.40);f._timedDamageBuffs=f._timedDamageBuffs||[];f._timedDamageBuffs.push({amount:0.40,turns:2});const targets=alive(enemiesOf(f)).sort(()=>Math.random()-0.5).slice(0,1+Math.floor(Math.random()*3));targets.forEach(t=>dealRaw(f,t,Math.max(0,f.phy)*25,"挖底底龍"));}
             if(sourceName==="阿帕契"){const targets=alive(enemiesOf(f)).sort(()=>Math.random()-0.5).slice(0,3);targets.forEach(t=>{dealRaw(f,t,Math.max(0,f.phy)*15,"咻咻咻蹦蹦蹦");if(t.hp>0&&Math.random()<0.25)addStatus(t,"disarm",1,99,f);});}
             if(sourceName==="黃伯超"){const ally=slowestAlly(f);if(ally)ally.hp=Math.max(1,ally.hp-250);f.phy+=3;const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,Math.max(0,f.phy)*25,"超派鐵拳");if(t.hp>0&&Math.random()<0.40)addStatus(t,"weakness",1,99,f);}}
             if(sourceName==="謝羿捷")executeXieSkill(f);
@@ -1856,10 +1858,10 @@
         }
         function executeXieSkill(f){
             let roll=Math.random();if(f.reroll){f.reroll=false;roll=Math.random();}
-            if(roll<0.3)enemiesOf(f).filter(e=>e.hp>0).forEach(e=>dealRaw(f,e,statPower(f,"phy")*0.75,"板手",{ignoreDefense:true}));
-            else if(roll<0.6){const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,statPower(f,"mag")*1.5,"靜思語");const keys=["fear","weakness","disarm","imprisoned","confusion","shieldBreak"];for(let i=0;i<2;i++)addStatus(t,keys[Math.floor(Math.random()*keys.length)],1,99,f);}}
-            else if(roll<0.9){const t=randomAlive(enemiesOf(f));if(t)dealRaw(f,t,statPower(f,"phy")*2,"鐵鏟",{ignoreDefense:true});}
-            else{f.phy*=2;f.mag*=2;f.def*=2;f.spd*=2;enemiesOf(f).filter(e=>e.hp>0).forEach(e=>dealRaw(f,e,statPower(f,"phy")*0.75,"三角錐・全體物理效果",{ignoreDefense:true}));const quoteTarget=randomAlive(enemiesOf(f));if(quoteTarget){dealRaw(f,quoteTarget,statPower(f,"mag")*1.5,"三角錐・魔法效果");const keys=["fear","weakness","disarm","imprisoned","confusion","shieldBreak"];for(let i=0;i<2;i++)addStatus(quoteTarget,keys[Math.floor(Math.random()*keys.length)],1,99,f);}const shovelTarget=randomAlive(enemiesOf(f));if(shovelTarget)dealRaw(f,shovelTarget,statPower(f,"phy")*2,"三角錐・單體物理效果",{ignoreDefense:true});}
+            const wrench=()=>{const t=randomAlive(enemiesOf(f));if(t)dealRaw(f,t,Math.max(0,f.phy)*12,"扳手");};
+            const quote=()=>{const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,Math.max(0,f.mag)*16,"靜思語");if(t.hp>0)addStatus(t,"silence",1,99,f);}};
+            const shovel=()=>{const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,Math.max(0,f.phy)*22,"鐵鏟");if(t.hp>0)addStatus(t,"shieldBreak",1,99,f);}};
+            if(roll<0.40)wrench();else if(roll<0.70)quote();else if(roll<0.90)shovel();else{f.phy*=2;f.mag*=2;f.def*=2;f.spd*=2;logMsg("  🎲【三角錐】謝羿捷四項屬性翻倍，並同時發動其餘三種抽獎效果！");wrench();quote();shovel();}
         }
         function executeProbabilitySkill(f) {
             let lowest=1;for(let i=0;i<40;i++)lowest=Math.min(lowest,Math.random());
