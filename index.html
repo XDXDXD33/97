@@ -1080,6 +1080,8 @@
         }
         function decrementStatusesForFighter(f,snapshot={}) {
             if(!f||f.hp<=0)return;
+            const previousSpeedBuffs=snapshot._timedSpeedBuffs||[];
+            previousSpeedBuffs.forEach(buff=>{if((f._timedSpeedBuffs||[]).includes(buff)){buff.turns--;if(buff.turns<=0){f.spd=Math.max(0,f.spd-buff.amount);f._timedSpeedBuffs=f._timedSpeedBuffs.filter(x=>x!==buff);}}});
             ["imprisoned","fear","weakness","disarm","silence","taunt","shieldBreak","confidence","confusion","damageDown","damageUp","fatigue","speedDown"].forEach(k=>{
                 if(k==="taunt"&&hasSkillTrait(f,"defenseShield")){f.statuses.taunt=999;return;}
                 if((snapshot[k]||0)>0&&(f.statuses[k]||0)>0){f.statuses[k]=Math.max(0,f.statuses[k]-1);if(k==="taunt"&&f.statuses.taunt<=0){f._tauntSourceId=null;f._tauntSourceTeam=null;}if(k==="speedDown"&&f.statuses.speedDown<=0){if(f._speedDownFactor>0){f.spd=Math.round(f.spd/f._speedDownFactor);delete f._speedDownFactor;}if(f._speedDownFlat>0){f.spd+=f._speedDownFlat;delete f._speedDownFlat;}}}
@@ -1180,7 +1182,9 @@
                     dealRaw(rick,rickTarget,Math.max(0,Number(rick.mag)||0)*5,"Never gonna give you up・反制魔法傷害",{skipRickTrigger:true});
                 }
             }
-            triggerPassiveSkills("damaged",attacker,defender,{damage:appliedDmg,skipMorningCounter:!!opts.skipMorningCounter});checkKamenRiderCounters(defender,battleState,attacker);resolvePendingTeamHeal(defender.team,battleState);
+            triggerPassiveSkills("damaged",attacker,defender,{damage:appliedDmg,skipMorningCounter:!!opts.skipMorningCounter});
+            if(attacker&&attacker.hp>0)triggerPassiveSkills("dealtDamage",attacker,defender,{damage:appliedDmg});
+            checkKamenRiderCounters(defender,battleState,attacker);resolvePendingTeamHeal(defender.team,battleState);
             if(hasSkillTrait(defender,"bambooSpread")&&canActivateSkill(defender,false)&&!opts.skipBambooSpread&&finalDmg>=500&&defender.hp>0&&attacker&&attacker.hp>0){
                 const spreadDamage=Math.floor(finalDmg*0.3);
                 dealRaw(defender,attacker,spreadDamage,"蔓延反擊",{ignoreDefense:true,skipBambooSpread:true});
@@ -1469,7 +1473,7 @@
             if(!f||f.hp<=0)return;
             const previousTurn=battleState.activeCharacterTurn||null;
             battleState.activeCharacterTurn={actorId:f.id,reactionCounts:Object.create(null)};
-            const statusSnapshot={...f.statuses,_trainDamageBuffs:[...(f._trainDamageBuffs||[])],_combatBuffs:[...(f._combatBuffs||[])]};
+            const statusSnapshot={...f.statuses,_trainDamageBuffs:[...(f._trainDamageBuffs||[])],_combatBuffs:[...(f._combatBuffs||[])],_timedSpeedBuffs:[...(f._timedSpeedBuffs||[])]};
             try{return executeFighterTurnCore(f);}
             finally{
                 decrementStatusesForFighter(f,statusSnapshot);
@@ -1884,7 +1888,7 @@
             }
             if(s==="我是L"&&event==="damaged"&&target===f&&f.usedLethalGuard){f.damageTakenSinceL=(f.damageTakenSinceL||0)+(context.damage||0);const threshold=Math.max(1,f.maxHp*0.10);while(f.damageTakenSinceL>=threshold){f.damageTakenSinceL-=threshold;const a=randomAlive(teamOf(f));if(a){a.spd+=10;a.def+=1;logMsg("  🧠 我是L："+f.name+" 累積受到自身最大生命10%的傷害，"+a.name+" 速度+10、防禦+1！");}}}
             if(s==="再契象 五星級飯店收據"&&event==="damaged"&&target&&target.team===f.team&&(context.damage||0)>=target.maxHp*0.30)heal(f,(f.mag+f.def)*10,"再契象 五星級飯店收據");
-            if(s==="把經書撿起來"&&event==="afterAttack"&&actor&&actor.team===f.team&&target&&target.team!==f.team){
+            if(s==="把經書撿起來"&&event==="dealtDamage"&&actor&&actor.team===f.team&&target&&target.team!==f.team){
                 const allies=alive(teamOf(f)),highest=allies.length?Math.max(...allies.map(a=>a.phy+a.mag)):-Infinity;
                 const candidates=allies.filter(a=>a.phy+a.mag===highest),chosen=candidates[Math.floor(Math.random()*candidates.length)];
                 const chaseTarget=target.hp>0?target:randomAlive(enemiesOf(f));
@@ -1895,7 +1899,7 @@
             if(!f||f.hp<=0||!canActivateSkill(f,isProbabilityBasedGenericSkill(f))||context.source!=="basic"||(context.depth||0)>8)return;
             if(f.genericSkill==="魔法封鎖追擊修正版"&&target&&Math.random()<0.55){dealRaw(f,target,Math.max(0,f.mag)*15,"魔法追擊");if(target.hp>0)addStatus(target,"silence",1,99,f);}
             if(f.genericSkill==="物理追擊修正版"&&target&&Math.random()<0.70)dealRaw(f,target,Math.max(0,f.phy)*15,"物理追擊");
-            if(f.genericSkill==="這就是屬於猴子的羈絆"&&target&&Math.random()<0.60){const total=alive(teamOf(f)).reduce((n,a)=>n+Math.max(0,a.phy),0);if(total>0)dealRaw(f,target,total*16,"這就是屬於猴子的羈絆");}
+            if(f.genericSkill==="這就是屬於猴子的羈絆"&&target&&(context.damage||0)>0&&Math.random()<0.60){const total=alive(teamOf(f)).reduce((n,a)=>n+Math.max(0,a.phy),0);if(total>0)dealRaw(f,target,total*16,"這就是屬於猴子的羈絆");}
             if(f.genericSkill==="虛弱物理追擊修正版"&&target&&Math.random()<0.55){dealRaw(f,target,Math.max(0,f.phy)*15,"虛弱物理追擊");if(target.hp>0)addStatus(target,"weakness",1,99,f);}
             if(f.genericSkill==="追加攻擊修正版"&&Math.random()<0.80){const t=target&&target.hp>0?target:randomAlive(enemiesOf(f));if(t)performBasicAttack(f,t,true,1,true,(context.depth||0)+1);}
             if(f.genericSkill==="Yes！Yes！Yes！！"&&!context.skipYesCombo&&(context.damage||0)>0&&target&&Math.random()<0.5){const followTarget=target.hp>0?target:randomAlive(enemiesOf(f));if(followTarget){logMsg("  ⚡ "+f.name+" 觸發【Yes！Yes！Yes！！】，發動1.5倍強化普攻！");performBasicAttack(f,followTarget,true,1.5,false,(context.depth||0)+1);}}
