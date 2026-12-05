@@ -1340,15 +1340,7 @@
             }
         }
 
-                        function processMahjongActionDraws(){
-            const mahjongs=battleState.fighters.filter(f=>f.hp>0&&(f.replacedSkillSource||f.name)==="國士無雙"&&(f.roundsInBattle||0)>4&&canActivateSkill(f,true));
-            mahjongs.forEach(f=>{
-                if(Math.random()>=0.25)return;
-                if(Math.random()<0.5){const target=randomAlive(enemiesOf(f));if(target)defeatFighter(target,"國士無雙胡牌",true);}
-                else enemiesOf(f).filter(e=>e.hp>0).forEach(e=>dealRaw(f,e,480,"十三面自摸"));
-                defeatFighter(f,"國士無雙摸牌後退場",true);
-            });
-        }
+                        function processMahjongActionDraws(f){if(!f||f.hp<=0||(f.replacedSkillSource||f.name)!=="國士無雙"||(f._guoshiOpeningTurns||0)>0)return;const target=randomAlive(enemiesOf(f));if(!target)return;if(Math.random()<0.25){dealRaw(f,target,target.maxHp*0.80,"十三面・胡牌",{trueDamage:true});logMsg("  🀄【十三面】胡牌！");}else{const amount=480+Math.max(0,f.mag)*40;heal(f,amount,"十三面・自摸");logMsg("  🀄【十三面】自摸，回復"+amount+"生命。");}}
 
         // 自帶主動技能的發動率；未觸發時改為普通攻擊。炎拳另須先有焚燒。
         function shouldTriggerIntrinsicActiveSkill(f, sourceName){
@@ -1370,8 +1362,6 @@
 
         function executeFighterTurnCore(f){
             if(!f||f.hp<=0)return;
-            processMahjongActionDraws();
-            if(f.hp<=0)return;
             logMsg('<span class="'+(f.team==="alpha"?"text-blue-400":"text-rose-400")+' font-bold">▶ '+f.name+' 的行動回合 (速:'+f.spd+')</span>');
             triggerPassiveSkills("turn",f,f,{});
             if(f.genericSkill==="修補")heal(f,(f.mag+f.def)*10,"修補");
@@ -1390,15 +1380,7 @@
                 if(smokeDamage>0)dealRaw(null,f,smokeDamage,"誇小・開局煙霧",{trueDamage:true,skipRickTrigger:true});
                 if(f.hp<=0)return;
             }
-            if(sourceName==="蔣萬安"){
-                f.votes=(f.votes||0)+50;
-                const target=randomAlive(enemiesOf(f));
-                if(target)dealRaw(f,target,f.votes,"跟你講晚安・選票傷害",{ignoreDefense:true});
-                f.votes=Math.max(0,f.votes-25);
-                heal(f,200,"跟你講晚安");
-                logMsg("  🌙 蔣萬安目前剩餘 "+f.votes+" 張選票。");
-                return;
-            }
+            if(sourceName==="蔣萬安"){f.votes=(f.votes||0)+50;const target=randomAlive(enemiesOf(f));if(target)dealRaw(f,target,f.votes+Math.max(0,f.mag)*10,"跟你講晚安・選票傷害");f.votes=Math.max(0,f.votes-25);heal(f,200,"跟你講晚安");logMsg("  🌙 蔣萬安目前剩餘 "+f.votes+" 張選票。");return;}
             if(sourceName==="神雷霆aka宙斯"){
                 const target=randomAlive(enemiesOf(f));
                 if(target)dealRaw(f,target,Math.max(0,f.spd)*5,"抽陀螺・速度傷害");
@@ -1406,16 +1388,7 @@
             }
             if(sourceName==="沈伯洋"){
                 const target=randomAlive(enemiesOf(f));
-                if(target){
-                    if(Math.random()<0.8){
-                        dealRaw(f,target,f.votes||0,"順起來・出征選票傷害",{ignoreDefense:true});
-                        logMsg("  🌊 沈伯洋出征成功！投入 "+(f.votes||0)+" 張選票。");
-                    }else{
-                        const lost=f.votes||0;f.votes=0;
-                        if((target.votes||0)>0){const transferred=Math.floor(lost*0.1);target.votes+=transferred;logMsg("  🗳️ 沈伯洋敗選，選票歸零；"+target.name+" 獲得 "+transferred+" 張選票。");}
-                        else logMsg("  🗳️ 沈伯洋敗選，選票歸零！");
-                    }
-                }
+                if(target){if(Math.random()<0.8){const damage=(f.votes||0)+Math.max(0,f.phy)*10;dealRaw(f,target,damage,"順起來・出征傷害");logMsg("  🌊 沈伯洋出征成功！造成 "+damage+" 點傷害。");}else{const lost=f.votes||0;f.votes=0;if((target.votes||0)>0){const transferred=Math.floor(lost*0.1);target.votes+=transferred;logMsg("  🗳️ 沈伯洋敗選，選票歸零；"+target.name+" 獲得 "+transferred+" 張選票。");}else logMsg("  🗳️ 沈伯洋敗選，選票歸零！");}}
                 return;
             }
             if(sourceName==="巧克力"&&!f.chocolateUsed&&canActivateSkill(f,false)){
@@ -1694,11 +1667,12 @@
             }
             if(owner==="神雷霆aka宙斯"&&event==="turn"&&actor===f){/* 抽陀螺在角色回合主流程執行 */ }
             if(hasSkillTrait(f,"damageControlImmunity")&&event==="damaged"&&target===f)addStatus(f,"taunt",2,99,f);
-            if(owner==="受擊嘲諷坦克修正版"&&event==="damaged"&&target===f){f.mag+=context.damage||0;addStatus(f,"taunt",2,99,f);}
+            if(owner==="炎拳"&&event==="debuff"&&target&&target.team===f.team&&context.status==="burn"&&Math.random()<0.65){alive(enemiesOf(f)).forEach(e=>dealRaw(f,e,Math.max(0,f.phy)*25,"火火拳"));const t=randomAlive(enemiesOf(f));if(t)addStatus(t,"burn",1,99,f);f.def=0;}
+            if(owner==="高職廁所召喚師"&&event==="turn"&&actor===f&&!f._babySummoned){/* summon is created at battle start */}
             if(owner==="陳星偉"&&event==="turn"&&actor===f)f.baseDamageMult=Math.min(20,(f.baseDamageMult||1)*1.5);
-            if(owner==="t2"&&event==="afterAttack"&&actor===f){const a=slowestAlly(f);if(a)heal(a,statPower(f,"mag")*0.5,"補丁");}
+            if(owner==="t2"&&event==="afterAttack"&&actor===f){if((f.statuses.silence||0)>0){teamOf(f).filter(a=>a.hp>0).forEach(a=>heal(a,Math.max(0,f.mag)*15,"補丁"));battleState.fighters.filter(x=>x.hp>0&&(x.statuses.fear||0)>0).forEach(x=>addStatus(x,"fear",1,99,f));}else{const a=slowestAlly(f);if(a)heal(a,Math.max(0,f.mag)*15,"補丁");}}
             if(owner==="t2"&&event==="debuff"&&target===f&&context.status==="silence"){teamOf(f).filter(x=>x.hp>0).forEach(x=>heal(x,statPower(f,"mag")*0.75,"補丁"));const e=alive(enemiesOf(f)).find(x=>x.statuses.fear>0);if(e)addStatus(e,"fear",1,99,f);}
-            if(owner==="高風險攤販修正版"&&event==="afterAttack"&&actor===f){const a=slowestAlly(f);if(a)heal(a,statPower(f,"mag")*0.5,"攤販治療");}
+            if(owner==="五歲抖音小屁孩"&&event==="damaged"&&target===f&&actor&&actor.team!==f.team){if(Math.random()<0.80){f.mag+=1;f.def+=1;if(Math.random()<0.50)addStatus(actor,"taunt",2,99,f);}}
             if(owner==="黃伯超"&&event==="afterAttack"&&actor===f&&target&&target.hp>0&&!f.yellowSkillUsed){f.yellowSkillUsed=true;const a=slowestAlly(f);if(a&&a.id!==f.id&&a.hp>100)dealRaw(f,a,100,"隊友生命消耗");f.phy*=3;dealRaw(f,target,statPower(f,"phy"),"超派鐵拳",{ignoreDefense:true});}
             if(owner==="消波塊"&&event==="turn"&&actor===f&&!f.selfSacrificeUsed){f.selfSacrificeUsed=true;const t=getValidTarget(f,battleState);if(t)executeIntrinsicSkill(f,t);}
             if(owner==="戰斬"&&event==="damaged"&&target&&target.team===f.team&&actor&&actor.team!==f.team&&(teamOf(f)._roundDamage||0)>1000&&!f._roundCounterTriggered){f._roundCounterTriggered=true;const teamPhysical=teamOf(f).reduce((sum,a)=>sum+Math.max(0,Number(a.phy)||0),0);const counterDamage=teamPhysical*50;if(counterDamage>0&&actor.hp>0){logMsg("  ⚔️ 戰斬觸發反擊！全隊物攻屬性總和 "+teamPhysical+" × 50，對 "+actor.name+" 造成 "+counterDamage+" 點物理傷害。");dealRaw(f,actor,counterDamage,"戰斬全隊反擊");}}
@@ -1709,12 +1683,12 @@
             const owner=f.replacedSkillSource||f.name;
             const probabilityBased=hasSkillTrait(f,"garrenJackForm")||["黑手","劉偉建","陳守琦","假面騎士Garren"].includes(owner);
             if(!canActivateSkill(f,probabilityBased)||!["basic","loop"].includes(context.source))return;
-            if(owner==="黑手"&&target&&Math.random()<0.3)dealRaw(f,target,Math.max(100,Math.max(f.phy,f.mag)*50)*3,"黑閃");
+            if(owner==="黑手"&&target&&Math.random()<0.30)dealRaw(f,target,Math.max(0,f.phy)*40,"黑閃");
             if(owner==="陳守琦"&&Math.random()<0.25){
                 const enemy=strongestEnemyPhysical(f);
                 if(enemy){const debuffs=["fear","weakness","disarm","silence","shieldBreak","taunt"];const picked=[];while(picked.length<3){const k=debuffs[Math.floor(Math.random()*debuffs.length)];if(!picked.includes(k))picked.push(k);}picked.forEach(k=>addStatus(enemy,k,1,99,f));logMsg("  🧩 "+f.name+" 追擊成功，對 "+enemy.name+" 施加三種隨機負面效果："+picked.join("、")+"。");}
             }
-            if(owner==="劉偉建"&&target&&Math.random()<0.75){teamOf(f).filter(x=>x.hp>0).forEach(x=>x.hp=Math.max(1,x.hp-100));addStatus(f,"taunt",1,99,f);f.mag*=3;dealRaw(f,target,statPower(f,"mag"),"醋飯反擊");}
+            if(owner==="劉偉建"&&target&&Math.random()<0.75){teamOf(f).filter(x=>x.hp>0).forEach(x=>x.hp=Math.max(1,x.hp-200));f.mag+=8;const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,Math.max(0,f.mag)*30,"超甲組的醋飯超難吃");addStatus(t,"taunt",2,99,f);}}
             if(hasSkillTrait(f,"garrenJackForm")&&Math.random()<0.70){
                 battleState.fighters.filter(x=>x.hp>0&&x.id!==f.id).forEach(u=>{dealRaw(f,u,statPower(f,"phy")*0.5*(u.team!==f.team?1.2:1),"Garren追擊");if(u.team!==f.team&&u.hp>0)addStatus(u,"confusion",1);});
             }
@@ -1774,15 +1748,20 @@
                 dealRaw(null,f,200,"唐新民承受魔法傷害");
             }
         }
-        function executeIntrinsicTurnSkill(f) {
-            const sourceName = f.replacedSkillSource || f.name;
-            // Round-start intrinsic skills that are not generic skills.
-            if(sourceName==="魔攻治療支援修正版"){
-                const t=slowestAlly(f); if(t) heal(t,statPower(f,"mag"),"魔攻治療修正版");
-            }
-            if(sourceName==="t王"){}
+        function executeIntrinsicTurnSkill(f){
+            const sourceName=f.replacedSkillSource||f.name;
+            if(sourceName==="萊爾校長"){teamOf(f).filter(a=>a.hp>0).forEach(a=>a.mag+=1);teamOf(f).filter(a=>a.hp>0&&(a.votes||0)>0).forEach(a=>a.votes+=50);}
+            if(sourceName==="屏東公園的神奇阿婆"){if(Math.random()<0.20)addStatus(f,"imprisoned",1,99,f);else{const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,Math.max(0,f.mag)*20,"弟弟你要不要試試看");addStatus(t,"weakness",1,99,f);}}}
+            if(sourceName==="酒駕司機"){const roll=Math.random();if(roll<0.10){defeatFighter(f,"挖底底龍・隨機歸零",true);return;}if(roll<0.45){addStatus(f,"imprisoned",1,99,f);return;}f.damageBonus=Math.min(5,(f.damageBonus||0)+0.40);f._timedDamageBuffs=f._timedDamageBuffs||[];f._timedDamageBuffs.push({amount:0.40,turns:2});const targets=alive(enemiesOf(f)).sort(()=>Math.random()-0.5).slice(0,1+Math.floor(Math.random()*3));targets.forEach(t=>dealRaw(f,t,Math.max(0,f.phy)*25,"挖底底龍"));}
+            if(sourceName==="阿帕契"){const targets=alive(enemiesOf(f)).sort(()=>Math.random()-0.5).slice(0,3);targets.forEach(t=>{dealRaw(f,t,Math.max(0,f.phy)*15,"咻咻咻蹦蹦蹦");if(t.hp>0&&Math.random()<0.25)addStatus(t,"disarm",1,99,f);});}
+            if(sourceName==="黃伯超"){const ally=slowestAlly(f);if(ally)ally.hp=Math.max(1,ally.hp-250);f.phy+=3;const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,Math.max(0,f.phy)*25,"超派鐵拳");if(t.hp>0&&Math.random()<0.40)addStatus(t,"weakness",1,99,f);}}
+            if(sourceName==="謝羿捷")executeXieSkill(f);
+            if(sourceName==="國士無雙")processMahjongActionDraws(f);
+            if(sourceName==="陳米荻"){const t=randomAlive(enemiesOf(f));if(t){const d=dealRaw(f,t,statPower(f,"mag")*1.5,"喵叫魔法傷害");heal(f,d*2,"詭異貓叫");}}
+            if(sourceName==="機率判定者修正版")executeProbabilitySkill(f);
+            if(sourceName==="t王"){f.strongAttack=f.phy+f.mag+f.crown;const t=alive(enemiesOf(f)).find(e=>e.statuses.fear>0)||randomAlive(enemiesOf(f));if(t&&f.strongAttack>0){dealRaw(f,t,f.strongAttack*50,"強攻物理傷害");f.strongAttack=0;}}
             if(sourceName==="真龍天子唐新民")executeTangXinminRoundSkill(f);
-
+            if(sourceName==="消波塊"&&!f.selfSacrificeUsed){f.selfSacrificeUsed=true;const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,f.hp*0.80,"裡面的人");enemiesOf(f).filter(e=>e.hp>0).forEach(e=>addStatus(e,"imprisoned",1,99,f));}defeatFighter(f,"裡面的人・自我犧牲",true);}
         }
 
 
