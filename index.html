@@ -992,6 +992,7 @@
             if(hasSkillTrait(target,"damageControlImmunity")&&canActivateSkill(target,true)&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown","speedDown"].includes(key)&&Math.random()<Math.min(1,0.45+(Number(target.skillRateBonus)||0))){logMsg(`  <span class="text-emerald-400">🛡️ ${target.name} 無視了【${key}】效果！</span>`);return false;}
             const before=target.statuses[key]||0;const effectiveMax=key==="burn"?5:max;target.statuses[key]=Math.min(effectiveMax,before+turns);const applied=target.statuses[key]>before;
             if(key==="taunt"&&source){target._tauntSourceId=source.id;target._tauntSourceTeam=source.team;}
+            if(applied&&key==="taunt"&&source){(battleState.fighters||[]).filter(x=>x.hp>0&&x.team===source.team&&x.name==="青鳥").forEach(bird=>{bird.taiwanValueStacks=(bird.taiwanValueStacks||0)+1;logMsg("  🐦【台灣價值】"+bird.name+"獲得一層，累積"+bird.taiwanValueStacks+"層。");});}
             if(applied&&key==="burn"&&source)target._burnSourcePower=Math.max(target._burnSourcePower||0,Math.max(Number(source.phy)||0,Number(source.mag)||0)*50);
             if(applied&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown","speedDown"].includes(key)){
                 triggerPassiveSkills("debuff",source,target,{status:key});
