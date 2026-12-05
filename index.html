@@ -984,7 +984,7 @@
         }
         function addStatus(target,key,turns=1,max=99,source=null){
             if(!target||target.hp<=0||!(key in target.statuses))return false;
-            if(hasSkillTrait(target,"damageControlImmunity")&&canActivateSkill(target,true)&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown","speedDown"].includes(key)&&Math.random()<0.75){logMsg(`  <span class="text-emerald-400">🛡️ ${target.name} 無視了【${key}】效果！</span>`);return false;}
+            if(hasSkillTrait(target,"damageControlImmunity")&&canActivateSkill(target,true)&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown","speedDown"].includes(key)&&Math.random()<0.45){logMsg(`  <span class="text-emerald-400">🛡️ ${target.name} 無視了【${key}】效果！</span>`);return false;}
             const before=target.statuses[key]||0;const effectiveMax=key==="burn"?5:max;target.statuses[key]=Math.min(effectiveMax,before+turns);const applied=target.statuses[key]>before;
             if(key==="taunt"&&source){target._tauntSourceId=source.id;target._tauntSourceTeam=source.team;}
             if(applied&&key==="burn"&&source)target._burnSourcePower=Math.max(target._burnSourcePower||0,Math.max(Number(source.phy)||0,Number(source.mag)||0)*50);
@@ -1126,7 +1126,7 @@
             if(!defender||defender.hp<=0||!(rawDmg>0))return 0;
             // 萊爾校長：隊友受擊時有20%機率完全免傷並清除該隊友全部負面狀態。
             const protector= (defender.team==="alpha"?battleState.alpha:battleState.beta).find(f=>f.hp>0&&f.name==="萊爾校長");
-            if(protector&&Math.random()<0.2){
+            if(protector&&Math.random()<0.25){
                 defender.hp=Math.min(defender.maxHp,defender.hp);
                 STATUS_KEYS.forEach(k=>{defender.statuses[k]=0;});
                 if(defender._hardControlBuff){defender.phy=defender._hardControlBuff.phy;defender.mag=defender._hardControlBuff.mag;defender._hardControlBuff=null;}
@@ -1135,7 +1135,7 @@
                 renderFighterCards();return 0;
             }
             if(hasSkillTrait(defender,"kobeDamageImmunity")&&canActivateSkill(defender,true)&&Math.random()<0.5)return 0;
-            if(hasSkillTrait(defender,"damageControlImmunity")&&canActivateSkill(defender,true)&&Math.random()<0.75)return 0;
+            if(hasSkillTrait(defender,"damageControlImmunity")&&canActivateSkill(defender,true)&&Math.random()<0.45){if(attacker&&attacker.team!==defender.team)addStatus(attacker,"taunt",1,99,defender);logMsg("  🛡️【我是說在座的各位都是垃圾】免疫傷害與控制，並嘲諷攻擊者！");return 0;}
             const dodgeChance=effectiveDodgeRate(defender);
             if(dodgeChance>0&&Math.random()<dodgeChance){logMsg("  💨 "+defender.name+" 觸發閃避（"+Math.round(dodgeChance*100)+"%），免疫此次傷害！");if(defender.name==="蚊子"&&attacker&&attacker.team!==defender.team&&!opts.skipMosquitoCounter&&String(dmgType).includes("物理")){const coefficient=Math.max(0,35-(defender._mosquitoDodgeCount||0)*5);defender._mosquitoDodgeCount=(defender._mosquitoDodgeCount||0)+1;if(coefficient>0&&attacker.hp>0){logMsg("  🦟 蚊子成功閃避，反擊係數"+coefficient+"（下次再降低5）！");dealRaw(defender,attacker,Math.max(0,defender.phy)*coefficient,"蚊子・閃避反擊",{skipMosquitoCounter:true});}}return 0;}
             if(defender.genericSkill==="關我屁事阿"&&canActivateSkill(defender,true)&&Math.random()<0.5){defender.def+=1;if(attacker&&attacker.team!==defender.team)attacker.phy=Math.max(0,attacker.phy-1);logMsg("  🛡️【關我屁事阿】發動！"+defender.name+"免疫此次傷害、防禦+1"+(attacker&&attacker.team!==defender.team?"，"+attacker.name+"物攻-1。":"。"));return 0;}
@@ -1210,16 +1210,7 @@
             renderFighterCards();return finalDmg;
         }
 
-                function transferLunaInheritance(luna) {
-            if (!luna || luna._lunaTransferred || !canActivateSkill(luna,false)) return;
-            luna._lunaTransferred = true;
-            const allies=teamOf(luna).filter(a=>a.hp>0&&a.id!==luna.id);
-            if(!allies.length){logMsg(`  <span class="text-slate-400">${luna.name} 陣亡，但沒有存活隊友可承接數值。</span>`);return;}
-            const receiver=allies.find(a=>a.name==="炎拳");
-            if(!receiver){logMsg(`  <span class="text-slate-400">${luna.name} 陣亡，但沒有存活的「炎拳」可承接數值。</span>`);return;}
-            receiver.phy+=luna.phy; receiver.mag+=luna.mag; receiver.def+=luna.def; receiver.spd+=luna.spd;
-            logMsg(`  <span class="text-orange-400 font-bold">🔥 ${luna.name} 觸發【活下去】，將物攻、魔攻、防禦、速度全數疊加給${receiver.name}！</span>`);
-        }
+                function transferLunaInheritance(luna){if(!luna||luna._lunaTransferred||!canActivateSkill(luna,false))return;luna._lunaTransferred=true;const own=teamOf(luna).filter(a=>a.hp>0&&a.id!==luna.id&&a.name==="炎拳"),enemy=(luna.team==="alpha"?battleState.beta:battleState.alpha).filter(a=>a.hp>0&&a.name==="炎拳");const receiver=own[0]||enemy[0];if(!receiver){logMsg("  🔥 露娜陣亡，場上沒有存活炎拳可承接屬性。");return;}receiver.phy+=luna.phy;receiver.mag+=luna.mag;receiver.def+=luna.def;receiver.spd+=luna.spd;logMsg("  🔥【活下去】露娜將四項屬性全數交給"+(own.length?"我方":"敵方")+"炎拳 "+receiver.name+"！");}
         function checkKamenRiderCounters(defender,battleState,attacker=null){
             if(!defender||!["alpha","beta"].includes(defender.team))return;
             const eventLabel=(attacker?.displayName||attacker?.name||"環境傷害")+" → "+(defender?.displayName||defender?.name||"未知目標");
@@ -1511,29 +1502,13 @@
                 }
             })) return;
 
-            if (special("黃宏成台灣阿成世界偉人財神總統",()=>{
-                const eggTarget=target;
-                dealRaw(f,eggTarget,statPower(f,"phy")*20,"一定當選・巨蛋",{ignoreDefense:true});
-                eggTarget.spd=Math.floor(eggTarget.spd*0.8);
-                if((eggTarget.votes||0)>0)eggTarget.votes=Math.floor(eggTarget.votes*0.9);
-                logMsg("  🥚 黃宏成拿出一顆很大的蛋砸向 "+eggTarget.name+"！速度降低20%。");
-            })) return;
+            if (special("黃宏成台灣阿成世界偉人財神總統",()=>{const votes=teamOf(f).reduce((n,a)=>n+Math.max(0,a.votes||0),0),damage=Math.max(0,f.phy)*25*votes*0.01;dealRaw(f,target,damage,"一定當選・巨蛋");target.spd=Math.max(0,Math.floor(target.spd*0.8));if((target.votes||0)>0)target.votes=Math.floor(target.votes*0.9);logMsg("  🥚 巨蛋命中 "+target.name+"，我方總選票"+votes+"，傷害"+Math.floor(damage)+"。");})) return;
 
-            if (special("炎拳",()=>{
-                if (f.statuses.burn <= 0) { logMsg(`  <span class="text-slate-400">🔥 炎拳沒有焚燒，技能未能使用。</span>`); performBasicAttack(f,target,false); return; }
-                dealRaw(f,target,mixedPower(f)*1.2,"炎拳");
-                f.def=0;
-            })) return;
+            if (special("炎拳",()=>{})) return;
 
-            if (special("重裝穿透單位修正版",()=>{
-                const dmg=statPower(f,"phy")*3;
-                dealRaw(f,target,dmg,"徹甲彈傷害",{ignoreDefense:true});
-                addStatus(target,"burn",2,15,f);
-            })) return;
+            if (special("天安門好夥伴",()=>{dealRaw(f,target,Math.max(0,f.phy)*30,"掃地專業戶・真實傷害",{trueDamage:true});if(target.hp>0)addStatus(target,"burn",1,99,f);} )) return;
 
-            if (special("破盾重擊者修正版",()=>{
-                addStatus(target,"shieldBreak",1); dealRaw(f,target,statPower(f,"phy")*1.4,"給你一拳");
-            })) return;
+            if (special("酒醉老爹",()=>{dealRaw(f,target,Math.max(0,f.phy)*25,"還敢頂嘴，我直接給你一拳");if(target.hp>0)addStatus(target,"shieldBreak",2,99,f);} )) return;
 
             if (special("t3",()=>{})) return; // 擲骰效果已整合至普攻傷害計算
 
@@ -1569,10 +1544,7 @@
                 }
             })) return;
 
-            if (special("裝甲壓制單位修正版",()=>{
-                if(Math.random()<0.25){ defeatFighter(target,"技能直接擊倒",true); logMsg(`  <span class="text-rose-500 font-bold">💥 裝甲壓制單位修正版 直接擊倒 ${target.name}！</span>`); }
-                else { target.spd=0; addStatus(target,"silence",1,99,f); addStatus(target,"imprisoned",1,99,f); }
-            })) return;
+            if (special("超級大胖",()=>{target.spd=0;addStatus(target,"imprisoned",1,99,f);if(Math.random()<0.25)dealRaw(f,target,target.maxHp*0.15,"泰山壓頂・生命傷害",{trueDamage:true});})) return;
 
             if (special("國士無雙",()=>{})) return;
 
@@ -1596,23 +1568,9 @@
 
             if (special("防禦盾",()=>{})) return;
 
-            if (special("雙層嘲諷戰士修正版",()=>{
-                addStatus(target,"taunt",1,99,f); addStatus(target,"fear",1,99,f);
-                target.tauntStacks=(target.tauntStacks||0)+1;
-                if(target.tauntStacks>=2){
-                    dealRaw(f,target,statPower(f,"mag")*8,"雙層嘲諷魔法傷害修正版");
-                    f.phy+=Math.floor(target.phy*0.5); f.mag+=Math.floor(target.mag*0.5);
-                    addStatus(target,"confusion",2,99,f);
-                    target.tauntStacks=0;
-                    logMsg("  🌀 "+f.name+" 觸發雙層嘲諷特殊技能，"+target.name+" 的已記錄嘲諷層數歸零！");
-                } else dealRaw(f,target,statPower(f,"mag"),"雙層嘲諷魔法傷害修正版");
-            })) return;
+            if (special("青鳥",()=>{const stacks=f.taiwanValueStacks||0;addStatus(target,"taunt",1,99,f);addStatus(target,"fear",1,99,f);f.taiwanValueStacks=(f.taiwanValueStacks||0)+1;dealRaw(f,target,Math.max(0,f.mag)*(40+stacks*2),"在網路上散布爭議言論");if(target.hp>0&&Math.random()<0.20){const p=Math.floor(target.phy*0.5),m=Math.floor(target.mag*0.5);target.phy-=p;target.mag-=m;f.phy+=p;f.mag+=m;addStatus(target,"confusion",1,99,f);}})) return;
 
-            if (special("柯文哲",()=>{
-                addStatus(target,"shieldBreak",1,99,f); dealRaw(f,target,statPower(f,"mag")*2.5,"破盾魔法傷害",{ignoreDefense:true});
-                target.betrayal=(target.betrayal||0)+1;
-                if(target.betrayal>=2){addStatus(target,"imprisoned",2,99,f);target.betrayal=0;}
-            })) return;
+            if (special("柯文哲",()=>{dealRaw(f,target,Math.max(0,f.mag)*25,"賴祥德偶似不會區湖的");const chance=Math.min(1,Math.max(0,f.maxHp-f.hp)/Math.max(1,f.maxHp));if(Math.random()<chance)addStatus(target,"imprisoned",3,99,f);} )) return;
 
             if (special("謝新達",()=>{})) return;
 
@@ -1666,7 +1624,7 @@
                 }
             }
             if(owner==="神雷霆aka宙斯"&&event==="turn"&&actor===f){/* 抽陀螺在角色回合主流程執行 */ }
-            if(hasSkillTrait(f,"damageControlImmunity")&&event==="damaged"&&target===f)addStatus(f,"taunt",2,99,f);
+            if(hasSkillTrait(f,"damageControlImmunity")&&event==="damaged"&&target===f&&actor&&actor.team!==f.team)addStatus(actor,"taunt",1,99,f);
             if(owner==="炎拳"&&event==="debuff"&&target&&target.team===f.team&&context.status==="burn"&&Math.random()<0.65){alive(enemiesOf(f)).forEach(e=>dealRaw(f,e,Math.max(0,f.phy)*25,"火火拳"));const t=randomAlive(enemiesOf(f));if(t)addStatus(t,"burn",1,99,f);f.def=0;}
             if(owner==="高職廁所召喚師"&&event==="turn"&&actor===f&&!f._babySummoned){/* summon is created at battle start */}
             if(owner==="陳星偉"&&event==="turn"&&actor===f)f.baseDamageMult=Math.min(20,(f.baseDamageMult||1)*1.5);
