@@ -379,7 +379,7 @@
 
         // 依角色表中「發動本身有機率門檻」的觸發描述列入；
         // 只有效果結果隨機、但技能每次都會發動者，不列入。
-        const PROBABILITY_BASED_INTRINSIC_SKILLS = new Set(["炎拳","天安門好夥伴","酒醉老爹","屏東公園的神奇阿婆","五歲抖音小屁孩","奶媽","酒駕司機","黑手","斷水流大師兄","超級大胖","阿帕契","青鳥","柯文哲","劉偉建","假面騎士Garren","陳守琦"]);
+        const PROBABILITY_BASED_INTRINSIC_SKILLS = new Set(["炎拳","天安門好夥伴","酒醉老爹","屏東公園的神奇阿婆","五歲抖音小屁孩","奶媽","酒駕司機","黑手","斷水流大師兄","超級大胖","阿帕契","青鳥","柯文哲","劉偉建","假面騎士Garren","陳守琦","萊爾校長"]);
 
         // 技能以能力識別碼繼承，不依賴繼承者本人的角色名稱。
         const CHARACTER_SKILL_TRAITS = Object.freeze({
@@ -396,7 +396,7 @@
             "竹子": ["bambooSpread"]
         });
         const PROBABILITY_BASED_INTRINSIC_ACTIONS = new Set(["天安門好夥伴","酒醉老爹","青鳥","柯文哲","黃宏成台灣阿成世界偉人財神總統","奶媽","超級大胖","某大咖冠軍寶可夢訓練家"]);
-        const PROBABILITY_BASED_GENERIC_SKILLS = new Set(["Yes！Yes！Yes！！","給你一拳","支援","攻擊","硬控","全隊增幅修正版","打斷你的腿","嘿嘿見鬼啦！","把你罵破防","盲盒年度出清","毀滅光線","你別死啊！","Royal Straight Flush（皇家同花順）","孤注一擲","Explosion","火球術","Wild Cyclone（狂嘯疾風）","菜刀借我用","兩岸猿聲啼不斷","喊著什麼友情啊羈絆啊衝過去","好啦我幫你看火車票","老師菜菜撈撈","點個名認識一下各位，才知道期末要當誰","推背圖五十四象","魔法封鎖追擊修正版","把經書撿起來","物理追擊修正版","這就是屬於猴子的羈絆","追加攻擊修正版","盲盒年度出清","關我屁事阿","興許是迴圈","受擊防禦強化修正版","噴水","ALL IN"]);
+        const PROBABILITY_BASED_GENERIC_SKILLS = new Set(["Yes！Yes！Yes！！","給你一拳","支援","攻擊","硬控","全隊增幅修正版","打斷你的腿","嘿嘿見鬼啦！","把你罵破防","盲盒年度出清","毀滅光線","你別死啊！","Royal Straight Flush（皇家同花順）","孤注一擲","Explosion","火球術","Wild Cyclone（狂嘯疾風）","菜刀借我用","兩岸猿聲啼不斷","喊著什麼友情啊羈絆啊衝過去","好啦我幫你看火車票","老師菜菜撈撈","點個名認識一下各位，才知道期末要當誰","推背圖五十四象","魔法封鎖追擊修正版","把經書撿起來","物理追擊修正版","這就是屬於猴子的羈絆","追加攻擊修正版","盲盒年度出清","關我屁事阿","興許是迴圈","受擊防禦強化修正版","噴水","ALL IN","虛弱物理追擊修正版"]);
         function getCharacterSkillTraits(name){return [...(CHARACTER_SKILL_TRAITS[name]||[])];}
         function hasSkillTrait(f,trait){return !!f&&Array.isArray(f.skillTraits)&&f.skillTraits.includes(trait);}
         function canActivateSkill(f,probabilityBased=false){if(!f||(f.statuses?.imprisoned||0)>0)return false;if(probabilityBased&&(f.statuses?.silence||0)>0)return false;if(!probabilityBased&&(f.statuses?.fatigue||0)>0)return false;return true;}
@@ -989,7 +989,7 @@
         }
         function addStatus(target,key,turns=1,max=99,source=null){
             if(!target||target.hp<=0||!(key in target.statuses))return false;
-            if(hasSkillTrait(target,"damageControlImmunity")&&canActivateSkill(target,true)&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown","speedDown"].includes(key)&&Math.random()<0.45){logMsg(`  <span class="text-emerald-400">🛡️ ${target.name} 無視了【${key}】效果！</span>`);return false;}
+            if(hasSkillTrait(target,"damageControlImmunity")&&canActivateSkill(target,true)&&["burn","imprisoned","fear","weakness","disarm","silence","taunt","confusion","shieldBreak","fatigue","damageDown","speedDown"].includes(key)&&Math.random()<Math.min(1,0.45+(Number(target.skillRateBonus)||0))){logMsg(`  <span class="text-emerald-400">🛡️ ${target.name} 無視了【${key}】效果！</span>`);return false;}
             const before=target.statuses[key]||0;const effectiveMax=key==="burn"?5:max;target.statuses[key]=Math.min(effectiveMax,before+turns);const applied=target.statuses[key]>before;
             if(key==="taunt"&&source){target._tauntSourceId=source.id;target._tauntSourceTeam=source.team;}
             if(applied&&key==="burn"&&source)target._burnSourcePower=Math.max(target._burnSourcePower||0,Math.max(Number(source.phy)||0,Number(source.mag)||0)*50);
@@ -1133,7 +1133,7 @@
             if(!defender||defender.hp<=0||!(rawDmg>0))return 0;
             // 萊爾校長：隊友受擊時有20%機率完全免傷並清除該隊友全部負面狀態。
             const protector= (defender.team==="alpha"?battleState.alpha:battleState.beta).find(f=>f.hp>0&&f.name==="萊爾校長");
-            if(protector&&Math.random()<0.25){
+            if(protector&&Math.random()<Math.min(1,0.25+(Number(protector.skillRateBonus)||0))){
                 defender.hp=Math.min(defender.maxHp,defender.hp);
                 STATUS_KEYS.forEach(k=>{defender.statuses[k]=0;});
                 if(defender._hardControlBuff){defender.phy=defender._hardControlBuff.phy;defender.mag=defender._hardControlBuff.mag;defender._hardControlBuff=null;}
@@ -1142,7 +1142,7 @@
                 renderFighterCards();return 0;
             }
             if(hasSkillTrait(defender,"kobeDamageImmunity")&&canActivateSkill(defender,true)&&Math.random()<0.5)return 0;
-            if(hasSkillTrait(defender,"damageControlImmunity")&&canActivateSkill(defender,true)&&Math.random()<0.45){if(attacker&&attacker.team!==defender.team)addStatus(attacker,"taunt",1,99,defender);logMsg("  🛡️【我是說在座的各位都是垃圾】免疫傷害與控制，並嘲諷攻擊者！");return 0;}
+            if(hasSkillTrait(defender,"damageControlImmunity")&&canActivateSkill(defender,true)&&Math.random()<Math.min(1,0.45+(Number(defender.skillRateBonus)||0))){if(attacker&&attacker.team!==defender.team)addStatus(attacker,"taunt",1,99,defender);logMsg("  🛡️【我是說在座的各位都是垃圾】免疫傷害與控制，並嘲諷攻擊者！");return 0;}
             const dodgeChance=effectiveDodgeRate(defender);
             if(dodgeChance>0&&Math.random()<dodgeChance){logMsg("  💨 "+defender.name+" 觸發閃避（"+Math.round(dodgeChance*100)+"%），免疫此次傷害！");if(defender.name==="蚊子"&&attacker&&attacker.team!==defender.team&&!opts.skipMosquitoCounter&&String(dmgType).includes("物理")){const coefficient=Math.max(0,35-(defender._mosquitoDodgeCount||0)*5);defender._mosquitoDodgeCount=(defender._mosquitoDodgeCount||0)+1;if(coefficient>0&&attacker.hp>0){logMsg("  🦟 蚊子成功閃避，反擊係數"+coefficient+"（下次再降低5）！");dealRaw(defender,attacker,Math.max(0,defender.phy)*coefficient,"蚊子・閃避反擊",{skipMosquitoCounter:true});}}return 0;}
             if(defender.genericSkill==="關我屁事阿"&&canActivateSkill(defender,true)&&Math.random()<0.5){defender.def+=1;if(attacker&&attacker.team!==defender.team)attacker.phy=Math.max(0,attacker.phy-1);logMsg("  🛡️【關我屁事阿】發動！"+defender.name+"免疫此次傷害、防禦+1"+(attacker&&attacker.team!==defender.team?"，"+attacker.name+"物攻-1。":"。"));return 0;}
@@ -1345,7 +1345,7 @@
             if((f.statuses.imprisoned||0)>0){logMsg("  🔒 "+f.name+" 處於【監禁】，本回合普攻及所有技能均被封鎖！");return;}
             executeTurnSkill(f);
             if(f.hp<=0)return;
-            if(f._skipCurrentAction){f._skipCurrentAction=false;return;}
+            if(f._skipCurrentAction){f._skipCurrentAction=false;f.statuses.imprisoned=0;return;}
             const sourceName=f.replacedSkillSource||f.name;
             if(f.isBaby){const t=randomAlive(enemiesOf(f));if(t){const d=dealRaw(f,t,Math.max(0,f.phy)*10,"寶寶特殊普攻");if(d>0){triggerPassiveSkills("afterAttack",f,t,{damage:d});doChaseSkills(f,t,{damage:d,source:"basic"});}}return;}
             if(canActivateSkill(f,false)&&sourceName==="超粗健身熊"&&Math.random()<0.60){const targets=alive(enemiesOf(f)).slice().sort(()=>Math.random()-0.5).slice(0,2);targets.forEach(t=>addStatus(t,"taunt",1,99,f));if(targets.length)logMsg("  🐻【練它！】發動，嘲諷"+targets.map(t=>t.name).join("、")+" 1回合。");}
@@ -1613,12 +1613,12 @@
             }
             if(owner==="神雷霆aka宙斯"&&event==="turn"&&actor===f){/* 抽陀螺在角色回合主流程執行 */ }
             if(hasSkillTrait(f,"damageControlImmunity")&&event==="damaged"&&target===f&&actor&&actor.team!==f.team)addStatus(actor,"taunt",1,99,f);
-            if(owner==="炎拳"&&event==="debuff"&&target&&target.team===f.team&&context.status==="burn"&&Math.random()<0.65){alive(enemiesOf(f)).forEach(e=>dealRaw(f,e,Math.max(0,f.phy)*25,"火火拳"));const t=randomAlive(enemiesOf(f));if(t)addStatus(t,"burn",1,99,f);f.def=0;}
+            if(owner==="炎拳"&&event==="debuff"&&target&&target.team===f.team&&context.status==="burn"&&Math.random()<Math.min(1,0.65+(Number(f.skillRateBonus)||0))){alive(enemiesOf(f)).forEach(e=>dealRaw(f,e,Math.max(0,f.phy)*25,"火火拳"));const t=randomAlive(enemiesOf(f));if(t)addStatus(t,"burn",1,99,f);f.def=0;}
             if(owner==="高職廁所召喚師"&&event==="turn"&&actor===f&&!f._babySummoned){/* summon is created at battle start */}
             if(owner==="陳星偉"&&event==="turn"&&actor===f)f.baseDamageMult=Math.min(20,(f.baseDamageMult||1)*1.5);
             if(owner==="t2"&&event==="afterAttack"&&actor===f){if((f.statuses.silence||0)>0){teamOf(f).filter(a=>a.hp>0).forEach(a=>heal(a,Math.max(0,f.mag)*15,"補丁"));battleState.fighters.filter(x=>x.hp>0&&(x.statuses.fear||0)>0).forEach(x=>addStatus(x,"fear",1,99,f));}else{const a=slowestAlly(f);if(a)heal(a,Math.max(0,f.mag)*15,"補丁");}}
             if(owner==="t2"&&event==="debuff"&&target===f&&context.status==="silence"){teamOf(f).filter(x=>x.hp>0).forEach(x=>heal(x,statPower(f,"mag")*0.75,"補丁"));const e=alive(enemiesOf(f)).find(x=>x.statuses.fear>0);if(e)addStatus(e,"fear",1,99,f);}
-            if(owner==="五歲抖音小屁孩"&&event==="damaged"&&target===f&&actor&&actor.team!==f.team){if(Math.random()<0.80){f.mag+=1;f.def+=1;if(Math.random()<0.50)addStatus(actor,"taunt",2,99,f);}}
+            if(owner==="五歲抖音小屁孩"&&event==="damaged"&&target===f&&actor&&actor.team!==f.team){if(Math.random()<Math.min(1,0.80+(Number(f.skillRateBonus)||0))){f.mag+=1;f.def+=1;if(Math.random()<0.50)addStatus(actor,"taunt",2,99,f);}}
             if(owner==="黃伯超"&&event==="afterAttack"&&actor===f&&target&&target.hp>0&&!f.yellowSkillUsed){f.yellowSkillUsed=true;const a=slowestAlly(f);if(a&&a.id!==f.id&&a.hp>100)dealRaw(f,a,100,"隊友生命消耗");f.phy*=3;dealRaw(f,target,statPower(f,"phy"),"超派鐵拳",{ignoreDefense:true});}
             if(owner==="消波塊"&&event==="turn"&&actor===f&&!f.selfSacrificeUsed){f.selfSacrificeUsed=true;const t=getValidTarget(f,battleState);if(t)executeIntrinsicSkill(f,t);}
             if(owner==="戰斬"&&event==="damaged"&&target&&target.team===f.team&&actor&&actor.team!==f.team&&(teamOf(f)._roundDamage||0)>1000&&!f._roundCounterTriggered){f._roundCounterTriggered=true;const teamPhysical=teamOf(f).reduce((sum,a)=>sum+Math.max(0,Number(a.phy)||0),0);const counterDamage=teamPhysical*50;if(counterDamage>0&&actor.hp>0){logMsg("  ⚔️ 戰斬觸發反擊！全隊物攻屬性總和 "+teamPhysical+" × 50，對 "+actor.name+" 造成 "+counterDamage+" 點物理傷害。");dealRaw(f,actor,counterDamage,"戰斬全隊反擊");}}
@@ -1629,13 +1629,13 @@
             const owner=f.replacedSkillSource||f.name;
             const probabilityBased=hasSkillTrait(f,"garrenJackForm")||["黑手","劉偉建","陳守琦","假面騎士Garren"].includes(owner);
             if(!canActivateSkill(f,probabilityBased)||!["basic","loop"].includes(context.source))return;
-            if(owner==="黑手"&&target&&Math.random()<0.30)dealRaw(f,target,Math.max(0,f.phy)*40,"黑閃");
+            if(owner==="黑手"&&target&&Math.random()<Math.min(1,0.30+(Number(f.skillRateBonus)||0)))dealRaw(f,target,Math.max(0,f.phy)*40,"黑閃");
             if(owner==="陳守琦"&&Math.random()<0.25){
                 const enemy=strongestEnemyPhysical(f);
                 if(enemy){const debuffs=["fear","weakness","disarm","silence","shieldBreak","taunt"];const picked=[];while(picked.length<3){const k=debuffs[Math.floor(Math.random()*debuffs.length)];if(!picked.includes(k))picked.push(k);}picked.forEach(k=>addStatus(enemy,k,1,99,f));logMsg("  🧩 "+f.name+" 追擊成功，對 "+enemy.name+" 施加三種隨機負面效果："+picked.join("、")+"。");}
             }
-            if(owner==="劉偉建"&&target&&Math.random()<0.75){teamOf(f).filter(x=>x.hp>0).forEach(x=>x.hp=Math.max(1,x.hp-200));f.mag+=8;const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,Math.max(0,f.mag)*30,"超甲組的醋飯超難吃");addStatus(t,"taunt",2,99,f);}}
-            if(hasSkillTrait(f,"garrenJackForm")&&Math.random()<0.70){
+            if(owner==="劉偉建"&&target&&Math.random()<Math.min(1,0.75+(Number(f.skillRateBonus)||0))){teamOf(f).filter(x=>x.hp>0).forEach(x=>x.hp=Math.max(1,x.hp-200));f.mag+=8;const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,Math.max(0,f.mag)*30,"超甲組的醋飯超難吃");addStatus(t,"taunt",2,99,f);}}
+            if(hasSkillTrait(f,"garrenJackForm")&&Math.random()<Math.min(1,0.70+(Number(f.skillRateBonus)||0))){
                 battleState.fighters.filter(x=>x.hp>0&&x.id!==f.id).forEach(u=>{const isTarget=u.id===target?.id,scale=isTarget&&u.team!==f.team?1.2:1;dealRaw(f,u,Math.max(0,f.phy)*15*scale,"橘前輩！難道你背叛我們了嗎");if(isTarget&&u.team!==f.team&&u.hp>0&&Math.random()<0.70)addStatus(u,"confusion",1,99,f);});
             }
         }
@@ -1697,8 +1697,8 @@
         function executeIntrinsicTurnSkill(f){
             const sourceName=f.replacedSkillSource||f.name;
             if(sourceName==="萊爾校長"){teamOf(f).filter(a=>a.hp>0).forEach(a=>a.mag+=1);teamOf(f).filter(a=>a.hp>0&&(a.votes||0)>0).forEach(a=>a.votes+=50);}
-            if(sourceName==="屏東公園的神奇阿婆"){if(Math.random()<0.20){f._skipCurrentAction=true;logMsg("  🔒【弟弟你要不要試試看】本回合受到監禁，跳過行動。");}else{const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,Math.max(0,f.mag)*20,"弟弟你要不要試試看");addStatus(t,"weakness",1,99,f);}}}
-            if(sourceName==="酒駕司機"){const roll=Math.random();if(roll<0.10){defeatFighter(f,"挖底底龍・隨機歸零",true);return;}if(roll<0.45){f._skipCurrentAction=true;logMsg("  🔒【挖底底龍】受到監禁，本回合跳過行動。");return;}f.damageBonus=Math.min(5,(f.damageBonus||0)+0.40);f._timedDamageBuffs=f._timedDamageBuffs||[];f._timedDamageBuffs.push({amount:0.40,turns:2});const targets=alive(enemiesOf(f)).sort(()=>Math.random()-0.5).slice(0,1+Math.floor(Math.random()*3));targets.forEach(t=>dealRaw(f,t,Math.max(0,f.phy)*25,"挖底底龍"));}
+            if(sourceName==="屏東公園的神奇阿婆"){if(Math.random()<0.20){addStatus(f,"imprisoned",1,99,f);f._skipCurrentAction=true;logMsg("  🔒【弟弟你要不要試試看】本回合受到監禁，跳過行動。");}else{const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,Math.max(0,f.mag)*20,"弟弟你要不要試試看");addStatus(t,"weakness",1,99,f);}}}
+            if(sourceName==="酒駕司機"){const roll=Math.random();if(roll<0.10){defeatFighter(f,"挖底底龍・隨機歸零",true);return;}if(roll<0.45){addStatus(f,"imprisoned",1,99,f);f._skipCurrentAction=true;logMsg("  🔒【挖底底龍】受到監禁，本回合跳過行動。");return;}f.damageBonus=Math.min(5,(f.damageBonus||0)+0.40);f._timedDamageBuffs=f._timedDamageBuffs||[];f._timedDamageBuffs.push({amount:0.40,turns:1});const targets=alive(enemiesOf(f)).sort(()=>Math.random()-0.5).slice(0,1+Math.floor(Math.random()*3));targets.forEach(t=>dealRaw(f,t,Math.max(0,f.phy)*25,"挖底底龍"));}
             if(sourceName==="阿帕契"){const targets=alive(enemiesOf(f)).sort(()=>Math.random()-0.5).slice(0,3);targets.forEach(t=>{dealRaw(f,t,Math.max(0,f.phy)*15,"咻咻咻蹦蹦蹦");if(t.hp>0&&Math.random()<0.25)addStatus(t,"disarm",1,99,f);});}
             if(sourceName==="黃伯超"){const ally=slowestAlly(f);if(ally)ally.hp=Math.max(1,ally.hp-250);f.phy+=3;const t=randomAlive(enemiesOf(f));if(t){dealRaw(f,t,Math.max(0,f.phy)*25,"超派鐵拳");if(t.hp>0&&Math.random()<0.40)addStatus(t,"weakness",1,99,f);}}
             if(sourceName==="謝羿捷")executeXieSkill(f);
