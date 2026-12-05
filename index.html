@@ -477,7 +477,7 @@
         // 依使用者指定的描述格式，自動統一技能分類。
         function inferSkillTrigger(desc){
             const d=String(desc||"").trim();
-            if(/^\d+%機率/.test(d))return "主動";
+            if(/^\d+%(?:機率)?/.test(d))return "主動";
             if(/輪到(?:自己|自身)(?:的)?(?:行動)?回合|輪到自己時/.test(d))return "回合技";
             if(/^普攻(?:命中)?後/.test(d))return "追擊";
             return "被動";
