@@ -1496,10 +1496,11 @@
             const previousTurn=battleState.activeCharacterTurn||null;
             battleState.activeCharacterTurn={actorId:f.id,reactionCounts:Object.create(null)};
             const statusSnapshot={...f.statuses,_trainDamageBuffs:[...(f._trainDamageBuffs||[])],_combatBuffs:[...(f._combatBuffs||[])],_timedSpeedBuffs:[...(f._timedSpeedBuffs||[])],_timedDamageBuffs:[...(f._timedDamageBuffs||[])]};
+            const stayDRWasActive=(f._stayDRTurns||0)>0;
             try{executeFighterTurnCore(f);}
             finally{
                 decrementStatusesForFighter(f,statusSnapshot);
-                if(f._stayDRTurns>0){f._stayDRTurns--;if(f._stayDRTurns===0)f.damageReduction=Math.max(0,(f.damageReduction||0)-0.15);}
+                if(stayDRWasActive&&f._stayDRTurns>0){f._stayDRTurns--;if(f._stayDRTurns===0)f.damageReduction=Math.max(0,(f.damageReduction||0)-0.15);}
                 if(f._nameDaoReady&&(battleState.round||1)>f._nameDaoExpiresRound){f._nameDaoReady=false;}
                 battleState.fighters.forEach(x=>{if(x._controlImmuneTurnId===f.id)delete x._controlImmuneTurnId;});
                 battleState.activeCharacterTurn=previousTurn;
