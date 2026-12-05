@@ -396,7 +396,7 @@
         function hasSkillTrait(f,trait){return !!f&&Array.isArray(f.skillTraits)&&f.skillTraits.includes(trait);}
         function canActivateSkill(f,probabilityBased=false){if(!f||(f.statuses?.imprisoned||0)>0)return false;if(probabilityBased&&(f.statuses?.silence||0)>0)return false;if(!probabilityBased&&(f.statuses?.fatigue||0)>0)return false;return true;}
         function isProbabilityBasedGenericSkill(f){return !!f&&PROBABILITY_BASED_GENERIC_SKILLS.has(f.genericSkill);}
-        function effectiveDodgeRate(f){return Math.max(0,Math.min(1,(Number(f?.dodgeRate)||0)+(f?._combatBuffs||[]).reduce((n,b)=>n+(Number(b.dodge)||0),0));}
+        function effectiveDodgeRate(f){return Math.max(0,Math.min(1,(Number(f?.dodgeRate)||0)+(f?._combatBuffs||[]).reduce((n,b)=>n+(Number(b.dodge)||0),0)));}
         function temporaryDamageBonus(f){return (f?._combatBuffs||[]).reduce((n,b)=>n+(Number(b.damage)||0),0);}
         function genericSkillRoll(f,rate){return Math.random()<Math.min(1,rate+(Number(f?.skillRateBonus)||0));}
         function isProbabilityBasedIntrinsicAction(f){return PROBABILITY_BASED_INTRINSIC_ACTIONS.has(f?.replacedSkillSource||f?.name);}
@@ -1075,7 +1075,7 @@
                 if((snapshot[k]||0)>0&&(f.statuses[k]||0)>0){f.statuses[k]=Math.max(0,f.statuses[k]-1);if(k==="taunt"&&f.statuses.taunt<=0){f._tauntSourceId=null;f._tauntSourceTeam=null;}if(k==="speedDown"&&f.statuses.speedDown<=0){if(f._speedDownFactor>0){f.spd=Math.round(f.spd/f._speedDownFactor);delete f._speedDownFactor;}if(f._speedDownFlat>0){f.spd+=f._speedDownFlat;delete f._speedDownFlat;}}}
             });
             // 只遞減本回合開始前已存在的增傷層，避免自己施放時立即消耗一回合。
-            if(Array.isArray(f._combatBuffs)&&(snapshot._combatBuffs||[]).length){const oldCount=(snapshot._combatBuffs||[]).length;f._combatBuffs=f._combatBuffs.filter((b,i)=>i>=oldCount||b.turns>1).map((b,i)=>i<oldCount?({...b,turns:b.turns-1}):b);}
+            if(Array.isArray(f._combatBuffs)&&(snapshot._combatBuffs||[]).length){const previous=snapshot._combatBuffs||[];f._combatBuffs=f._combatBuffs.flatMap(b=>{if(!previous.includes(b))return [b];b.turns=Math.max(0,(b.turns||1)-1);return b.turns>0?[b]:[];});}
             if(Array.isArray(f._trainDamageBuffs)&&(snapshot._trainDamageBuffs||[]).length){
                 const remaining=[];
                 let expired=0;
@@ -1456,7 +1456,7 @@
             if(!f||f.hp<=0)return;
             const previousTurn=battleState.activeCharacterTurn||null;
             battleState.activeCharacterTurn={actorId:f.id,reactionCounts:Object.create(null)};
-            const statusSnapshot={...f.statuses,_trainDamageBuffs:[...(f._trainDamageBuffs||[])],_combatBuffs:(f._combatBuffs||[]).map(b=>({...b}))};
+            const statusSnapshot={...f.statuses,_trainDamageBuffs:[...(f._trainDamageBuffs||[])],_combatBuffs:[...(f._combatBuffs||[])]};
             try{return executeFighterTurnCore(f);}
             finally{
                 decrementStatusesForFighter(f,statusSnapshot);
