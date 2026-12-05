@@ -1485,7 +1485,7 @@
             if (!f || f.hp <= 0 || !target || target.hp <= 0) return;
             const sourceName=f.replacedSkillSource||f.name;
             if(!canActivateSkill(f,PROBABILITY_BASED_INTRINSIC_ACTIONS.has(sourceName)))return;
-            if(f.transformed&&f.intrinsicSkill==="Wild Cyclone（狂嘯疾風）"){const strong=f.spd>=target.spd&&f.def>=target.def&&f.phy>=target.phy;dealRaw(f,target,statPower(f,"phy")*(strong?2:1),"Wild Cyclone");return;}
+            if(f.transformed&&f.intrinsicSkill==="Wild Cyclone（狂嘯疾風）"){const strong=f.spd>=target.spd&&f.def>=target.def&&f.phy>=target.phy;dealRaw(f,target,Math.max(0,f.phy)*(strong?35:20),"Wild Cyclone");return;}
             if(f.transformed&&f.intrinsicSkill==="Royal Straight Flush（皇家同花順）"){enemiesOf(f).filter(e=>e.hp>0).forEach(e=>dealRaw(f,e,statPower(f,"phy")*1.6,"Royal Straight Flush"));return;}
             const special = (name, fn) => { if (sourceName === name) { fn(); return true; } return false; };
             if(special("某大咖冠軍寶可夢訓練家",()=>{const allies=alive(teamOf(f));if(!allies.length)return;const highest=Math.max(...allies.map(effectiveDodgeRate));const candidates=allies.filter(a=>effectiveDodgeRate(a)===highest);const ally=candidates[Math.floor(Math.random()*candidates.length)];ally._combatBuffs=ally._combatBuffs||[];ally._combatBuffs.push({turns:1,dodge:0.25,damage:0.25});logMsg("  ⚡【快閃開！！】"+ally.name+" 閃避率+25%、傷害+25%，持續至其下一次行動結束。");})) return;
@@ -1874,7 +1874,7 @@
             if(s==="機械劍"&&event==="debuff"&&target&&target.team!==f.team){const candidates=alive(enemiesOf(f));if(candidates.length){const maxCount=Math.max(...candidates.map(negativeCount));const tied=candidates.filter(e=>negativeCount(e)===maxCount);const e=tied[Math.floor(Math.random()*tied.length)];if(e)dealRaw(f,e,(Math.max(0,f.phy)+Math.max(0,f.mag))*15,"機械劍");}}
             if(s==="齒輪飛鏢"&&event==="debuff"&&target){
                 if(actor===f&&target.team!==f.team){const e=randomAlive(enemiesOf(f));if(e)dealRaw(f,e,Math.max(0,f.phy)*15,"齒輪飛鏢");}
-                else if(target.team===f.team&&actor&&actor.team!==f.team){
+                else if(target.team===f.team&&(!actor||actor.team!==f.team)){
                     const enemies=alive(enemiesOf(f));
                     if(enemies.length){const maxCount=Math.max(...enemies.map(negativeCount));const tied=enemies.filter(e=>negativeCount(e)===maxCount);const e=tied[Math.floor(Math.random()*tied.length)];if(e)dealRaw(f,e,(Math.max(0,f.phy)+Math.max(0,f.spd))*20,"齒輪飛鏢反擊");}
                     const a=slowestAlly(f);if(a)heal(a,Math.max(0,f.phy)*15,"齒輪飛鏢");
