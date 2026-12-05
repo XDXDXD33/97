@@ -1609,7 +1609,7 @@
             }
             if(owner==="神雷霆aka宙斯"&&event==="turn"&&actor===f){/* 抽陀螺在角色回合主流程執行 */ }
             
-            if(owner==="炎拳"&&event==="debuff"&&target&&target.team===f.team&&context.status==="burn"&&Math.random()<Math.min(1,0.65+(Number(f.skillRateBonus)||0))){alive(enemiesOf(f)).forEach(e=>dealRaw(f,e,Math.max(0,f.phy)*25,"火火拳"));const t=randomAlive(enemiesOf(f));if(t)addStatus(t,"burn",1,99,f);f.def=0;}
+            if(owner==="炎拳"&&event==="debuff"&&target&&target.team===f.team&&context.status==="burn"&&(battleState._flameSkillDepth||0)<4&&Math.random()<Math.min(1,0.65+(Number(f.skillRateBonus)||0))){battleState._flameSkillDepth=(battleState._flameSkillDepth||0)+1;try{alive(enemiesOf(f)).forEach(e=>dealRaw(f,e,Math.max(0,f.phy)*25,"火火拳"));const t=randomAlive(enemiesOf(f));if(t)addStatus(t,"burn",1,99,f);f.def=0;}finally{battleState._flameSkillDepth--;}}
             if(owner==="高職廁所召喚師"&&event==="turn"&&actor===f&&!f._babySummoned){/* summon is created at battle start */}
             if(owner==="陳星偉"&&event==="turn"&&actor===f)f.baseDamageMult=Math.min(20,(f.baseDamageMult||1)*1.5);
             if(owner==="t2"&&event==="afterAttack"&&actor===f){if((f.statuses.silence||0)>0){teamOf(f).filter(a=>a.hp>0).forEach(a=>heal(a,Math.max(0,f.mag)*15,"補丁"));battleState.fighters.filter(x=>x.hp>0&&(x.statuses.fear||0)>0).forEach(x=>addStatus(x,"fear",1,99,f));}else{const a=slowestAlly(f);if(a)heal(a,Math.max(0,f.mag)*15,"補丁");}}
