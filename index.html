@@ -1466,8 +1466,8 @@
                     const candidates=allies.filter(a=>(Number(a.phy)||0)===highest);
                     const chosen=candidates[Math.floor(Math.random()*candidates.length)];
                     chosen.phy+=1;
-                    forceNextQueuedAction(chosen);
-                    logMsg("  🫶【葛~~幫我打他】發動！"+chosen.name+" 物攻+1，立即成為下一個行動角色，其餘行動順延。");
+                    const inserted=forceNextQueuedAction(chosen);
+                    logMsg("  🫶【葛~~幫我打他】發動！"+chosen.name+" 物攻+1。"+(inserted?"其原定行動提前至下一位，其餘行動順延。":"該角色本回合已行動，僅獲得物攻強化，不重複插入行動。"));
                 }
             }
             if(sourceName==="乾葛"&&canActivateSkill(f,false)){
