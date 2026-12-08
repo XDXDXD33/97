@@ -969,6 +969,10 @@
         function renderFighterCounters(f) {
             const owner=f.replacedSkillSource||f.name,items=[];
             const add=(k,v)=>items.push(`<span class="rounded border border-cyan-500/30 bg-cyan-500/10 text-cyan-200 px-1.5 py-0.5 text-[10px]">${k} <b class="font-mono">${v}</b></span>`);
+            if(owner==="你的好政敵")add("網軍",f.netizens||0);
+            if(owner==="很壯的路人")add("黑閃",f.blackFlashCount||0);
+            if(owner==="華人媽媽"&&f._momReturn)add("返還倒數",Math.max(0,f._momReturn.releaseRound-(battleState.round||0))+"回合");
+            if(owner==="super idol"&&battleState._superIdolState&&!battleState._superIdolState.released)add("暫存輸出",Math.floor(battleState._superIdolState.totals[f.team]||0));
             if(owner==="t\u738b"&&(f.crown||0)>0)add("\ud83d\udc51\u738b\u51a0",f.crown);
             if((f.betrayal||0)>0)add("\u80cc\u53db\u7d2f\u7a4d",`${f.betrayal}/2`);
             if((f.tauntStacks||0)>0)add("\u5632\u8af7\u5c64\u6578",f.tauntStacks);
