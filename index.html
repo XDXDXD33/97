@@ -77,6 +77,9 @@
                             <li>重新核對全部60名角色與53項通用技能的觸發分類，依技能描述規則校驗，沒有分類不符項目。</li>
                             <li>修正青鳥的台灣價值層數，只在嘲諷成功施加時增加。</li>
                             <li>整理t2「補丁」效果，只有普攻後依自身技窮狀態選擇單體或全隊治療，不再額外於受到技窮時觸發未描述的治療。</li>
+                            <li>統一正常行動、插隊與額外行動管理：插隊只提前尚未行動者且不增加行動次數；額外行動獨立結算並設連鎖上限。</li>
+                            <li>薩恩處決改為正常歸零判定，可觸發謝新達、防禦盾等復活效果；吸收屬性時也會增加最大生命值。</li>
+                            <li>露娜的屬性承接新增最大生命值，並同步提高承接者當前生命值。</li>
                             <li>確認每回合速度佇列、陣亡跳過、回合內速度變化與下一回合重新排序的規則。</li>
                         </ul>
                     </article>
@@ -1261,7 +1264,7 @@
             renderFighterCards();return finalDmg;
         }
 
-                function transferLunaInheritance(luna){if(!luna||luna._lunaTransferred||!canActivateSkill(luna,false))return;luna._lunaTransferred=true;const own=teamOf(luna).filter(a=>a.hp>0&&a.id!==luna.id&&a.name==="炎拳"),enemy=(luna.team==="alpha"?battleState.beta:battleState.alpha).filter(a=>a.hp>0&&a.name==="炎拳");const receiver=own[0]||enemy[0];if(!receiver){logMsg("  🔥 露娜陣亡，場上沒有存活炎拳可承接屬性。");return;}receiver.phy+=luna.phy;receiver.mag+=luna.mag;receiver.def+=luna.def;receiver.spd+=luna.spd;logMsg("  🔥【活下去】露娜將四項屬性全數交給"+(own.length?"我方":"敵方")+"炎拳 "+receiver.name+"！");}
+                function transferLunaInheritance(luna){if(!luna||luna._lunaTransferred||!canActivateSkill(luna,false))return;luna._lunaTransferred=true;const own=teamOf(luna).filter(a=>a.hp>0&&a.id!==luna.id&&a.name==="炎拳"),enemy=(luna.team==="alpha"?battleState.beta:battleState.alpha).filter(a=>a.hp>0&&a.name==="炎拳");const receiver=own[0]||enemy[0];if(!receiver){logMsg("  🔥 露娜陣亡，場上沒有存活炎拳可承接屬性。");return;}receiver.phy+=luna.phy;receiver.mag+=luna.mag;receiver.def+=luna.def;receiver.spd+=luna.spd;receiver.maxHp+=Math.max(0,Number(luna.maxHp)||0);receiver.hp=Math.min(receiver.maxHp,receiver.hp+Math.max(0,Number(luna.maxHp)||0));logMsg("  🔥【活下去】露娜將四項屬性及"+luna.maxHp+"最大生命值全數交給"+(own.length?"我方":"敵方")+"炎拳 "+receiver.name+"！");}
         function checkKamenRiderCounters(defender,battleState,attacker=null){
             if(!defender||!["alpha","beta"].includes(defender.team))return;
             const eventLabel=(attacker?.displayName||attacker?.name||"環境傷害")+" → "+(defender?.displayName||defender?.name||"未知目標");
@@ -1354,10 +1357,10 @@
 
         function stepTurn(){
             if(isGameOver()){checkGameOver();return;}if(!battleState.turnQueue)battleState.turnQueue=[];
-            const startRound=()=>{logMsg(`<span class="text-slate-400 font-bold">--- 第 ${battleState.round} 回合開始 ---</span>`);processStartOfRoundSkills();battleState.turnQueue=battleState.fighters.filter(f=>f.hp>0).sort((a,b)=>b.spd-a.spd).map(f=>f.id);battleState.turnIndex=0;};
+            const startRound=()=>{logMsg(`<span class="text-slate-400 font-bold">--- 第 ${battleState.round} 回合開始 ---</span>`);processStartOfRoundSkills();battleState.turnQueue=battleState.fighters.filter(f=>f.hp>0).sort((a,b)=>b.spd-a.spd).map(f=>f.id);battleState.turnIndex=0;battleState._roundActedIds=new Set();battleState._extraActionDepth=0;};
             if(!battleState.roundStarted){battleState.roundStarted=true;battleState.round=1;startRound();}
             else if(battleState.turnIndex>=battleState.turnQueue.length){recordBattleRoundSnapshot();processEndOfRoundSkills();if(isGameOver()){checkGameOver();return;}battleState.round++;battleState.alpha._roundDamage=0;battleState.beta._roundDamage=0;battleState.alpha._roundDamageDealt=0;battleState.beta._roundDamageDealt=0;battleState.fighters.forEach(f=>{f._roundCounterTriggered=false;f._damageDealt=0;});startRound();}
-            if(isGameOver()){checkGameOver();return;}const id=battleState.turnQueue[battleState.turnIndex++],fighter=battleState.fighters.find(f=>f.id===id);if(fighter&&fighter.hp>0)executeFighterTurn(fighter);renderFighterCards();checkGameOver();
+            if(isGameOver()){checkGameOver();return;}const id=battleState.turnQueue[battleState.turnIndex++],fighter=battleState.fighters.find(f=>f.id===id);if(fighter&&fighter.hp>0)executeFighterTurn(fighter,"normal");renderFighterCards();checkGameOver();
         }
         function processStartOfRoundSkills(){
             const previousTurn=battleState.activeCharacterTurn||null;
@@ -1380,12 +1383,16 @@
             return Object.prototype.hasOwnProperty.call(rates,sourceName)?Math.random()<Math.min(1,rates[sourceName]+bonus):true;
         }
 
+        // 正常行動每回合最多一次；插隊只搬移尚未執行的正常行動，不創造新行動。
         function forceNextQueuedAction(f){
             if(!f||f.hp<=0||!Array.isArray(battleState.turnQueue))return false;
+            const acted=battleState._roundActedIds||(battleState._roundActedIds=new Set());
+            if(acted.has(f.id))return false;
             const queue=battleState.turnQueue;
             const nextIndex=Math.max(0,Math.min(Number(battleState.turnIndex)||0,queue.length));
             const pendingIndex=queue.indexOf(f.id,nextIndex);
-            if(pendingIndex>=0)queue.splice(pendingIndex,1);
+            if(pendingIndex<0)return false;
+            queue.splice(pendingIndex,1);
             queue.splice(nextIndex,0,f.id);
             return true;
         }
@@ -1441,7 +1448,7 @@
                 f.chocolateUsed=true;f.hp-=200;addStatus(f,"disarm",1,99,f);addStatus(f,"taunt",1,99,f);
                 if(f.hp<=0){defeatFighter(f,"巧克力技能生命代價",true);return;}
                 const ally=teamOf(f).filter(a=>a.hp>0&&a!==f&&a.id!==f.id).sort((a,b)=>b.phy-a.phy)[0];
-                if(ally){const allySource=ally.replacedSkillSource||ally.name;const immediateActions=PROBABILITY_BASED_INTRINSIC_SKILLS.has(allySource)?2:1;logMsg("  🍫 巧克力使 "+ally.name+" 立即行動"+immediateActions+"次！");for(let i=0;i<immediateActions&&ally.hp>0;i++)executeFighterTurn(ally);}
+                if(ally){const allySource=ally.replacedSkillSource||ally.name;const immediateActions=PROBABILITY_BASED_INTRINSIC_SKILLS.has(allySource)?2:1;logMsg("  🍫 巧克力使 "+ally.name+" 立即行動"+immediateActions+"次！");for(let i=0;i<immediateActions&&ally.hp>0;i++)executeFighterTurn(ally,"extra");}
                 return;
             }
             if(sourceName==="國士無雙"&&(f.roundsInBattle||0)<=4){logMsg("  🀄 國士無雙仍在開局四回合封印期，無法行動也無法被選中。");return;}
@@ -1491,10 +1498,17 @@
             checkAllIn(f);
         }
 
-        function executeFighterTurn(f){
-            if(!f||f.hp<=0)return;
+        function executeFighterTurn(f,actionMode="normal"){
+            if(!f||f.hp<=0||battleState.resultShown)return false;
+            const acted=battleState._roundActedIds||(battleState._roundActedIds=new Set());
+            // 正常行動/插隊共用同一個回合名額；額外行動獨立執行，不竄改正常行動紀錄。
+            if(actionMode==="normal"&&acted.has(f.id))return false;
+            if(actionMode==="normal")acted.add(f.id);
+            const extraDepth=Number(battleState._extraActionDepth)||0;
+            if(actionMode==="extra"&&extraDepth>=8){logMsg("  ⚠️ 額外行動連鎖達到上限，停止繼續連鎖。");return false;}
             const previousTurn=battleState.activeCharacterTurn||null;
-            battleState.activeCharacterTurn={actorId:f.id,reactionCounts:Object.create(null)};
+            battleState.activeCharacterTurn={actorId:f.id,reactionCounts:Object.create(null),mode:actionMode};
+            if(actionMode==="extra")battleState._extraActionDepth=extraDepth+1;
             const statusSnapshot={...f.statuses,_trainDamageBuffs:[...(f._trainDamageBuffs||[])],_combatBuffs:[...(f._combatBuffs||[])],_timedSpeedBuffs:[...(f._timedSpeedBuffs||[])],_timedDamageBuffs:[...(f._timedDamageBuffs||[])]};
             const stayDRWasActive=(f._stayDRTurns||0)>0;
             try{executeFighterTurnCore(f);}
@@ -1504,9 +1518,11 @@
                 if(f._nameDaoReady&&(battleState.round||1)>f._nameDaoExpiresRound){f._nameDaoReady=false;}
                 battleState.fighters.forEach(x=>{if(x._controlImmuneTurnId===f.id)delete x._controlImmuneTurnId;});
                 battleState.activeCharacterTurn=previousTurn;
+                if(actionMode==="extra")battleState._extraActionDepth=Math.max(0,(battleState._extraActionDepth||1)-1);
             }
             const pending=(battleState._postTurnActions||[]).filter(x=>x.sourceId===f.id);
-            if(pending.length){battleState._postTurnActions=battleState._postTurnActions.filter(x=>x.sourceId!==f.id);pending.forEach(action=>{const ally=battleState.fighters.find(x=>x.id===action.targetId);if(ally&&ally.hp>0&&!battleState.resultShown)executeFighterTurn(ally);});}
+            if(pending.length){battleState._postTurnActions=battleState._postTurnActions.filter(x=>x.sourceId!==f.id);pending.forEach(action=>{const ally=battleState.fighters.find(x=>x.id===action.targetId);if(ally&&ally.hp>0&&!battleState.resultShown)executeFighterTurn(ally,"extra");});}
+            return true;
         }
 
                 function executeIntrinsicSkill(f, target) {
@@ -1593,15 +1609,16 @@
                     f.replacedSkillSource=inheritedSource;
                     f.intrinsicSkill=inheritedBase?.skill||victim.intrinsicSkill;
                     f.intrinsicDesc=inheritedBase?.desc||victim.intrinsicDesc;
-                    f.maxHp=Math.max(1,Number(victim.maxHp)||f.maxHp);
-                    f.hp=Math.min(f.hp,f.maxHp);
+                    const absorbedMaxHp=Math.max(0,Number(victim.maxHp)||0);
+                    f.maxHp=Math.max(1,Number(f.maxHp)||1)+absorbedMaxHp;
+                    f.hp=Math.min(f.maxHp,f.hp+absorbedMaxHp);
                     f.skillCounters={hearts:0,spades:0,diamonds:0,clubs:0};
                     f.transformed=false;f.tauntStacks=0;f.formName=null;
                     f.crown=0;f.strongAttack=0;f.damageTakenSinceL=0;f.pendingLethalImmune=false;f.usedLethalGuard=false;
                     f.lives=hasSkillTrait(f,"defenseShield")?10:(hasSkillTrait(f,"twoLivesPresident")?2:1);
                     if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer"))f.statuses.taunt=999;
                     f.skillReplaced=true;
-                    defeatFighter(victim,"薩恩處死",true);
+                    victim.hp=0;resolveFighterDefeat(victim,"薩恩處決");
                     logMsg(`  <span class="text-rose-400">☠️ 薩恩處死 ${victim.name}，完全吸收其數值；【神罰「炎拳」】永久替換為【${victim.intrinsicSkill}】！</span>`);
                 }
             })) return;
