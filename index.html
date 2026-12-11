@@ -329,7 +329,7 @@
         <div id="tab-codex" class="hidden space-y-6">
             <div class="bg-slate-800 rounded-xl p-4 border border-slate-700 flex flex-wrap items-center justify-between gap-4">
                 <div class="flex space-x-2">
-                    <button onclick="switchCodexSubTab('chars')" id="subnav-chars" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">角色圖鑑 (70)</button>
+                    <button onclick="switchCodexSubTab('chars')" id="subnav-chars" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">角色圖鑑 (77)</button>
                     <button onclick="switchCodexSubTab('skills')" id="subnav-skills" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-300">通用技能庫 (50)</button>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -445,7 +445,7 @@
             "假面騎士Leangle": ["leangleCompleteSeal"],
             "竹子": ["bambooSpread"]
         });
-        const PROBABILITY_BASED_INTRINSIC_ACTIONS = new Set(["天安門好夥伴","酒醉老爹","青鳥","柯文哲","黃宏成台灣阿成世界偉人財神總統","奶媽","超級大胖","某大咖冠軍寶可夢訓練家"]);
+        const PROBABILITY_BASED_INTRINSIC_ACTIONS = new Set(["天安門好夥伴","酒醉老爹","青鳥","柯文哲","黃宏成台灣阿成世界偉人財神總統","奶媽","超級大胖","某大咖冠軍寶可夢訓練家","你的無敵老師"]);
         const PROBABILITY_BASED_GENERIC_SKILLS = new Set(["Yes！Yes！Yes！！","給你一拳","支援","攻擊","硬控","全隊增幅修正版","打斷你的腿","嘿嘿見鬼啦！","把你罵破防","盲盒年度出清","毀滅光線","你別死啊！","Royal Straight Flush（皇家同花順）","孤注一擲","Explosion","火球術","Wild Cyclone（狂嘯疾風）","菜刀借我用","兩岸猿聲啼不斷","喊著什麼友情啊羈絆啊衝過去","好啦我幫你看火車票","老師菜菜撈撈","點個名認識一下各位，才知道期末要當誰","推背圖五十四象","魔法封鎖追擊修正版","把經書撿起來","物理追擊修正版","這就是屬於猴子的羈絆","追加攻擊修正版","盲盒年度出清","關我屁事阿","興許是迴圈","受擊防禦強化修正版","噴水","ALL IN","虛弱物理追擊修正版","全體魔法封鎖修正版","灌票","作票","你知不知道什麼是擴散作用","去咬他","想不到我出了個名刀司命吧","我不要讓你走","謝謝","要不要跟我掛睡","先生這要吃不少電"]);
         function getCharacterSkillTraits(name){return [...(CHARACTER_SKILL_TRAITS[name]||[])];}
         function hasSkillTrait(f,trait){return !!f&&Array.isArray(f.skillTraits)&&f.skillTraits.includes(trait);}
@@ -816,7 +816,7 @@
                 previewEl.innerText = `天生: ${charObj.skill}`;
                 infoEl.innerHTML = `
                     <div class="flex justify-between font-mono text-slate-300">
-                        <span>物:${charObj.phy} 魔:${charObj.mag} 防:${charObj.def} 速:${charObj.spd}</span>
+                        <span>${charObj.name==="神秘"?"物:? 魔:? 防:? 速:?":`物:${charObj.phy} 魔:${charObj.mag} 防:${charObj.def} 速:${charObj.spd}`}</span>
                         <span class="text-amber-400 font-bold">${charObj.role}</span>
                     </div>
                     <div class="text-slate-400 mt-1 line-clamp-1" title="${charObj.desc}">${charObj.desc}</div>
@@ -970,6 +970,8 @@
             const labels = {burn:["\ud83d\udd25\u711a\u71d2","text-orange-300","\u5c64"],imprisoned:["\ud83d\udd12\u76e3\u7981","text-purple-300","T"],fear:["\ud83d\ude31\u6050\u61fc","text-indigo-300","T"],weakness:["\u2b07\u865b\u5f31","text-amber-300","T"],disarm:["\ud83d\udeab\u7e73\u68b0","text-slate-300","T"],silence:["\ud83d\udd07\u6280\u7aae","text-violet-300","T"],taunt:["\ud83c\udfaf\u5632\u8af7","text-rose-300","T"],shieldBreak:["\u7834\u76fe","text-rose-300","T"],confusion:["\ud83c\udf00\u6df7\u4e82","text-yellow-300","T"],fatigue:["\ud83d\udca4\u75b2\u52de","text-slate-300","T"],damageDown:["\u50b7\u5bb3\u964d\u4f4e","text-slate-300","T"],speedDown:["\u901f\u5ea6\u964d\u4f4e","text-rose-300","T"],confidence:["\u2728\u4fe1\u5fc3","text-emerald-300","T"],damageUp:["\u2694\u50b7\u5bb3\u63d0\u5347","text-emerald-300","T"]};
             const badges=Object.entries(labels).filter(([k])=>(f.statuses?.[k]||0)>0).map(([k,v])=>`<span class="rounded border border-slate-600/50 bg-slate-950/60 px-1.5 py-0.5 text-[10px] ${v[1]}">${v[0]} <b>${f.statuses[k]}${v[2]}</b></span>`);
             if((f._specialPrisonTurns||0)>0)badges.push(`<span class="rounded border border-purple-500/50 bg-purple-950/60 px-1.5 py-0.5 text-[10px] text-purple-200">🏫 坐牢 ${f._prisonLayers||1}層</span>`);
+            if((f._radiationTurns||0)>0)badges.push(`<span class="rounded border border-lime-500/50 bg-lime-950/60 px-1.5 py-0.5 text-[10px] text-lime-200">☢️ 輻射 ${f._radiationTurns}回合</span>`);
+            if(f.formName)badges.push(`<span class="rounded border border-amber-500/50 bg-amber-950/60 px-1.5 py-0.5 text-[10px] text-amber-200">${f.formName}</span>`);
             if((f._bombStacks||0)>0)badges.push(`<span class="rounded border border-orange-500/50 bg-orange-950/60 px-1.5 py-0.5 text-[10px] text-orange-200">💣 炸彈 ${f._bombStacks}/4</span>`);
             if(f._bombHide)badges.push('<span class="rounded border border-amber-500/50 bg-amber-950/60 px-1.5 py-0.5 text-[10px] text-amber-200">💣 捉迷藏</span>');
             if(f._flyingFromId)badges.push('<span class="rounded border border-sky-500/50 bg-sky-950/60 px-1.5 py-0.5 text-[10px] text-sky-200">🦅 飛翔</span>');
