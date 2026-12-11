@@ -34,7 +34,7 @@
                 <div class="flex items-center space-x-3">
                     <i class="fa-solid fa-gamepad text-amber-400 text-2xl font-bold"></i>
                     <span class="font-extrabold text-xl tracking-wider text-amber-400">《偉大計劃》對戰模擬器</span>
-                    <span class="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full hidden sm:inline-block">v1.7</span>
+                    <span class="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full hidden sm:inline-block">v1.8</span>
                 </div>
                 <nav class="flex space-x-2">
                     <button id="nav-setup" onclick="switchTab('setup')" class="px-4 py-2 rounded-lg text-sm font-bold bg-amber-500 text-slate-950 transition flex items-center">
@@ -68,11 +68,13 @@
                 </div>
                 <div id="changelog-content" class="hidden px-4 pb-4 space-y-3">
                     <div class="flex items-center justify-between gap-3">
-                        <span class="text-xs font-bold rounded-full px-3 py-1 bg-amber-500/15 text-amber-300 border border-amber-500/30">目前版本 v1.7</span>
+                        <span class="text-xs font-bold rounded-full px-3 py-1 bg-amber-500/15 text-amber-300 border border-amber-500/30">目前版本 v1.8</span>
                         <span class="text-xs text-slate-500">更新紀錄</span>
                     </div>
                     <article class="bg-slate-900/70 rounded-lg p-4 border border-amber-500/20">
-                        <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v1.7</span><span class="text-xs text-slate-500">角色技能觸發校正與被動效果整理</span></div>
+                        <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v1.8</span><span class="text-xs text-slate-500">新增7名角色、特殊狀態與傷害公式更新</span></div>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-slate-300"><li>新增化學家-傳奇耐殺王、教育部部長、你的無敵老師、甘舒、主席、神鷹哥、神秘。</li><li>新增坐牢、蒼／赫／茈、炸彈捉迷藏、脊髓液巨人化、飛翔與神秘屬性範圍成長。</li><li>傷害公式改為原始傷害扣除目標防禦，最低造成1點傷害；真實傷害仍忽略防禦。</li></ul>
+                    <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v1.7</span><span class="text-xs text-slate-500">角色技能觸發校正與被動效果整理</span></div>
                         <ul class="list-disc list-inside space-y-1 text-sm text-slate-300">
                             <li>重新核對全部60名角色與53項通用技能的觸發分類，依技能描述規則校驗，沒有分類不符項目。</li>
                             <li>修正青鳥的台灣價值層數，只在嘲諷成功施加時增加。</li>
@@ -915,6 +917,7 @@
             }
 
             battleState.fighters=[...battleState.alpha,...battleState.beta];
+            const openingIdol=battleState.fighters.find(f=>f.name==="super idol");if(openingIdol)battleState._superIdolState={ownerId:openingIdol.id,releaseRound:4,totals:{alpha:0,beta:0},released:false,releasing:false};
             // 開局技能與永久狀態。
             battleState.fighters.filter(f=>f.name==="高職廁所召喚師").forEach(f=>{if(!f._babySummoned){f._babySummoned=true;const baby=createBabySummon(f);f.baby=baby;teamOf(f).push(baby);battleState.fighters.push(baby);applyPetCommunicatorProtection(f.team);enemiesOf(f).filter(e=>e.hp>0).forEach(e=>addStatus(e,"fear",2,99,f));logMsg("  👶【天崩開局寶寶】召喚寶寶加入戰場，敵方全體恐懼2回合！");}});
             battleState.fighters.filter(f=>f.name==="蔣萬安").forEach(f=>f.permanentStatuses.push("你的市長"));
@@ -927,7 +930,7 @@
             battleState.fighters.filter(f=>f.name==="化學家-傳奇耐殺王").slice().forEach(executeChemistOpening);
             battleState.fighters.filter(f=>f.name==="教育部部長").forEach(f=>{if(Math.random()<0.75){const t=randomAlive(enemiesOf(f));if(t)applySpecialPrison(t,1,f);}});
             battleState.fighters.filter(f=>f.name==="主席").forEach(f=>{teamOf(f).filter(a=>a.hp>0).forEach(a=>{a._spinalFluid=true;if(!a.permanentStatuses.includes("脊髓液"))a.permanentStatuses.push("脊髓液");});logMsg("  🧪【蒜味潤餅】我方全體獲得脊髓液！");});
-            const idol=battleState.fighters.find(f=>f.name==="super idol");if(idol)battleState._superIdolState={ownerId:idol.id,releaseRound:4,totals:{alpha:0,beta:0},released:false,releasing:false};
+            const idol=battleState.fighters.find(f=>f.name==="super idol");
             // 開局永久狀態：蔣萬安的「你的市長」，以及沈伯洋發起的「滴能兒」洋流。
             if(battleState.fighters.some(f=>f.name==="高職+9"))logMsg("  🚬 高職+9開局抽菸！戰場進入煙霧瀰漫狀態。");
 
@@ -966,6 +969,13 @@
         function renderFighterStateBadges(f) {
             const labels = {burn:["\ud83d\udd25\u711a\u71d2","text-orange-300","\u5c64"],imprisoned:["\ud83d\udd12\u76e3\u7981","text-purple-300","T"],fear:["\ud83d\ude31\u6050\u61fc","text-indigo-300","T"],weakness:["\u2b07\u865b\u5f31","text-amber-300","T"],disarm:["\ud83d\udeab\u7e73\u68b0","text-slate-300","T"],silence:["\ud83d\udd07\u6280\u7aae","text-violet-300","T"],taunt:["\ud83c\udfaf\u5632\u8af7","text-rose-300","T"],shieldBreak:["\u7834\u76fe","text-rose-300","T"],confusion:["\ud83c\udf00\u6df7\u4e82","text-yellow-300","T"],fatigue:["\ud83d\udca4\u75b2\u52de","text-slate-300","T"],damageDown:["\u50b7\u5bb3\u964d\u4f4e","text-slate-300","T"],speedDown:["\u901f\u5ea6\u964d\u4f4e","text-rose-300","T"],confidence:["\u2728\u4fe1\u5fc3","text-emerald-300","T"],damageUp:["\u2694\u50b7\u5bb3\u63d0\u5347","text-emerald-300","T"]};
             const badges=Object.entries(labels).filter(([k])=>(f.statuses?.[k]||0)>0).map(([k,v])=>`<span class="rounded border border-slate-600/50 bg-slate-950/60 px-1.5 py-0.5 text-[10px] ${v[1]}">${v[0]} <b>${f.statuses[k]}${v[2]}</b></span>`);
+            if((f._specialPrisonTurns||0)>0)badges.push(`<span class="rounded border border-purple-500/50 bg-purple-950/60 px-1.5 py-0.5 text-[10px] text-purple-200">🏫 坐牢 ${f._prisonLayers||1}層</span>`);
+            if((f._bombStacks||0)>0)badges.push(`<span class="rounded border border-orange-500/50 bg-orange-950/60 px-1.5 py-0.5 text-[10px] text-orange-200">💣 炸彈 ${f._bombStacks}/4</span>`);
+            if(f._bombHide)badges.push('<span class="rounded border border-amber-500/50 bg-amber-950/60 px-1.5 py-0.5 text-[10px] text-amber-200">💣 捉迷藏</span>');
+            if(f._flyingFromId)badges.push('<span class="rounded border border-sky-500/50 bg-sky-950/60 px-1.5 py-0.5 text-[10px] text-sky-200">🦅 飛翔</span>');
+            if(f._spinalFluid)badges.push('<span class="rounded border border-emerald-500/50 bg-emerald-950/60 px-1.5 py-0.5 text-[10px] text-emerald-200">🧬 脊髓液</span>');
+            if((f._aoStacks||0)>0)badges.push(`<span class="rounded border border-blue-500/50 bg-blue-950/60 px-1.5 py-0.5 text-[10px] text-blue-200">蒼 ${f._aoStacks}</span>`);
+            if((f._redStacks||0)>0)badges.push(`<span class="rounded border border-rose-500/50 bg-rose-950/60 px-1.5 py-0.5 text-[10px] text-rose-200">赫 ${f._redStacks}</span>`);
             return badges.length?badges.join(""):'<span class="text-[10px] text-slate-600">\u7121\u7279\u6b8a\u72c0\u614b</span>';
         }
         function renderFighterProgress(f) {
@@ -1250,7 +1260,7 @@
             }
             let defStat=(opts.trueDamage||opts.ignoreDefense)?0:(defender.statuses.shieldBreak>0?0:defender.def);
             let finalDmg=Math.max(1,Math.floor(rawDmg-defStat));
-            if(attacker)finalDmg=Math.floor(finalDmg*outgoingMultiplier);
+            if(attacker)finalDmg=Math.max(1,Math.floor(finalDmg*outgoingMultiplier));
             if(finalDmg<=0)return 0;
             if(defender.statuses.fear>0)finalDmg=Math.floor(finalDmg*1.2);
             if(defender.statuses.imprisoned>0)finalDmg=Math.floor(finalDmg*1.3);
@@ -1818,7 +1828,7 @@
             }
         }
         function applySpecialPrison(target,turns=1,source=null){if(!target||target.hp<=0)return false;target._prisonLayers=(target._prisonLayers||0)+1;target._specialPrisonTurns=Math.max(target._specialPrisonTurns||0,turns);if(target._prisonLayers>=2&&target._prisonLayers%2===0){const stat=target.phy>=target.mag?"phy":"mag";target[stat]=Math.max(0,target[stat]-1);logMsg("  🏫【坐牢】"+target.name+"累積"+target._prisonLayers+"層，"+(stat==="phy"?"物攻":"魔攻")+"-1。");}else logMsg("  🏫【坐牢】"+target.name+"獲得第"+target._prisonLayers+"層，持續"+turns+"回合。");return true;}
-        function executeChemistOpening(f){if(!f||f._chemistResolved)return;f._chemistResolved=true;const oldTeam=f.team,newTeam=oldTeam==="alpha"?"beta":"alpha",from=oldTeam==="alpha"?battleState.alpha:battleState.beta,to=newTeam==="alpha"?battleState.alpha:battleState.beta,index=from.indexOf(f);if(index>=0)from.splice(index,1);f.team=newTeam;to.push(f);logMsg("  🧪【化學家】"+f.name+"轉移至"+(newTeam==="alpha"?"藍方":"紅方")+"陣營！");const roll=Math.random(),allies=alive(teamOf(f));if(roll<0.01){logMsg("  ☢️【核爆】化學家所屬陣營直接敗北！");(newTeam==="alpha"?battleState.alpha:battleState.beta).forEach(x=>{x.hp=0;x._deathResolved=true;x.deathRound=battleState.round||1;});return;}if(roll<0.10){allies.forEach(a=>a._radiationTurns=2);logMsg("  ☢️【輻射】化學家陣營全體受到輻射，接下來2回合每回合損失20%最大生命！");return;}if(roll<0.30){allies.slice().forEach(a=>dealRaw(f,a,Math.max(0,f.mag)*25,"化學家・爆炸"));logMsg("  💥【爆炸】化學家陣營全體受到魔攻×25傷害！");return;}if(roll<0.60){battleState.fighters.forEach(x=>{x.hp=x.maxHp;const base=x._baseStats||{phy:x.phy,mag:x.mag,def:x.def,spd:x.spd};x.phy=base.phy;x.mag=base.mag;x.def=base.def;x.spd=base.spd;STATUS_KEYS.forEach(k=>{x.statuses[k]=0;});x._specialPrisonTurns=0;x._prisonLayers=0;x._radiationTurns=0;x._bombStacks=0;delete x._flyingFromId;delete x._bombSourceId;});logMsg("  💊【神秘小藥丸】全場生命補滿、四項屬性回歸初始值，所有負面效果解除！");return;}const target=randomAlive(teamOf(f));if(target){const multiplier=5+Math.floor(Math.random()*6),damage=Math.max(0,target.mag)*4*multiplier;dealRaw(f,target,damage,"化學家・諾貝爾獎",{trueDamage:true});logMsg("  🏅【諾貝爾獎】"+target.name+"受到其魔攻×4×"+multiplier+"的真實傷害！");}}
+        function executeChemistOpening(f){if(!f||f._chemistResolved)return;f._chemistResolved=true;const oldTeam=f.team,newTeam=oldTeam==="alpha"?"beta":"alpha",from=oldTeam==="alpha"?battleState.alpha:battleState.beta,to=newTeam==="alpha"?battleState.alpha:battleState.beta,index=from.indexOf(f);if(index>=0)from.splice(index,1);f.team=newTeam;to.push(f);logMsg("  🧪【化學家】"+f.name+"轉移至"+(newTeam==="alpha"?"藍方":"紅方")+"陣營！");const roll=Math.random(),allies=alive(teamOf(f));if(roll<0.01){logMsg("  ☢️【核爆】化學家所屬陣營直接敗北！");(newTeam==="alpha"?battleState.alpha:battleState.beta).forEach(x=>{x.hp=0;x._deathResolved=true;x.deathRound=battleState.round||1;});return;}if(roll<0.10){allies.forEach(a=>a._radiationTurns=2);logMsg("  ☢️【輻射】化學家陣營全體受到輻射，接下來2回合每回合損失20%最大生命！");return;}if(roll<0.30){allies.slice().forEach(a=>dealRaw(f,a,Math.max(0,f.mag)*25,"化學家・爆炸"));logMsg("  💥【爆炸】化學家陣營全體受到魔攻×25傷害！");return;}if(roll<0.60){battleState.fighters.forEach(x=>{x.hp=x.maxHp;x._specialPrisonTurns=0;x._prisonLayers=0;const base=x._baseStats||{phy:x.phy,mag:x.mag,def:x.def,spd:x.spd};x.phy=base.phy;x.mag=base.mag;x.def=base.def;x.spd=base.spd;STATUS_KEYS.forEach(k=>{x.statuses[k]=0;});x._radiationTurns=0;x._bombStacks=0;delete x._flyingFromId;delete x._bombSourceId;x.permanentStatuses=(x.permanentStatuses||[]).filter(v=>v!=="飛翔");});logMsg("  💊【神秘小藥丸】全場生命補滿、四項屬性回歸初始值，所有負面效果解除！");return;}const target=randomAlive(teamOf(f));if(target){const multiplier=5+Math.floor(Math.random()*6),damage=Math.max(0,target.mag)*4*multiplier;dealRaw(f,target,damage,"化學家・諾貝爾獎",{trueDamage:true});logMsg("  🏅【諾貝爾獎】"+target.name+"受到其魔攻×4×"+multiplier+"的真實傷害！");}}
         function applyEagleFlying(eagle,target){if(!eagle||!target||target.hp<=0||target.team===eagle.team||target._flyingFromId===eagle.id)return;target._flyingFromId=eagle.id;const p=Math.ceil(Math.max(0,eagle.phy)*0.5),m=Math.ceil(Math.max(0,eagle.mag)*0.5);target.phy=Math.max(0,target.phy-p);target.mag=Math.max(0,target.mag-m);if(!target.permanentStatuses.includes("飛翔"))target.permanentStatuses.push("飛翔");logMsg("  🦅【飛翔】"+target.name+"物攻-"+p+"、魔攻-"+m+"！");}
         function resolveEagleBlackHands(eagle){const targets=alive(enemiesOf(eagle)).filter(x=>x._flyingFromId===eagle.id);targets.forEach(t=>{const total=Math.max(0,t.phy)+Math.max(0,t.mag)+Math.max(0,t.def)+Math.max(0,t.spd),damage=total*0.5*12;dealRaw(eagle,t,damage,"神鷹哥・黑手");logMsg("  🦅【黑手】"+t.name+"依總屬性半數×12受到"+Math.floor(damage)+"點傷害！");});}
         function endGenthruHide(f){if(!f||!f._bombHide)return;f._bombHide=false;f.dodgeRate=Number(f._bombOldDodge)||0;delete f._bombOldDodge;logMsg("  💣【炸彈捉迷藏】"+f.name+"解除隱藏狀態。");}
