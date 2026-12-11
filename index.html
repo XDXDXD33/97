@@ -415,12 +415,19 @@
             { name: "很壯的路人", role: "輸出", phy: 10, mag: 0, def: 8, spd: 2, skill: "左拳傷害高右拳高傷害", trigger: "被動", desc: "永久爆擊率+45%；造成傷害並成功爆擊時累積1次黑閃，追加自身物攻×（16+黑閃次數×2）傷害；每次黑閃使速度+2、物攻+1，並有50%機率永久增傷+8%", ctrl: "爆擊/追擊/強化" },
             { name: "藍色笨蛋", role: "輔助", phy: 0, mag: 8, def: 8, spd: 4, skill: "如果說笨蛋有顏色那一定是藍色", trigger: "回合技", desc: "每次輪到自身時，從以下效果隨機選取4項並對我方全體施加：20%增傷2回合、20%減傷2回合、永久速度+2、永久物攻+2、永久魔攻+2、永久防禦+2、永久全屬性+5、永久增傷+20%、永久減傷+20%", ctrl: "全隊隨機強化" },
             { name: "股票投資人士", role: "輸出", phy: 0, mag: 10, def: 2, spd: 8, skill: "你賭就賭不要騙自己在投資嘛", trigger: "回合技", desc: "每次輪到自身時爆擊率永久+20%；對敵方全體分別造成自身魔攻×8傷害，各目標獨立判定爆擊；若本次全體攻擊至少一次爆擊，完成本輪後重複執行技能；每次執行後爆擊率-5%", ctrl: "全體攻擊/爆擊連鎖" },
-            { name: "super idol", role: "輔助", phy: 0, mag: 10, def: 10, spd: 0, skill: "現在全體保持乾燥", trigger: "開局/延遲回合技", desc: "開局暫存敵我雙方所有傷害的原始值（未計算防禦）；第4回合輪到自身時，比較雙方累積輸出：輸出較低方對敵方全體造成其累積傷害2倍，輸出較高方全體受到2回合虛弱與破盾", ctrl: "全場傷害暫存/全體控制" }
+            { name: "super idol", role: "輔助", phy: 0, mag: 10, def: 10, spd: 0, skill: "現在全體保持乾燥", trigger: "開局/延遲回合技", desc: "開局暫存敵我雙方所有傷害的原始值（未計算防禦）；第4回合輪到自身時，比較雙方累積輸出：輸出較低方對敵方全體造成其累積傷害2倍，輸出較高方全體受到2回合虛弱與破盾", ctrl: "全場傷害暫存/全體控制" },
+            { name: "化學家-傳奇耐殺王", role: "特殊", phy: 0, mag: 10, def: 10, spd: 0, skill: "發光最好祈禱發熱，發熱最好祈禱不是爆炸", trigger: "開局技", desc: "開局轉移至對方陣營，並依1%核爆、9%輻射、20%爆炸、30%神秘小藥丸、40%諾貝爾獎抽取一種結果。核爆使自身所屬陣營直接敗北；輻射使我方全體每回合受到最大生命20%傷害，持續2回合；爆炸使我方全體受到自身魔攻×25傷害；神秘小藥丸使全場滿血、四項屬性回復初始值並清除負面效果；諾貝爾獎對我方隨機單體造成其自身魔攻×4×(5~10)真實傷害", ctrl: "轉隊/隨機事件" },
+            { name: "教育部部長", role: "控制", phy: 5, mag: 0, def: 10, spd: 5, skill: "關於我為什麼喜歡虐待學生", trigger: "開局/回合技", desc: "開局75%機率使敵方隨機目標坐牢1回合；輪到自身時60%機率使敵方隨機單體坐牢1回合。坐牢可疊層，持有2層時物攻或魔攻較高者降低1；坐牢期間不能增加四項屬性。坐牢為特殊效果，不屬於增益或負面狀態", ctrl: "特殊控制" },
+            { name: "你的無敵老師", role: "輸出", phy: 2, mag: 10, def: 0, spd: 8, skill: "會贏喔", trigger: "主動", desc: "85%機率隨機施放蒼或赫。蒼：對敵方全體造成魔攻×11傷害，並從速度大於0的敵人各偷取1點速度；赫：對敵方隨機單體造成(魔攻+速度)×18傷害。各次施放後累積對應層數，蒼與赫各至少1層時消耗各1層施放茈，對敵方隨機兩人造成(魔攻+速度)×(25+物攻×2)傷害", ctrl: "全體/單體傷害/屬性竊取" },
+            { name: "甘舒", role: "輸出", phy: 0, mag: 10, def: 2, spd: 8, skill: "爆彈魔", trigger: "回合技", desc: "每次輪到自身時75%機率進入炸彈捉迷藏，閃避率提升至40%，並對敵方全體施加爆炸累積回合。目標每輪到自身回合累積1層，4層時受到最大生命60%+速度×15傷害。捉迷藏期間每次閃避對攻擊者造成魔攻×12傷害；甘舒受到傷害時，攻擊者解除爆炸累積回合，敵方全體均無累積時解除捉迷藏", ctrl: "倒數傷害/閃避反擊" },
+            { name: "主席", role: "坦克", phy: 10, mag: 0, def: 10, spd: 0, skill: "蒜味潤餅", trigger: "開局/回合技/被動", desc: "開局我方全體獲得脊髓液；每次輪到自身時50%機率嘲諷敵方隨機兩人1回合，並使我方隨機一人獲得2回合10%增傷。主席受到致命傷時，所有脊髓液持有者巨人化：最大及當前生命+1200、永久增傷與減傷各+20%；50%成為奇行種，全屬性+5並保留技能；否則成為地鳴巨人，物攻與防禦+50，只能使用強化普攻且失去自帶及通用技能", ctrl: "巨人化/嘲諷/增傷" },
+            { name: "神鷹哥", role: "控制", phy: 10, mag: 10, def: 0, spd: 0, skill: "裝逼我讓你飛起來，讓你見識什麼是黑手", trigger: "被動/回合結束", desc: "敵方任意四項屬性上升時，使其獲得飛翔，物攻與魔攻各降低神鷹哥當前對應屬性的一半；神鷹哥回合結束時，對所有飛翔中的敵人造成其四項屬性總和一半×12傷害", ctrl: "屬性反制/追擊" },
+            { name: "神秘", role: "特殊", phy: 5, mag: 5, def: 5, spd: 5, skill: "就很神秘", trigger: "回合技", desc: "每回合將四項屬性分別隨機設定在各自目前的最小值與最大值之間（初始5~10）；依四項屬性總和的一半，隨機對敵方全體或單體造成傷害；造成傷害後，隨機選擇一項屬性，將其最小值或最大值提高1", ctrl: "隨機屬性/隨機傷害" }
         ];
 
         // 依角色表中「發動本身有機率門檻」的觸發描述列入；
         // 只有效果結果隨機、但技能每次都會發動者，不列入。
-        const PROBABILITY_BASED_INTRINSIC_SKILLS = new Set(["炎拳","天安門好夥伴","酒醉老爹","屏東公園的神奇阿婆","五歲抖音小屁孩","奶媽","酒駕司機","黑手","斷水流大師兄","超級大胖","阿帕契","青鳥","柯文哲","劉偉建","假面騎士Garren","陳守琦","萊爾校長"]);
+        const PROBABILITY_BASED_INTRINSIC_SKILLS = new Set(["炎拳","天安門好夥伴","酒醉老爹","屏東公園的神奇阿婆","五歲抖音小屁孩","奶媽","酒駕司機","黑手","斷水流大師兄","超級大胖","阿帕契","青鳥","柯文哲","劉偉建","假面騎士Garren","陳守琦","萊爾校長","你的無敵老師"]);
 
         // 技能以能力識別碼繼承，不依賴繼承者本人的角色名稱。
         const CHARACTER_SKILL_TRAITS = Object.freeze({
@@ -833,7 +840,9 @@
 
         // Core Combat Engine
         function notifyTrackedStatChange(f,stat,oldValue,newValue){
-            if(!battleState||!battleState.activeCharacterTurn||battleState._statHookDepth||oldValue===newValue)return;
+            if(!battleState||battleState._statHookDepth||oldValue===newValue)return;
+            if(newValue>oldValue){const eagles=battleState.fighters.filter(x=>x.hp>0&&x.team!==f.team&&(x.replacedSkillSource||x.name)==="神鷹哥");if(eagles.length){battleState._statHookDepth=(battleState._statHookDepth||0)+1;try{eagles.forEach(e=>applyEagleFlying(e,f));}finally{battleState._statHookDepth--;}}}
+            if(!battleState.activeCharacterTurn)return;
             const actorId=battleState.activeCharacterTurn.actorId;
             const actor=battleState.fighters?.find(x=>x.id===actorId);
             if(!actor)return;
@@ -857,8 +866,8 @@
                 roundsInBattle:0,_deathResolved:false,_lunaTransferred:false,_damageDealt:0,_totalDamageDealt:0,_totalDamageTaken:0,votes:0,permanentStatuses:[],dingNier:false,
                 critRate:0,critDamageRate:0,dodgeRate:0,damageReduction:0,_mosquitoDodgeCount:0,_combatBuffs:[],
                 deathRound:null,hpHistory:[{round:0,pct:100}],_lastRecordedRound:0,_roundCounterTriggered:false,
-                _burnSourcePower:0,_babySummoned:false,formName:null};
-            ["phy","mag","def","spd"].forEach(stat=>{let value=fighter[stat];Object.defineProperty(fighter,stat,{enumerable:true,configurable:true,get(){return value;},set(next){const old=value;value=Number(next)||0;notifyTrackedStatChange(fighter,stat,old,value);}});});
+                _burnSourcePower:0,_babySummoned:false,formName:null,_baseStats:{phy:charObj.phy,mag:charObj.mag,def:charObj.def,spd:charObj.spd}};
+            ["phy","mag","def","spd"].forEach(stat=>{let value=fighter[stat];Object.defineProperty(fighter,stat,{enumerable:true,configurable:true,get(){return value;},set(next){const old=value,parsed=Number(next)||0;if(fighter._specialPrisonTurns>0&&parsed>old)return;value=parsed;notifyTrackedStatChange(fighter,stat,old,value);}});});
             return fighter;
         }
         function initializeSpecialFighterState(f){if(!f)return f;if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer"))f.statuses.taunt=999;if(f.name==="我是L"||f.genericSkill==="我是L"){f.pendingLethalImmune=true;f.usedLethalGuard=false;}if(f.name==="蚊子")f.dodgeRate=Math.min(0.75,(f.dodgeRate||0)+0.45);if(f.name==="很壯的路人")f.critRate=(f.critRate||0)+0.45;if(f.genericSkill==="大盾牌"){f.damageReduction=Math.min(0.75,(f.damageReduction||0)+0.15);f.def+=2;}return f;}
@@ -915,6 +924,9 @@
             battleState.fighters.filter(f=>f.name==="露娜").forEach(f=>enemiesOf(f).forEach(e=>addStatus(e,"taunt",999,999,f)));
             battleState.fighters.filter(f=>f.name==="Chance").forEach(f=>teamOf(f).filter(a=>a.hp>0).forEach(a=>{a.damageBonus=Math.min(5,(a.damageBonus||0)+0.10);a.damageReduction=Math.min(0.75,(a.damageReduction||0)+0.10);a.skillRateBonus=(a.skillRateBonus||0)+0.15;}));
             battleState.fighters.filter(f=>f.name==="華人媽媽").forEach(mom=>{const eligible=alive(teamOf(mom).filter(a=>a.id!==mom.id)).filter(a=>a.phy>5||a.mag>5);if(!eligible.length){logMsg("  👩【媽媽先幫你保管】沒有合格隊友。");return;}const target=randomAlive(eligible),stat=target.phy>5&&target.mag>5?(target.phy>=target.mag?"phy":"mag"):(target.phy>5?"phy":"mag"),amount=Math.min(3,Math.max(0,target[stat]));if(amount<=0)return;target[stat]-=amount;mom[stat]+=amount;target._combatBuffs=target._combatBuffs||[];target._combatBuffs.push({turns:4,reduction:0.40});mom._momReturn={targetId:target.id,stat,amount,releaseRound:5};logMsg("  👩【媽媽先幫你保管】"+mom.name+"替"+target.name+"保管"+amount+"點"+(stat==="phy"?"物攻":"魔攻")+"，隊友獲得4回合40%減傷。");});
+            battleState.fighters.filter(f=>f.name==="化學家-傳奇耐殺王").slice().forEach(executeChemistOpening);
+            battleState.fighters.filter(f=>f.name==="教育部部長").forEach(f=>{if(Math.random()<0.75){const t=randomAlive(enemiesOf(f));if(t)applySpecialPrison(t,1,f);}});
+            battleState.fighters.filter(f=>f.name==="主席").forEach(f=>{teamOf(f).filter(a=>a.hp>0).forEach(a=>{a._spinalFluid=true;if(!a.permanentStatuses.includes("脊髓液"))a.permanentStatuses.push("脊髓液");});logMsg("  🧪【蒜味潤餅】我方全體獲得脊髓液！");});
             const idol=battleState.fighters.find(f=>f.name==="super idol");if(idol)battleState._superIdolState={ownerId:idol.id,releaseRound:4,totals:{alpha:0,beta:0},released:false,releasing:false};
             // 開局永久狀態：蔣萬安的「你的市長」，以及沈伯洋發起的「滴能兒」洋流。
             if(battleState.fighters.some(f=>f.name==="高職+9"))logMsg("  🚬 高職+9開局抽菸！戰場進入煙霧瀰漫狀態。");
@@ -1085,6 +1097,7 @@
         }
         function resolveFighterDefeat(f,reason=""){
             if(!f||f.hp>0)return false;
+            if(f.name==="主席"&&!battleState._chairmanTitanTriggered){transformChairmanTitans(f);if(f.hp>0)return false;}
             if(f._hardControlBuff){f.phy=f._hardControlBuff.phy;f.mag=f._hardControlBuff.mag;f._hardControlBuff=null;}
             if(f.lives>1&&canActivateSkill(f,false)){f.lives--;f.hp=f.maxHp;f._deathResolved=false;logMsg(`  <span class="text-amber-400 font-bold">✨ ${f.displayName||f.name} 倒下後復活！剩餘生命: ${f.lives}</span>`);
                 if(hasSkillTrait(f,"twoLivesPresident")){f.phy*=2;f.formName="中華民國總統";f.displayName=f.name+"（中華民國總統形態）";enemiesOf(f).forEach(e=>addStatus(e,"disarm",1,99,f));logMsg(`  <span class="text-amber-300 font-bold">👑 ${f.name} 發動繼承的總統形態技能，物攻翻倍，敵方全體繳械！</span>`);}return false;}
@@ -1223,7 +1236,7 @@
             if(hasSkillTrait(defender,"kobeDamageImmunity")&&canActivateSkill(defender,true)&&Math.random()<0.5)return 0;
             if(hasSkillTrait(defender,"damageControlImmunity")&&canActivateSkill(defender,true)&&Math.random()<Math.min(1,0.45+(Number(defender.skillRateBonus)||0))){defender._controlImmuneTurnId=battleState.activeCharacterTurn?.actorId||attacker?.id||null;if(attacker&&attacker.team!==defender.team)addStatus(attacker,"taunt",1,99,defender);logMsg("  🛡️【我是說在座的各位都是垃圾】免疫傷害與控制，並嘲諷攻擊者！");return 0;}
             const dodgeChance=effectiveDodgeRate(defender);
-            if(dodgeChance>0&&Math.random()<dodgeChance){logMsg("  💨 "+defender.name+" 觸發閃避（"+Math.round(dodgeChance*100)+"%），免疫此次傷害！");if(defender.name==="蚊子"&&attacker&&attacker.team!==defender.team&&!opts.skipMosquitoCounter&&String(dmgType).includes("物理")){const coefficient=Math.max(0,35-(defender._mosquitoDodgeCount||0)*5);defender._mosquitoDodgeCount=(defender._mosquitoDodgeCount||0)+1;if(coefficient>0&&attacker.hp>0){logMsg("  🦟 蚊子成功閃避，反擊係數"+coefficient+"（下次再降低5）！");dealRaw(defender,attacker,Math.max(0,defender.phy)*coefficient,"蚊子・閃避反擊",{skipMosquitoCounter:true});}}return 0;}
+            if(dodgeChance>0&&Math.random()<dodgeChance){logMsg("  💨 "+defender.name+" 觸發閃避（"+Math.round(dodgeChance*100)+"%），免疫此次傷害！");if(defender.name==="甘舒"&&defender._bombHide&&attacker&&attacker.team!==defender.team&&attacker.hp>0){dealRaw(defender,attacker,Math.max(0,defender.mag)*12,"爆彈魔・閃避反擊",{skipGenthruCounter:true});}if(defender.name==="蚊子"&&attacker&&attacker.team!==defender.team&&!opts.skipMosquitoCounter&&String(dmgType).includes("物理")){const coefficient=Math.max(0,35-(defender._mosquitoDodgeCount||0)*5);defender._mosquitoDodgeCount=(defender._mosquitoDodgeCount||0)+1;if(coefficient>0&&attacker.hp>0){logMsg("  🦟 蚊子成功閃避，反擊係數"+coefficient+"（下次再降低5）！");dealRaw(defender,attacker,Math.max(0,defender.phy)*coefficient,"蚊子・閃避反擊",{skipMosquitoCounter:true});}}return 0;}
             if(defender.genericSkill==="關我屁事阿"&&canActivateSkill(defender,true)&&genericSkillRoll(defender,0.50)){defender.def+=1;if(attacker&&attacker.team!==defender.team)attacker.phy=Math.max(0,attacker.phy-1);logMsg("  🛡️【關我屁事阿】發動！"+defender.name+"免疫此次傷害、防禦+1"+(attacker&&attacker.team!==defender.team?"，"+attacker.name+"物攻-1。":"。"));return 0;}
             let outgoingMultiplier=1;
             if(attacker){
@@ -1236,14 +1249,14 @@
                 if(attacker.statuses.damageDown>0)outgoingMultiplier*=0.85;
             }
             let defStat=(opts.trueDamage||opts.ignoreDefense)?0:(defender.statuses.shieldBreak>0?0:defender.def);
-            let finalDmg=Math.max(0,Math.floor(rawDmg-defStat*5));
+            let finalDmg=Math.max(1,Math.floor(rawDmg-defStat));
             if(attacker)finalDmg=Math.floor(finalDmg*outgoingMultiplier);
             if(finalDmg<=0)return 0;
             if(defender.statuses.fear>0)finalDmg=Math.floor(finalDmg*1.2);
             if(defender.statuses.imprisoned>0)finalDmg=Math.floor(finalDmg*1.3);
             if(Number.isFinite(opts.multiplier)&&opts.multiplier>0)finalDmg=Math.floor(finalDmg*opts.multiplier);
             let criticalHit=false;if(attacker&&(Number(attacker.critRate)||0)>0&&Math.random()<Math.min(1,Math.max(0,attacker.critRate))){criticalHit=true;const critMultiplier=(150+(Number(attacker.critDamageRate)||0))/100;finalDmg=Math.floor(finalDmg*critMultiplier);logMsg("  ✨ "+attacker.name+" 觸發爆擊！傷害倍率"+Math.round(critMultiplier*100)+"%。");}
-            const temporaryReduction=(defender._combatBuffs||[]).reduce((n,b)=>n+(Number(b.reduction)||0),0),totalReduction=Math.min(0.75,Math.max(0,Number(defender.damageReduction)||0)+temporaryReduction);finalDmg=Math.floor(finalDmg*Math.max(0,1-totalReduction));
+            const temporaryReduction=(defender._combatBuffs||[]).reduce((n,b)=>n+(Number(b.reduction)||0),0),totalReduction=Math.min(0.75,Math.max(0,Number(defender.damageReduction)||0)+temporaryReduction);finalDmg=Math.max(1,Math.floor(finalDmg*Math.max(0,1-totalReduction)));
             if(attacker)attacker._lastDamageWasCritical=criticalHit&&finalDmg>0;
             if(Number.isFinite(opts.maxDamage)&&opts.maxDamage>=0)finalDmg=Math.min(finalDmg,opts.maxDamage);
             if(defender._petBonusHp>0){const absorbed=Math.min(defender._petBonusHp,finalDmg);defender._petBonusHp-=absorbed;finalDmg-=absorbed;if(absorbed>0)logMsg("  🐾【寵物額外生命】吸收"+absorbed+"點傷害，剩餘"+defender._petBonusHp+"。");if(finalDmg<=0){renderFighterCards();return 0;}}
@@ -1256,6 +1269,7 @@
             if(defender.name==="超粗健身熊"&&appliedDmg>0){const before=defender.damageReduction||0;defender.damageReduction=Math.min(0.40,before+0.05);if(defender.damageReduction>before)logMsg("  🐻【練它！】受到傷害後減傷提升至"+Math.round(defender.damageReduction*100)+"%（上限40%）。");}defender._totalDamageTaken=(defender._totalDamageTaken||0)+appliedDmg;
             if(appliedDmg>0&&defender.name==="你的好政敵"){const n=Math.floor(appliedDmg*0.10);if(n>0){defender.netizens=(defender.netizens||0)+n;logMsg("  🧌【看我還不在脆上出征你】受到傷害，網軍+"+n+"（累積"+defender.netizens+"）。");}}
             if(appliedDmg>0&&attacker&&attacker.name==="你的好政敵"){const n=Math.floor(appliedDmg*0.10);if(n>0){attacker.netizens=(attacker.netizens||0)+n;logMsg("  🧌【看我還不在脆上出征你】造成傷害，網軍+"+n+"（累積"+attacker.netizens+"）。");}}
+            if(appliedDmg>0&&defender.name==="甘舒"&&defender._bombHide&&attacker&&attacker.team!==defender.team){attacker._bombStacks=0;logMsg("  💣【炸彈捉迷藏】甘舒受傷，"+attacker.name+"解除爆炸累積回合！");const owner=battleState.fighters.find(x=>x.id===defender.id);if(owner&&alive(enemiesOf(owner)).every(x=>(x._bombStacks||0)<=0))endGenthruHide(owner);}
             if(attacker&&attacker.name==="神雷霆aka宙斯"&&appliedDmg>0){
                 attacker.spd+=2;
                 logMsg("  ⚡ 抽陀螺命中！神雷霆速度+2，現在 "+attacker.spd+"。");
@@ -1389,7 +1403,7 @@
             try{
                 const order=battleState.fighters.filter(f=>f.hp>0).sort((a,b)=>b.spd-a.spd);
                 order.forEach(f=>{f.roundsInBattle=(f.roundsInBattle||0)+1;});
-                order.forEach(f=>{if(f.statuses.burn>0){const p=f._burnSourcePower||Math.max(f.phy,f.mag);dealRaw(null,f,Math.max(20,Math.floor(p*0.4)*Math.min(5,f.statuses.burn)),"焚燒傷害");}});
+                order.forEach(f=>{if(f.statuses.burn>0){const p=f._burnSourcePower||Math.max(f.phy,f.mag);dealRaw(null,f,Math.max(20,Math.floor(p*0.4)*Math.min(5,f.statuses.burn)),"焚燒傷害");}if(f.hp>0&&(f._radiationTurns||0)>0){dealRaw(null,f,f.maxHp*0.20,"輻射傷害",{trueDamage:true,skipRickTrigger:true});f._radiationTurns--;if(f._radiationTurns<=0)delete f._radiationTurns;}});
             }finally{battleState.activeCharacterTurn=previousTurn;}
         }
 
@@ -1400,6 +1414,7 @@
             const rates={"天安門好夥伴":0.45,"酒醉老爹":0.55,"青鳥":0.55,"柯文哲":0.45,"黃宏成台灣阿成世界偉人財神總統":0.60,"奶媽":0.80,"超級大胖":0.50,"薩恩":0.40,"胡萬":0.55,"補習班老師":0.65,"三點半睡六點起床的學測生":0.50,"林智堅":0.70,"某大咖冠軍寶可夢訓練家":0.65};
             const bonus=Math.max(0,Number(f?.skillRateBonus)||0);
             if(sourceName==="炎拳")return false;
+            rates["你的無敵老師"]=0.85;
             return Object.prototype.hasOwnProperty.call(rates,sourceName)?Math.random()<Math.min(1,rates[sourceName]+bonus):true;
         }
 
@@ -1435,9 +1450,12 @@
             if(!f||f.hp<=0)return;
             logMsg('<span class="'+(f.team==="alpha"?"text-blue-400":"text-rose-400")+' font-bold">▶ '+f.name+' 的行動回合 (速:'+f.spd+')</span>');
             processDiffusionForTurn(f);
+            if((f._bombStacks||0)>0){f._bombStacks++;logMsg("  💣"+f.name+"的爆炸累積回合 "+f._bombStacks+"/4。");if(f._bombStacks>=4){const owner=battleState.fighters.find(x=>x.id===f._bombSourceId);const amount=f.maxHp*0.60+Math.max(0,f.spd)*15;f._bombStacks=0;dealRaw(owner&&owner.hp>0?owner:null,f,amount,"爆彈魔・炸彈爆炸",{trueDamage:true,skipRickTrigger:true});if(owner&&alive(enemiesOf(owner)).every(x=>(x._bombStacks||0)<=0))endGenthruHide(owner);}}
             triggerPassiveSkills("turn",f,f,{});
             if(f.hp<=0)return;
             if((f.statuses.imprisoned||0)>0){logMsg("  🔒 "+f.name+" 處於【監禁】，本回合普攻及所有技能均被封鎖！");return;}
+            if((f._specialPrisonTurns||0)>0){logMsg("  🏫 "+f.name+" 處於特殊效果【坐牢】（"+(f._prisonLayers||1)+"層），本回合無法行動且不能增加屬性！");return;}
+            if(f.formName==="地鳴巨人"){const t=getValidTarget(f,battleState);if(t)performBasicAttack(f,t,false,2);return;}
             executeTurnSkill(f);
             if(f.hp<=0)return;
             if(f._skipCurrentAction){f._skipCurrentAction=false;f.statuses.imprisoned=0;return;}
@@ -1498,6 +1516,7 @@
             }
             const target=getValidTarget(f,battleState);
             if(!target)return;
+            if(f.formName==="地鳴巨人"){performBasicAttack(f,target,false,2);return;}
             const meta=RAW_CHARACTERS.find(c=>c.name===sourceName);
             const riderSkillReady=f.transformed&&(f.intrinsicSkill==="Wild Cyclone（狂嘯疾風）"||f.intrinsicSkill==="Royal Straight Flush（皇家同花順）");
             if(riderSkillReady&&canActivateSkill(f,false)){
@@ -1531,9 +1550,10 @@
             if(actionMode==="extra")battleState._extraActionDepth=extraDepth+1;
             const statusSnapshot={...f.statuses,_trainDamageBuffs:[...(f._trainDamageBuffs||[])],_combatBuffs:[...(f._combatBuffs||[])],_timedSpeedBuffs:[...(f._timedSpeedBuffs||[])],_timedDamageBuffs:[...(f._timedDamageBuffs||[])]};
             const stayDRWasActive=(f._stayDRTurns||0)>0;
-            try{executeFighterTurnCore(f);}
+            try{executeFighterTurnCore(f);if(f.hp>0&&(f.replacedSkillSource||f.name)==="神鷹哥")resolveEagleBlackHands(f);}
             finally{
                 decrementStatusesForFighter(f,statusSnapshot);
+                if(f._specialPrisonTurns>0){f._specialPrisonTurns--;if(f._specialPrisonTurns<=0){f._specialPrisonTurns=0;f._prisonLayers=0;logMsg("  🔓 "+f.name+"的坐牢效果解除。");}}
                 if(stayDRWasActive&&f._stayDRTurns>0){f._stayDRTurns--;if(f._stayDRTurns===0)f.damageReduction=Math.max(0,(f.damageReduction||0)-0.15);}
                 if(f._nameDaoReady&&(battleState.round||1)>f._nameDaoExpiresRound){f._nameDaoReady=false;}
                 battleState.fighters.forEach(x=>{if(x._controlImmuneTurnId===f.id)delete x._controlImmuneTurnId;});
@@ -1552,6 +1572,7 @@
             if(f.transformed&&f.intrinsicSkill==="Wild Cyclone（狂嘯疾風）"){const strong=f.spd>=target.spd&&f.def>=target.def&&f.phy>=target.phy;dealRaw(f,target,Math.max(0,f.phy)*(strong?35:20),"Wild Cyclone");return;}
             if(f.transformed&&f.intrinsicSkill==="Royal Straight Flush（皇家同花順）"){enemiesOf(f).filter(e=>e.hp>0).forEach(e=>dealRaw(f,e,statPower(f,"phy")*1.6,"Royal Straight Flush"));return;}
             const special = (name, fn) => { if (sourceName === name) { fn(); return true; } return false; };
+            if(special("你的無敵老師",()=>{const orb=Math.random()<0.5?"蒼":"赫";if(orb==="蒼"){alive(enemiesOf(f)).slice().forEach(e=>{dealRaw(f,e,Math.max(0,f.mag)*11,"會贏喔・蒼");if(e.hp>0&&e.spd>0){e.spd=Math.max(0,e.spd-1);f.spd+=1;logMsg("  🔵【蒼】從"+e.name+"偷取1點速度。");}});f._aoStacks=(f._aoStacks||0)+1;logMsg("  🔵【蒼】累積"+f._aoStacks+"層。");}else{const t=randomAlive(enemiesOf(f));if(t)dealRaw(f,t,(Math.max(0,f.mag)+Math.max(0,f.spd))*18,"會贏喔・赫");f._redStacks=(f._redStacks||0)+1;logMsg("  🔴【赫】累積"+f._redStacks+"層。");}if((f._aoStacks||0)>0&&(f._redStacks||0)>0){f._aoStacks--;f._redStacks--;const targets=alive(enemiesOf(f)).slice().sort(()=>Math.random()-0.5).slice(0,2),damage=(Math.max(0,f.mag)+Math.max(0,f.spd))*(25+Math.max(0,f.phy)*2);targets.forEach(e=>dealRaw(f,e,damage,"會贏喔・茈"));logMsg("  🟣【茈】蒼與赫融合，對"+targets.map(e=>e.name).join("、")+"造成"+Math.floor(damage)+"點傷害！");}})) return;
             if(special("某大咖冠軍寶可夢訓練家",()=>{const allies=alive(teamOf(f));if(!allies.length)return;const highest=Math.max(...allies.map(effectiveDodgeRate));const candidates=allies.filter(a=>effectiveDodgeRate(a)===highest);const ally=candidates[Math.floor(Math.random()*candidates.length)];ally._combatBuffs=ally._combatBuffs||[];ally._combatBuffs.push({turns:1,dodge:0.25,damage:0.25});logMsg("  ⚡【快閃開！！】"+ally.name+" 閃避率+25%、傷害+25%，持續至其下一次行動結束。");})) return;
 
             if (special("補習班老師",()=>{
@@ -1796,10 +1817,23 @@
                 dealRaw(null,f,200,"唐新民承受魔法傷害");
             }
         }
+        function applySpecialPrison(target,turns=1,source=null){if(!target||target.hp<=0)return false;target._prisonLayers=(target._prisonLayers||0)+1;target._specialPrisonTurns=Math.max(target._specialPrisonTurns||0,turns);if(target._prisonLayers>=2&&target._prisonLayers%2===0){const stat=target.phy>=target.mag?"phy":"mag";target[stat]=Math.max(0,target[stat]-1);logMsg("  🏫【坐牢】"+target.name+"累積"+target._prisonLayers+"層，"+(stat==="phy"?"物攻":"魔攻")+"-1。");}else logMsg("  🏫【坐牢】"+target.name+"獲得第"+target._prisonLayers+"層，持續"+turns+"回合。");return true;}
+        function executeChemistOpening(f){if(!f||f._chemistResolved)return;f._chemistResolved=true;const oldTeam=f.team,newTeam=oldTeam==="alpha"?"beta":"alpha",from=oldTeam==="alpha"?battleState.alpha:battleState.beta,to=newTeam==="alpha"?battleState.alpha:battleState.beta,index=from.indexOf(f);if(index>=0)from.splice(index,1);f.team=newTeam;to.push(f);logMsg("  🧪【化學家】"+f.name+"轉移至"+(newTeam==="alpha"?"藍方":"紅方")+"陣營！");const roll=Math.random(),allies=alive(teamOf(f));if(roll<0.01){logMsg("  ☢️【核爆】化學家所屬陣營直接敗北！");(newTeam==="alpha"?battleState.alpha:battleState.beta).forEach(x=>{x.hp=0;x._deathResolved=true;x.deathRound=battleState.round||1;});return;}if(roll<0.10){allies.forEach(a=>a._radiationTurns=2);logMsg("  ☢️【輻射】化學家陣營全體受到輻射，接下來2回合每回合損失20%最大生命！");return;}if(roll<0.30){allies.slice().forEach(a=>dealRaw(f,a,Math.max(0,f.mag)*25,"化學家・爆炸"));logMsg("  💥【爆炸】化學家陣營全體受到魔攻×25傷害！");return;}if(roll<0.60){battleState.fighters.forEach(x=>{x.hp=x.maxHp;const base=x._baseStats||{phy:x.phy,mag:x.mag,def:x.def,spd:x.spd};x.phy=base.phy;x.mag=base.mag;x.def=base.def;x.spd=base.spd;STATUS_KEYS.forEach(k=>{x.statuses[k]=0;});x._specialPrisonTurns=0;x._prisonLayers=0;x._radiationTurns=0;x._bombStacks=0;delete x._flyingFromId;delete x._bombSourceId;});logMsg("  💊【神秘小藥丸】全場生命補滿、四項屬性回歸初始值，所有負面效果解除！");return;}const target=randomAlive(teamOf(f));if(target){const multiplier=5+Math.floor(Math.random()*6),damage=Math.max(0,target.mag)*4*multiplier;dealRaw(f,target,damage,"化學家・諾貝爾獎",{trueDamage:true});logMsg("  🏅【諾貝爾獎】"+target.name+"受到其魔攻×4×"+multiplier+"的真實傷害！");}}
+        function applyEagleFlying(eagle,target){if(!eagle||!target||target.hp<=0||target.team===eagle.team||target._flyingFromId===eagle.id)return;target._flyingFromId=eagle.id;const p=Math.ceil(Math.max(0,eagle.phy)*0.5),m=Math.ceil(Math.max(0,eagle.mag)*0.5);target.phy=Math.max(0,target.phy-p);target.mag=Math.max(0,target.mag-m);if(!target.permanentStatuses.includes("飛翔"))target.permanentStatuses.push("飛翔");logMsg("  🦅【飛翔】"+target.name+"物攻-"+p+"、魔攻-"+m+"！");}
+        function resolveEagleBlackHands(eagle){const targets=alive(enemiesOf(eagle)).filter(x=>x._flyingFromId===eagle.id);targets.forEach(t=>{const total=Math.max(0,t.phy)+Math.max(0,t.mag)+Math.max(0,t.def)+Math.max(0,t.spd),damage=total*0.5*12;dealRaw(eagle,t,damage,"神鷹哥・黑手");logMsg("  🦅【黑手】"+t.name+"依總屬性半數×12受到"+Math.floor(damage)+"點傷害！");});}
+        function endGenthruHide(f){if(!f||!f._bombHide)return;f._bombHide=false;f.dodgeRate=Number(f._bombOldDodge)||0;delete f._bombOldDodge;logMsg("  💣【炸彈捉迷藏】"+f.name+"解除隱藏狀態。");}
+        function transformChairmanTitans(chairman){if(battleState._chairmanTitanTriggered)return;battleState._chairmanTitanTriggered=true;const holders=battleState.fighters.filter(x=>x.hp>0||x.id===chairman.id).filter(x=>x._spinalFluid);holders.forEach(x=>{x.maxHp+=1200;x.hp=Math.min(x.maxHp,Math.max(0,x.hp)+1200);x.damageBonus=Math.min(5,(x.damageBonus||0)+0.20);x.damageReduction=Math.min(0.75,(x.damageReduction||0)+0.20);if(Math.random()<0.50){x.formName="奇行種巨人";x.phy+=5;x.mag+=5;x.def+=5;x.spd+=5;x.displayName=x.name+"（奇行種巨人）";logMsg("  🧟"+x.name+"成為【奇行種巨人】！全屬性+5，保留原技能。");}else{x.formName="地鳴巨人";x.phy+=50;x.def+=50;x.intrinsicSkill="地鳴巨人強化普攻";x.intrinsicDesc="只能使用2倍強化普攻";x.genericSkill="無額外通用技能";x.replacedSkillSource="地鳴巨人";x.displayName=x.name+"（地鳴巨人）";logMsg("  🧟"+x.name+"成為【地鳴巨人】！物攻與防禦+50，失去原技能，只能使用強化普攻。");}});logMsg("  🧬【脊髓液】主席受到致命傷，全體持有者巨人化！");}
+        function executeMysteryTurn(f){const keys=["phy","mag","def","spd"];if(!f._mysteryRanges)f._mysteryRanges={phy:{min:5,max:10},mag:{min:5,max:10},def:{min:5,max:10},spd:{min:5,max:10}};keys.forEach(k=>{const r=f._mysteryRanges[k];f[k]=r.min+Math.floor(Math.random()*(r.max-r.min+1));});const damage=keys.reduce((n,k)=>n+Math.max(0,f[k]),0)/2,enemies=alive(enemiesOf(f));if(!enemies.length)return;const targets=Math.random()<0.5?enemies.slice():[randomAlive(enemies)];targets.filter(Boolean).forEach(t=>dealRaw(f,t,damage,"神秘・隨機傷害"));const key=keys[Math.floor(Math.random()*keys.length)],range=f._mysteryRanges[key];if(Math.random()<0.5)range.min++;else range.max++;if(range.min>range.max)range.max=range.min;logMsg("  ❔【就很神秘】四項屬性重新變動，造成"+Math.floor(damage)+"點"+(targets.length>1?"全體":"單體")+"傷害；"+key+"範圍成長。");}
         function executeIntrinsicTurnSkill(f){
             const sourceName=f.replacedSkillSource||f.name;
             if(sourceName==="華人媽媽"&&f._momReturn&&battleState.round>=f._momReturn.releaseRound){const d=f._momReturn,t=battleState.fighters.find(x=>x.id===d.targetId),m=Math.random()<0.65?2:5;f[d.stat]=Math.max(0,f[d.stat]-d.amount);if(t)t[d.stat]+=d.amount*m;logMsg("  👩【媽媽先幫你保管】"+f.name+"將"+d.amount+"點"+(d.stat==="phy"?"物攻":"魔攻")+"以"+m+"倍返還"+(t?"給"+t.name:"（原隊友已離場）")+"，共返還"+(d.amount*m)+"點。");delete f._momReturn;}
+            if(sourceName==="教育部部長"){if(Math.random()<0.60){const t=randomAlive(enemiesOf(f));if(t)applySpecialPrison(t,1,f);}return;}
+            if(sourceName==="甘舒"){if(!f._bombHide&&Math.random()<0.75){f._bombHide=true;f._bombOldDodge=Number(f.dodgeRate)||0;f.dodgeRate=Math.max(f._bombOldDodge,0.40);alive(enemiesOf(f)).forEach(e=>{e._bombStacks=0;e._bombSourceId=f.id;});logMsg("  💣【炸彈捉迷藏】"+f.name+"進入隱藏狀態，閃避率提升至40%，敵方全體開始累積炸彈！");}return;}
+            if(sourceName==="主席"){if(Math.random()<0.50){const targets=alive(enemiesOf(f)).slice().sort(()=>Math.random()-0.5).slice(0,2);targets.forEach(t=>addStatus(t,"taunt",1,99,f));const ally=randomAlive(teamOf(f));if(ally){ally._combatBuffs=ally._combatBuffs||[];ally._combatBuffs.push({turns:2,damage:0.10});}logMsg("  🥙【蒜味潤餅】嘲諷"+targets.map(t=>t.name).join("、")+"，並使"+(ally?ally.name:"我方隊友")+"獲得2回合10%增傷。");}return;}
+            if(sourceName==="神秘"){executeMysteryTurn(f);return;}
+            if(sourceName==="神鷹哥"){return;}
             if(sourceName==="super idol"){const st=battleState._superIdolState;if(st&&st.ownerId===f.id&&!st.released&&battleState.round>=st.releaseRound){st.released=true;st.releasing=true;const a=st.totals.alpha,b=st.totals.beta;if(a<b){const source=battleState.alpha.find(x=>x.hp>0)||f;alive(battleState.beta).slice().forEach(e=>dealRaw(source,e,a*2,"保持乾燥・反擊"));logMsg("  💧藍方輸出較低，對紅方全體各造成"+Math.floor(a*2)+"點原始傷害！");}else if(b<a){const source=battleState.beta.find(x=>x.hp>0)||f;alive(battleState.alpha).slice().forEach(e=>dealRaw(source,e,b*2,"保持乾燥・反擊"));logMsg("  💧紅方輸出較低，對藍方全體各造成"+Math.floor(b*2)+"點原始傷害！");}else logMsg("  💧雙方累積輸出相同，沒有較低輸出方。");const high=a>b?"alpha":b>a?"beta":null;if(high){(high==="alpha"?battleState.alpha:battleState.beta).filter(e=>e.hp>0).forEach(e=>{addStatus(e,"weakness",2,99,f);addStatus(e,"shieldBreak",2,99,f);});logMsg("  💧較高輸出方全體受到2回合虛弱與破盾！");}st.releasing=false;renderFighterCards();}}
+            if(sourceName==="神秘"){executeMysteryTurn(f);return;}
             if(sourceName==="你的好市長"){const r=Math.random();if(r<0.25){teamOf(f).filter(a=>a.hp>0).forEach(a=>{heal(a,a.maxHp*0.15,"政見發表");a._combatBuffs=a._combatBuffs||[];a._combatBuffs.push({turns:2,reduction:0.25});});logMsg("  🏙️【政見發表】我方全體恢復15%最大生命並獲得2回合25%減傷。");}else if(r<0.50){const allies=alive(teamOf(f).filter(a=>a.id!==f.id));if(allies.length){const hp=Math.min(...allies.map(a=>a.hp)),v=randomAlive(allies.filter(a=>a.hp===hp)),opts=["phy","mag","def","spd"].filter(k=>v[k]>0),k=opts.length?opts[Math.floor(Math.random()*opts.length)]:null;if(k){v[k]--;f.spd++;const e=randomAlive(enemiesOf(f));if(e)dealRaw(f,e,f.spd*20,"政見發表・屬性轉移傷害");logMsg("  🏙️從"+v.name+"轉移1點"+k+"到自身速度。");}}}else{alive(enemiesOf(f)).slice().sort(()=>Math.random()-0.5).slice(0,2).forEach(e=>{const max=Math.max(e.phy,e.mag,e.def,e.spd),opts=["phy","mag","def","spd"].filter(k=>e[k]===max&&e[k]>0),k=opts.length?opts[Math.floor(Math.random()*opts.length)]:null;if(k){const n=Math.min(2,e[k]);e[k]-=n;f.spd+=n;logMsg("  🏙️從"+e.name+"偷取"+n+"點"+k+"，自身速度+"+n+"。");}});}return;}
             if(sourceName==="藍色笨蛋"){const opts=["damage20","reduction20","spd2","phy2","mag2","def2","all5","damagePermanent20","reductionPermanent20"],picked=opts.slice().sort(()=>Math.random()-0.5).slice(0,4);teamOf(f).filter(a=>a.hp>0).forEach(a=>picked.forEach(k=>{if(k==="damage20"||k==="reduction20"){a._combatBuffs=a._combatBuffs||[];a._combatBuffs.push({turns:2,...(k==="damage20"?{damage:0.20}:{reduction:0.20})});}else if(k==="spd2")a.spd+=2;else if(k==="phy2")a.phy+=2;else if(k==="mag2")a.mag+=2;else if(k==="def2")a.def+=2;else if(k==="all5"){a.phy+=5;a.mag+=5;a.def+=5;a.spd+=5;}else if(k==="damagePermanent20")a.damageBonus=Math.min(5,(a.damageBonus||0)+0.20);else if(k==="reductionPermanent20")a.damageReduction=Math.min(0.75,(a.damageReduction||0)+0.20);}));logMsg("  🔵【藍色笨蛋】隨機選出4項效果："+picked.join("、")+"，已施加我方全體。");return;}
             if(sourceName==="股票投資人士"){f.critRate=(f.critRate||0)+0.20;let n=0,again=true;while(again&&n<20&&f.hp>0){n++;again=false;alive(enemiesOf(f)).slice().forEach(e=>{f._lastDamageWasCritical=false;dealRaw(f,e,Math.max(0,f.mag)*8,"你賭就賭不要騙自己在投資嘛");if(f._lastDamageWasCritical)again=true;});f.critRate=Math.max(0,f.critRate-0.05);}if(n>=20&&again)logMsg("  📈連鎖執行達20次安全上限。");logMsg("  📈【股票投資人士】執行"+n+"次，當前爆擊率"+Math.round(f.critRate*100)+"%。");return;}
@@ -2138,7 +2172,7 @@
                 const card=document.createElement("article");card.className="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-3 card-hover shadow";
                 if(charsTab)card.innerHTML=`
                     <div class="flex justify-between items-center gap-2 border-b border-slate-700 pb-2"><span class="font-bold text-amber-400">${escapeHtml(item.name)}</span><span class="text-xs bg-slate-700 px-2 py-0.5 rounded text-slate-300">${escapeHtml(item.role)}</span></div>
-                    <div class="grid grid-cols-4 gap-1 text-center text-xs font-mono bg-slate-900 p-2 rounded"><div>物攻 <b>${item.phy}</b></div><div>魔攻 <b>${item.mag}</b></div><div>防禦 <b>${item.def}</b></div><div>速度 <b>${item.spd}</b></div></div>
+                    <div class="grid grid-cols-4 gap-1 text-center text-xs font-mono bg-slate-900 p-2 rounded"><div>物攻 <b>${item.name==="神秘"?"?":item.phy}</b></div><div>魔攻 <b>${item.name==="神秘"?"?":item.mag}</b></div><div>防禦 <b>${item.name==="神秘"?"?":item.def}</b></div><div>速度 <b>${item.name==="神秘"?"?":item.spd}</b></div></div>
                     <div class="text-xs text-slate-300"><span class="text-amber-300 font-bold">天生技能：</span>${escapeHtml(item.skill)}</div>
                     <div class="flex flex-wrap gap-2 text-[11px]"><span class="rounded bg-slate-900 px-2 py-1 text-sky-300">發動：${escapeHtml(item.trigger)}</span><span class="rounded bg-slate-900 px-2 py-1 text-rose-300">控制：${escapeHtml(item.ctrl||"無")}</span></div>
                     <p class="text-xs leading-relaxed text-slate-400">${escapeHtml(item.desc)}</p>`;
