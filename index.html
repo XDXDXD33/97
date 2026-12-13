@@ -998,6 +998,13 @@
             if(f._flyingFromId)badges.push('<span class="rounded border border-sky-500/50 bg-sky-950/60 px-1.5 py-0.5 text-[10px] text-sky-200">🦅 飛翔</span>');
             if(f._spinalFluid)badges.push('<span class="rounded border border-emerald-500/50 bg-emerald-950/60 px-1.5 py-0.5 text-[10px] text-emerald-200">🧬 脊髓液</span>');
             if((f._aoStacks||0)>0)badges.push(`<span class="rounded border border-blue-500/50 bg-blue-950/60 px-1.5 py-0.5 text-[10px] text-blue-200">蒼 ${f._aoStacks}</span>`);
+            if(f.isStand)badges.push('<span class="rounded border border-fuchsia-500/50 bg-fuchsia-950/60 px-1.5 py-0.5 text-[10px] text-fuchsia-200">替身</span>');
+            if(f._wd40NextAttack)badges.push('<span class="rounded border border-cyan-500/50 bg-cyan-950/60 px-1.5 py-0.5 text-[10px] text-cyan-200">萬能・下次普攻轉支援</span>');
+            if((f.collectionCount||0)>0)badges.push(`<span class="rounded border border-indigo-500/50 bg-indigo-950/60 px-1.5 py-0.5 text-[10px] text-indigo-200">收藏值 ${f.collectionCount}</span>`);
+            if((f._antDamageHalveHits||0)>0)badges.push(`<span class="rounded border border-emerald-500/50 bg-emerald-950/60 px-1.5 py-0.5 text-[10px] text-emerald-200">受傷減半 ${f._antDamageHalveHits}次</span>`);
+            if(f._nirvanaUsed)badges.push('<span class="rounded border border-amber-500/50 bg-amber-950/60 px-1.5 py-0.5 text-[10px] text-amber-200">涅槃已使用</span>');
+            if(f.name==="陳羿岐"&&(f._chenRawDamageBuffer||0)>0)badges.push(`<span class="rounded border border-orange-500/50 bg-orange-950/60 px-1.5 py-0.5 text-[10px] text-orange-200">原始傷害累積 ${f._chenRawDamageBuffer}/200</span>`);
+            if(f._ignoreTauntForTeam)badges.push('<span class="rounded border border-sky-500/50 bg-sky-950/60 px-1.5 py-0.5 text-[10px] text-sky-200">無視嘲諷</span>');
             if((f._redStacks||0)>0)badges.push(`<span class="rounded border border-rose-500/50 bg-rose-950/60 px-1.5 py-0.5 text-[10px] text-rose-200">赫 ${f._redStacks}</span>`);
             return badges.length?badges.join(""):'<span class="text-[10px] text-slate-600">\u7121\u7279\u6b8a\u72c0\u614b</span>';
         }
