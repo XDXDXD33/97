@@ -941,6 +941,7 @@
             battleState.fighters.filter(f=>f.name==="露娜").forEach(f=>enemiesOf(f).forEach(e=>addStatus(e,"taunt",999,999,f)));
             battleState.fighters.filter(f=>f.name==="Chance").forEach(f=>teamOf(f).filter(a=>a.hp>0).forEach(a=>{a.damageBonus=Math.min(5,(a.damageBonus||0)+0.10);a.damageReduction=Math.min(0.75,(a.damageReduction||0)+0.10);a.skillRateBonus=(a.skillRateBonus||0)+0.15;}));
             battleState.fighters.filter(f=>f.name==="化學家-傳奇耐殺王").forEach(transferChemist);
+            battleState.fighters.filter(f=>f.name==="黃翔恩").forEach(f=>{teamOf(f).filter(a=>a.hp>0).forEach(a=>a._ignoreTauntForTeam=true);logMsg("  🎯【我抓你後排你不炸了嗎】"+f.name+"使我方全體本場無視嘲諷，優先鎖定未嘲諷敵人！");});
             battleState.fighters.filter(f=>f.name==="主席").forEach(f=>{teamOf(f).filter(a=>a.hp>0).forEach(a=>{a._spinalFluid=true;if(!a.permanentStatuses.includes("脊髓液"))a.permanentStatuses.push("脊髓液");});logMsg("  🧪【蒜味潤餅】我方全體獲得脊髓液！");});
             battleState.fighters.filter(f=>f.name==="化學家-傳奇耐殺王").forEach(executeChemistOpening);
             battleState.fighters.filter(f=>f.name==="華人媽媽").forEach(mom=>{const eligible=alive(teamOf(mom).filter(a=>a.id!==mom.id)).filter(a=>a.phy>5||a.mag>5);if(!eligible.length){logMsg("  👩【媽媽先幫你保管】沒有合格隊友。");return;}const target=randomAlive(eligible),stat=target.phy>5&&target.mag>5?(target.phy>=target.mag?"phy":"mag"):(target.phy>5?"phy":"mag"),amount=Math.min(3,Math.max(0,target[stat]));if(amount<=0)return;target[stat]-=amount;mom[stat]+=amount;target._combatBuffs=target._combatBuffs||[];target._combatBuffs.push({turns:4,reduction:0.40});mom._momReturn={targetId:target.id,stat,amount,releaseRound:5};logMsg("  👩【媽媽先幫你保管】"+mom.name+"替"+target.name+"保管"+amount+"點"+(stat==="phy"?"物攻":"魔攻")+"，隊友獲得4回合40%減傷。");});
@@ -1130,6 +1131,8 @@
             if(f.lives>1&&canActivateSkill(f,false)){f.lives--;f.hp=f.maxHp;f._deathResolved=false;logMsg(`  <span class="text-amber-400 font-bold">✨ ${f.displayName||f.name} 倒下後復活！剩餘生命: ${f.lives}</span>`);
                 if(hasSkillTrait(f,"twoLivesPresident")){f.phy*=2;f.formName="中華民國總統";f.displayName=f.name+"（中華民國總統形態）";enemiesOf(f).forEach(e=>addStatus(e,"disarm",1,99,f));logMsg(`  <span class="text-amber-300 font-bold">👑 ${f.name} 發動繼承的總統形態技能，物攻翻倍，敵方全體繳械！</span>`);}return false;}
             if(f._deathResolved)return true;
+            if(f.genericSkill==="我如果有涅槃你不就炸了嗎"&&!f._nirvanaUsed){f._nirvanaUsed=true;f.hp=Math.max(1,Math.ceil(f.maxHp*0.65));f.damageReduction=Math.min(0.75,(f.damageReduction||0)+0.10);f.damageBonus=Math.min(5,(f.damageBonus||0)+0.05);f._deathResolved=false;logMsg("  ✨【我如果有涅槃你不就炸了嗎】"+f.name+"首次真正陣亡後涅槃復活！生命恢復至65%，永久減傷+10%、增傷+5%。");return false;}
+            if(f.isStand){const owner=battleState.fighters.find(x=>x.id===f.ownerId);if(owner&&owner._standAliveId===f.id)delete owner._standAliveId;}
             if(f.name==="super idol"&&battleState._superIdolState&&!battleState._superIdolState.released){battleState._superIdolState.released=true;battleState._superIdolState.releasing=false;logMsg("  💧【現在全體保持乾燥】super idol 陣亡，傷害暫存效果中止，後續傷害恢復正常；已暫存數值不再結算。");}
             const lunaCanTransfer=hasSkillTrait(f,"lunaTransfer")&&canActivateSkill(f,false);
             f.hp=0;f._deathResolved=true;f.deathRound=battleState.round||1;ALL_STATUS_KEYS.forEach(k=>{if(f.statuses[k]!==undefined)f.statuses[k]=0;});
@@ -1276,6 +1279,7 @@
                 if(attacker.statuses.confidence>0)outgoingMultiplier*=2;
                 if(attacker.statuses.damageUp>0)outgoingMultiplier*=2;
                 if(attacker.statuses.damageDown>0)outgoingMultiplier*=0.85;
+                if(teamOf(attacker).some(a=>a.hp>0&&a._ignoreTauntForTeam)&&(defender.statuses.taunt||0)<=0)outgoingMultiplier*=2;
             }
             let defStat=(opts.trueDamage||opts.ignoreDefense)?0:(defender.statuses.shieldBreak>0?0:defender.def);
             let finalDmg=Math.max(1,Math.floor(rawDmg-defStat));
@@ -1286,6 +1290,9 @@
             if(Number.isFinite(opts.multiplier)&&opts.multiplier>0)finalDmg=Math.floor(finalDmg*opts.multiplier);
             let criticalHit=false;if(attacker&&(Number(attacker.critRate)||0)>0&&Math.random()<Math.min(1,Math.max(0,attacker.critRate))){criticalHit=true;const critMultiplier=(150+(Number(attacker.critDamageRate)||0))/100;finalDmg=Math.floor(finalDmg*critMultiplier);logMsg("  ✨ "+attacker.name+" 觸發爆擊！傷害倍率"+Math.round(critMultiplier*100)+"%。");}
             const temporaryReduction=(defender._combatBuffs||[]).reduce((n,b)=>n+(Number(b.reduction)||0),0),totalReduction=Math.min(0.75,Math.max(0,Number(defender.damageReduction)||0)+temporaryReduction);finalDmg=Math.max(1,Math.floor(finalDmg*Math.max(0,1-totalReduction)));
+            if((defender._antDamageHalveHits||0)>0){finalDmg=Math.max(1,Math.floor(finalDmg*0.5));defender._antDamageHalveHits--;logMsg("  🌿【散散心完該繼續打蟻后了】"+defender.name+"本次傷害減半，剩餘"+defender._antDamageHalveHits+"次。");}
+            if(defender.name==="陳羿岐"&&!opts.skipChenRedirect&&finalDmg>defender.hp){const blocker=randomAlive(teamOf(defender).filter(a=>a.id!==defender.id));if(blocker){logMsg("  🛡️【我也沒想法】"+defender.name+"將致命攻擊轉交給隊友"+blocker.name+"承受！");applyDamage(attacker,blocker,rawDmg,dmgType,battleState,{...opts,skipChenRedirect:true});return 0;}}
+            if(defender.name==="陳羿岐"&&!opts.skipChenRedirect){defender._chenRawDamageBuffer=(defender._chenRawDamageBuffer||0)+Math.max(0,Number(rawDmg)||0);while(defender._chenRawDamageBuffer>=200){defender._chenRawDamageBuffer-=200;defender.phy+=2;defender.def+=2;defender.spd+=1;defender.maxHp+=200;logMsg("  📈【我也沒想法】累積受到200點原始傷害，物攻+2、防禦+2、速度+1、最大生命+200（當前生命不變）。");}}
             if(attacker)attacker._lastDamageWasCritical=criticalHit&&finalDmg>0;
             if(Number.isFinite(opts.maxDamage)&&opts.maxDamage>=0)finalDmg=Math.min(finalDmg,opts.maxDamage);
             if(defender._petBonusHp>0){const absorbed=Math.min(defender._petBonusHp,finalDmg);defender._petBonusHp-=absorbed;finalDmg-=absorbed;if(absorbed>0)logMsg("  🐾【寵物額外生命】吸收"+absorbed+"點傷害，剩餘"+defender._petBonusHp+"。");if(finalDmg<=0){renderFighterCards();return 0;}}
@@ -1294,6 +1301,7 @@
             // 統計實際扣除的生命值，不把超過當前生命值的溢傷灌進輸出/承傷榜。
             const appliedDmg=Math.min(finalDmg,Math.max(0,defender.hp));
             defender.hp-=finalDmg;
+            if(defender.hp>0)triggerDreamSacrifice(defender);
             checkAllIn(defender,{fromLethal:defender.hp<=0});
             if(defender.name==="超粗健身熊"&&appliedDmg>0){const before=defender.damageReduction||0;defender.damageReduction=Math.min(0.40,before+0.05);if(defender.damageReduction>before)logMsg("  🐻【練它！】受到傷害後減傷提升至"+Math.round(defender.damageReduction*100)+"%（上限40%）。");}defender._totalDamageTaken=(defender._totalDamageTaken||0)+appliedDmg;
             if(appliedDmg>0&&defender.name==="你的好政敵"){const n=Math.floor(appliedDmg*0.10);if(n>0){defender.netizens=(defender.netizens||0)+n;logMsg("  🧌【看我還不在脆上出征你】受到傷害，網軍+"+n+"（累積"+defender.netizens+"）。");}}
@@ -1400,6 +1408,8 @@
 
             const aliveEnemies = enemies.filter(isTargetable);
             if (aliveEnemies.length === 0) return null;
+            const ignoresTaunt=allies.some(a=>a.hp>0&&a._ignoreTauntForTeam);
+            if(ignoresTaunt){const untaunted=aliveEnemies.filter(e=>(e.statuses.taunt||0)<=0);return randomAlive(untaunted.length?untaunted:aliveEnemies);}
 
             // 被施加嘲諷者優先攻擊施加者；施加者陣亡後才恢復一般選敵。
             if((attacker.statuses.taunt||0)>0&&attacker._tauntSourceId){
