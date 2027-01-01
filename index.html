@@ -436,7 +436,12 @@
             { name: "WD-40", role: "輔助", phy: 5, mag: 5, def: 5, spd: 5, skill: "萬能", trigger: "回合技/被動", desc: "每回合優先支援四項屬性總和最高的隊友：使其立即行動、將該隊友最高屬性加上自身對應屬性、恢復等同自身現有生命值的生命，並獲得2回合35%減傷；若任一隊友選票>1，自身選票+75。造成傷害時60%機率使下一次普攻改為隨機施放上述兩種效果", ctrl: "支援/治療/增益" },
             { name: "潘宥程", role: "控制", phy: 0, mag: 4, def: 10, spd: 6, skill: "我的收藏超乎你的想像", trigger: "回合技", desc: "每回合增加75點收藏值；收藏值超過100時扣除100，隨機標記一名敵方並施放收藏攻勢：對目標施加全部負面效果、造成300點傷害，防禦+6、速度-2", ctrl: "負面效果/控制" },
             { name: "黃翔恩", role: "輸出", phy: 10, mag: 0, def: 0, spd: 10, skill: "我抓你後排你不炸了嗎", trigger: "開局/被動", desc: "開局使我方全體本場無視嘲諷，優先攻擊未施加嘲諷的敵人；攻擊未嘲諷敵人時傷害翻倍", ctrl: "嘲諷免疫/增傷" },
-            { name: "陳羿岐", role: "坦克", phy: 8, mag: 2, def: 1, spd: 9, skill: "我也沒想法", trigger: "被動", desc: "每累積受到200點減傷前原始傷害，物攻+2、防禦+2、速度+1、最大生命+200（不額外回復當前生命）；隊友獲得治療時同步恢復75%實際治療量；受到會使生命低於0的致命攻擊時，改由隨機存活隊友承受該次攻擊，沒有隊友時才正常死亡", ctrl: "成長/治療連動/援護" }
+            { name: "陳羿岐", role: "坦克", phy: 8, mag: 2, def: 1, spd: 9, skill: "我也沒想法", trigger: "被動", desc: "每累積受到200點減傷前原始傷害，物攻+2、防禦+2、速度+1、最大生命+200（不額外回復當前生命）；隊友獲得治療時同步恢復75%實際治療量；受到會使生命低於0的致命攻擊時，改由隨機存活隊友承受該次攻擊，沒有隊友時才正常死亡", ctrl: "成長/治療連動/援護" },
+            { name: "傳奇貸款王", role: "輸出", phy: 8, mag: 9, def: 0, spd: 3, skill: "我將在此立下束縛", trigger: "回合技/被動", desc: "攜帶副技能「解」時，解的連擊再發動率提升至75%、每段傷害係數不衰減、連擊共7段，且每段另有1%機率直接擊倒隨機敵方一人；生命值≤1000時啟動延遲爆發，兩次自身行動後對場上所有角色各造成700點傷害，代價為自身防禦永久-2000（僅觸發一次）", ctrl: "連擊強化/全場傷害" },
+            { name: "你的無賴摯友", role: "輔助", phy: 8, mag: 8, def: 4, spd: 0, skill: "無賴遊戲", trigger: "被動", desc: "敵方角色行動時10%機率取消其本次行動，並使自身立即額外行動一次；自身行動時10%機率使很壯的路人立即額外行動一次，並使其爆擊率+20%", ctrl: "行動取消/額外行動" },
+            { name: "缺血的老大哥", role: "坦克", phy: 0, mag: 8, def: 10, spd: 2, skill: "總之就是特別能扛", trigger: "被動", desc: "永久減傷率+45%；每次造成傷害消耗200生命值，該次原始傷害+200；消耗後生命值≤1000且魔力>0時，魔力-1並恢復300生命值", ctrl: "高減傷/生命代價" },
+            { name: "星街彗星", role: "輸出", phy: 10, mag: 0, def: 5, spd: 5, skill: "順閃金斧頭", trigger: "被動", desc: "每次攻擊標記目標為街友，並使我方隨機隊友獲得星詠者；優先攻擊未標記敵人且攻擊無視防禦。街友使目標速度、攻擊各-2且受到傷害+50%；星詠者使持有者速度、攻擊各+2，並在星街彗星受擊時分攤傷害。每個街友或星詠者標記使星街彗星物攻+3、防禦+2、速度+2；星詠者累積4層後隊友每次攻擊追加20%普攻，街友累積4層後每次攻擊追加3次40%彈射傷害", ctrl: "標記/無視防禦/連攜" },
+            { name: "涼麵龍（麻將）", role: "輸出", phy: 9, mag: 9, def: 2, spd: 0, skill: "你最好不要被我胡到", trigger: "被動", desc: "每次攻擊後物攻、魔攻、防禦、速度各+1，爆擊率+30%、爆擊傷害+40%、閃避率+10%、減傷率+10%，並對目標相鄰敵人造成40%擴散傷害；每擊殺一名敵人，本局傷害永久提升75%", ctrl: "全屬成長/爆擊/擴散" }
         ];
 
         // 依角色表中「發動本身有機率門檻」的觸發描述列入；
@@ -543,7 +548,8 @@
             { name: "我覺得你需要健身", trigger: "主動", desc: "50%機率發動，使我方物攻最低的存活角色物攻+1" },
             { name: "孩子還小多吃點", trigger: "主動", desc: "50%機率發動，使我方防禦最低的存活角色防禦+1" },
             { name: "打到操作都變形了", trigger: "主動", desc: "55%機率發動，恢復已損失生命值的50%，物攻-1、防禦-1" },
-            { name: "散散心完該繼續打蟻后了", trigger: "主動", desc: "30%機率發動，物攻+3、防禦+4，接下來成功受到的三次傷害減半" }
+            { name: "散散心完該繼續打蟻后了", trigger: "主動", desc: "30%機率發動，物攻+3、防禦+4，接下來成功受到的三次傷害減半" },
+            { name: "把你掛機一小時", trigger: "主動", desc: "對敵方隨機單體造成236點傷害，監禁與繳械1回合；一回合後再使目標混亂與恐懼1回合" }
         ];
 
         // 依使用者指定的描述格式，自動統一技能分類。
@@ -1507,6 +1513,7 @@
             if((f._bombStacks||0)>0){f._bombStacks++;logMsg("  💣"+f.name+"的爆炸累積回合 "+f._bombStacks+"/4。");if(f._bombStacks>=4){const owner=battleState.fighters.find(x=>x.id===f._bombSourceId);const amount=f.maxHp*0.60+Math.max(0,f.spd)*15;f._bombStacks=0;dealRaw(owner&&owner.hp>0?owner:null,f,amount,"爆彈魔・炸彈爆炸",{trueDamage:true,skipRickTrigger:true});if(owner&&alive(enemiesOf(owner)).every(x=>(x._bombStacks||0)<=0))endGenthruHide(owner);}}
             triggerPassiveSkills("turn",f,f,{});
             if(f.hp<=0)return;
+            if(f._hangIdleDelayed&&(battleState.round||1)>=f._hangIdleDelayed.round){const source=battleState.fighters.find(x=>x.id===f._hangIdleDelayed.sourceId)||null;addStatus(f,"confusion",1,99,source);addStatus(f,"fear",1,99,source);delete f._hangIdleDelayed;logMsg("  🕒【把你掛機一小時】延遲效果生效，"+f.name+"混亂、恐懼1回合！");}
             if((f.statuses.imprisoned||0)>0){logMsg("  🔒 "+f.name+" 處於【監禁】，本回合普攻及所有技能均被封鎖！");return;}
             if((f._specialPrisonTurns||0)>0){logMsg("  🏫 "+f.name+" 處於特殊效果【坐牢】（"+(f._prisonLayers||1)+"層），本回合無法行動且不能增加屬性！");return;}
             if(f.formName==="地鳴巨人"){const t=getValidTarget(f,battleState);if(t)performBasicAttack(f,t,false,2);return;}
@@ -1892,6 +1899,14 @@
             const sourceName=f.replacedSkillSource||f.name;
             if(sourceName==="WD-40"){executeWD40Turn(f);return;}
             if(sourceName==="潘宥程"){executePanCollectionTurn(f);return;}
+            if(sourceName==="傳奇貸款王"){
+                if(f.hp<=1000&&!f._loanBlastStarted){f._loanBlastStarted=true;f._loanBlastCountdown=2;logMsg("  💸【我將在此立下束縛】生命值≤1000，兩次自身行動後引爆全場！");}
+                else if(f._loanBlastStarted&&!f._loanBlastResolved&&f._loanBlastCountdown>0){
+                    f._loanBlastCountdown--;
+                    if(f._loanBlastCountdown===0){f._loanBlastResolved=true;f.def-=2000;logMsg("  💸【我將在此立下束縛】防禦永久-2000，全場所有角色各受到700點傷害！");battleState.fighters.filter(x=>x.hp>0).slice().forEach(x=>dealRaw(f,x,700,"束縛・全場貸款傷害"));}
+                }
+                return;
+            }
             if(sourceName==="華人媽媽"&&f._momReturn&&battleState.round>=f._momReturn.releaseRound){const d=f._momReturn,t=battleState.fighters.find(x=>x.id===d.targetId),m=Math.random()<0.65?2:5;f[d.stat]=Math.max(0,f[d.stat]-d.amount);if(t)t[d.stat]+=d.amount*m;logMsg("  👩【媽媽先幫你保管】"+f.name+"將"+d.amount+"點"+(d.stat==="phy"?"物攻":"魔攻")+"以"+m+"倍返還"+(t?"給"+t.name:"（原隊友已離場）")+"，共返還"+(d.amount*m)+"點。");delete f._momReturn;}
             if(sourceName==="教育部部長"){if(Math.random()<0.60){const t=randomAlive(enemiesOf(f));if(t)applySpecialPrison(t,1,f);}return;}
             if(sourceName==="甘舒"){if(!f._bombHide&&Math.random()<0.75){f._bombHide=true;f._bombOldDodge=Number(f.dodgeRate)||0;f.dodgeRate=Math.max(f._bombOldDodge,0.40);alive(enemiesOf(f)).forEach(e=>{e._bombStacks=0;e._bombSourceId=f.id;});logMsg("  💣【炸彈捉迷藏】"+f.name+"進入隱藏狀態，閃避率提升至40%，敵方全體開始累積炸彈！");}return;}
@@ -2080,8 +2095,20 @@
             if(s==="半夜吃火鍋")heal(f,(f.mag+f.def)*10,"半夜吃火鍋");
             if(s==="直升飛機起飛囉"){const t=randomAlive(enemiesOf(f));if(t){addStatus(t,"burn",1,99,f);dealRaw(f,t,Math.max(0,f.phy)*15,"回合傷害");}}
             if(s==="解"){
-                let coefficient=12,extra=0;
-                while(extra<=4){const t=randomAlive(enemiesOf(f));if(!t)break;dealRaw(f,t,(Math.max(0,f.phy)+Math.max(0,f.mag))*coefficient,"解");if(extra===4||!genericSkillRoll(f,0.50))break;extra++;coefficient-=2;}
+                const owner=f.replacedSkillSource||f.name,enhanced=owner==="傳奇貸款王";
+                const maxHits=enhanced?7:5,repeatChance=enhanced?0.75:0.50;
+                let hits=0;
+                while(hits<maxHits){
+                    const t=randomAlive(enemiesOf(f));if(!t)break;
+                    if(enhanced&&Math.random()<0.01){const victim=randomAlive(enemiesOf(f));if(victim){defeatFighter(victim,"我將在此立下束縛・1%直接擊倒",true);logMsg("  💸【我將在此立下束縛】觸發1%直接擊倒："+victim.name+"！");}}
+                    else dealRaw(f,t,(Math.max(0,f.phy)+Math.max(0,f.mag))*12,"解");
+                    hits++;if(hits>=maxHits||!genericSkillRoll(f,repeatChance))break;
+                }
+                if(enhanced)logMsg("  💸【我將在此立下束縛】連擊共執行"+hits+"段（最高7段、每段係數不衰減）。");
+            }
+            if(s==="把你掛機一小時"){
+                const t=randomAlive(enemiesOf(f));
+                if(t){dealRaw(f,t,236,"把你掛機一小時");if(t.hp>0){addStatus(t,"imprisoned",1,99,f);addStatus(t,"disarm",1,99,f);t._hangIdleDelayed={round:(battleState.round||1)+1,sourceId:f.id};logMsg("  🕒【把你掛機一小時】"+t.name+"監禁、繳械1回合，下一回合將混亂與恐懼1回合。");}}
             }
         }
         function executeXieSkill(f){
