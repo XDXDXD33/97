@@ -72,8 +72,8 @@
                         <span class="text-xs text-slate-500">更新紀錄</span>
                     </div>
                     <article class="bg-slate-900/70 rounded-lg p-4 border border-amber-500/20">
-                        <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v2.1</span><span class="text-xs text-slate-500">修正Super Idol雙方傷害暫存顯示，調整電風扇觸發方式</span></div>
-                        <ul class="list-disc list-inside space-y-1 text-sm text-slate-300"><li>Super Idol的藍方與紅方原始傷害分開累積、分開比較，戰鬥卡同時顯示雙方暫存值。</li><li>電風扇改為持有者每次實際造成傷害後，永久增傷+7%、速度+1；不再於自身回合開始時觸發。</li></ul>
+                        <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v2.1</span><span class="text-xs text-slate-500">新增5名角色、1項通用技能與專屬戰鬥機制</span></div>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-slate-300"><li>新增傳奇貸款王、你的無賴摯友、缺血的老大哥、星街彗星、涼麵龍（麻將）。</li><li>新增通用技能「把你掛機一小時」，包含236點傷害、監禁／繳械與延遲混亂／恐懼。</li><li>實作「解」的傳奇貸款王專屬強化、低血量延遲全場攻擊、無賴插隊與路人支援、缺血老大哥生命代價、星街彗星標記連攜，以及涼麵龍成長與擴散。</li><li>保留Super Idol雙方分開暫存、電風扇造成實際傷害後永久增傷7%及速度+1的v2.0調整。</li></ul>
                     </article>
                     <article class="bg-slate-900/70 rounded-lg p-4 border border-amber-500/20">
                         <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v1.9</span><span class="text-xs text-slate-500">新增4名角色、9項通用技能與支援／援護機制</span></div>
@@ -338,7 +338,7 @@
             <div class="bg-slate-800 rounded-xl p-4 border border-slate-700 flex flex-wrap items-center justify-between gap-4">
                 <div class="flex space-x-2">
                     <button onclick="switchCodexSubTab('chars')" id="subnav-chars" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">角色圖鑑 (86)</button>
-                    <button onclick="switchCodexSubTab('skills')" id="subnav-skills" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-300">通用技能庫 (50)</button>
+                    <button onclick="switchCodexSubTab('skills')" id="subnav-skills" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-300">通用技能庫 (75)</button>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <select id="codex-role-filter" onchange="renderCodex()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200"><option value="">全部角色類型</option><option>輸出</option><option>輔助</option><option>坦克</option><option>回復</option><option>全能</option></select>
@@ -1790,8 +1790,8 @@
             }
             if(owner==="星街彗星"&&event==="afterAttack"&&actor===f&&target&&target.team!==f.team&&(context.damage||0)>0){
                 if(!target._streetMarked){target._streetMarked=true;target.phy=Math.max(0,target.phy-2);target.spd=Math.max(0,target.spd-2);f.phy+=3;f.def+=2;f.spd+=2;logMsg("  ☄️【順閃金斧頭】"+target.name+"獲得街友標記，物攻-2、速度-2、受到傷害+50%；星街彗星屬性提升！");}
-                const ally=randomAlive(teamOf(f));if(ally){ally._starSingerStacks=(ally._starSingerStacks||0)+1;ally.phy+=2;ally.spd+=2;f.phy+=3;f.def+=2;f.spd+=2;logMsg("  ✨【星詠者】"+ally.name+"獲得星詠者標記，物攻+2、速度+2；星街彗星屬性提升！");}
-                const singerCount=teamOf(f).reduce((n,x)=>n+(x._starSingerStacks||0),0),streetCount=enemiesOf(f).filter(x=>x._streetMarked).length;
+                const ally=randomAlive(teamOf(f).filter(a=>a.id!==f.id));if(ally){ally._starSingerStacks=(ally._starSingerStacks||0)+1;ally.phy+=2;ally.spd+=2;f.phy+=3;f.def+=2;f.spd+=2;logMsg("  ✨【星詠者】"+ally.name+"獲得星詠者標記，物攻+2、速度+2；星街彗星屬性提升！");}
+                const singerCount=teamOf(f).filter(x=>x.hp>0).reduce((n,x)=>n+(x._starSingerStacks||0),0),streetCount=enemiesOf(f).filter(x=>x.hp>0&&x._streetMarked).length;
                 if(singerCount>=4){teamOf(f).filter(x=>x.hp>0&&x.id!==f.id).forEach(a=>{dealRaw(a,target,Math.max(1,Math.max(a.phy,a.mag)*50*0.20),"星詠者・20%協同普攻");});}
                 if(streetCount>=4){for(let i=0;i<3;i++){const ricochet=randomAlive(enemiesOf(f).filter(e=>e.hp>0&&e.id!==target.id));if(ricochet)dealRaw(f,ricochet,Math.max(1,(context.damage||0)*0.40),"街友・40%彈射");}}
             }
