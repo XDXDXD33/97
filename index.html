@@ -1015,6 +1015,10 @@
             if(f._nirvanaUsed)badges.push('<span class="rounded border border-amber-500/50 bg-amber-950/60 px-1.5 py-0.5 text-[10px] text-amber-200">涅槃已使用</span>');
             if(f.name==="陳羿岐"&&(f._chenRawDamageBuffer||0)>0)badges.push(`<span class="rounded border border-orange-500/50 bg-orange-950/60 px-1.5 py-0.5 text-[10px] text-orange-200">原始傷害累積 ${f._chenRawDamageBuffer}/200</span>`);
             if(f._ignoreTauntForTeam)badges.push('<span class="rounded border border-sky-500/50 bg-sky-950/60 px-1.5 py-0.5 text-[10px] text-sky-200">無視嘲諷</span>');
+            if(f._streetMarked)badges.push('<span class="rounded border border-rose-500/50 bg-rose-950/60 px-1.5 py-0.5 text-[10px] text-rose-200">街友標記</span>');
+            if((f._starSingerStacks||0)>0)badges.push(`<span class="rounded border border-cyan-500/50 bg-cyan-950/60 px-1.5 py-0.5 text-[10px] text-cyan-200">星詠者 ${f._starSingerStacks}層</span>`);
+            if(f._loanBlastStarted&&!f._loanBlastResolved)badges.push(`<span class="rounded border border-amber-500/50 bg-amber-950/60 px-1.5 py-0.5 text-[10px] text-amber-200">全場束縛倒數：第${Math.max(0,(f._loanBlastRound||battleState.round)-battleState.round)}回合</span>`);
+            if(f._hangIdleDelayed)badges.push('<span class="rounded border border-purple-500/50 bg-purple-950/60 px-1.5 py-0.5 text-[10px] text-purple-200">延遲混亂／恐懼</span>');
             if((f._redStacks||0)>0)badges.push(`<span class="rounded border border-rose-500/50 bg-rose-950/60 px-1.5 py-0.5 text-[10px] text-rose-200">赫 ${f._redStacks}</span>`);
             return badges.length?badges.join(""):'<span class="text-[10px] text-slate-600">\u7121\u7279\u6b8a\u72c0\u614b</span>';
         }
@@ -1789,7 +1793,7 @@
                 if(ally){f._friendAllyExtraResolving=true;ally.critRate=(ally.critRate||0)+0.20;logMsg("  🎭【無賴遊戲】"+f.name+"召喚"+ally.name+"立即行動，爆擊率+20%！");try{executeFighterTurn(ally,"extra");}finally{f._friendAllyExtraResolving=false;}}
             }
             if(owner==="星街彗星"&&event==="afterAttack"&&actor===f&&target&&target.team!==f.team&&(context.damage||0)>0){
-                if(!target._streetMarked){target._streetMarked=true;target.phy=Math.max(0,target.phy-2);target.spd=Math.max(0,target.spd-2);f.phy+=3;f.def+=2;f.spd+=2;logMsg("  ☄️【順閃金斧頭】"+target.name+"獲得街友標記，物攻-2、速度-2、受到傷害+50%；星街彗星屬性提升！");}
+                if(target.hp>0&&!target._streetMarked){target._streetMarked=true;target.phy=Math.max(0,target.phy-2);target.spd=Math.max(0,target.spd-2);f.phy+=3;f.def+=2;f.spd+=2;logMsg("  ☄️【順閃金斧頭】"+target.name+"獲得街友標記，物攻-2、速度-2、受到傷害+50%；星街彗星屬性提升！");}
                 const ally=randomAlive(teamOf(f).filter(a=>a.id!==f.id));if(ally){ally._starSingerStacks=(ally._starSingerStacks||0)+1;ally.phy+=2;ally.spd+=2;f.phy+=3;f.def+=2;f.spd+=2;logMsg("  ✨【星詠者】"+ally.name+"獲得星詠者標記，物攻+2、速度+2；星街彗星屬性提升！");}
                 const singerCount=teamOf(f).filter(x=>x.hp>0).reduce((n,x)=>n+(x._starSingerStacks||0),0),streetCount=enemiesOf(f).filter(x=>x.hp>0&&x._streetMarked).length;
                 if(singerCount>=4){teamOf(f).filter(x=>x.hp>0&&x.id!==f.id).forEach(a=>{dealRaw(a,target,Math.max(1,Math.max(a.phy,a.mag)*50*0.20),"星詠者・20%協同普攻");});}
