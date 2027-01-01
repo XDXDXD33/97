@@ -1279,7 +1279,7 @@
                 if(attacker.hp<=1000&&attacker.mag>0){attacker.mag=Math.max(0,attacker.mag-1);heal(attacker,300,"總之就是特別能扛");}
             }
             const idolState=battleState._superIdolState;if(attacker&&idolState&&!idolState.released&&!idolState.releasing&&["alpha","beta"].includes(attacker.team)){idolState.totals[attacker.team]+=Math.max(0,Number(rawDmg)||0);logMsg("  💧【現在全體保持乾燥】"+attacker.name+"的"+Math.floor(rawDmg)+"點原始傷害被暫存。");return 0;}
-            if(!opts.skipHoshimachiShare&&(defender.replacedSkillSource||defender.name)==="星街彗星"&&attacker&&attacker.team!==defender.team){
+            if(!opts.skipHoshimachiShare&&(defender.replacedSkillSource||defender.name)==="星街彗星"&&(!attacker||attacker.team!==defender.team)){
                 const singers=teamOf(defender).filter(x=>x.hp>0&&(x._starSingerStacks||0)>0);
                 if(singers.length){const portion=rawDmg/singers.length;logMsg("  ✨【星詠者】"+defender.name+"受到的傷害由"+singers.map(x=>x.name).join("、")+"分攤！");let total=0;singers.forEach(x=>{total+=applyDamage(attacker,x,portion,dmgType,battleState,{...opts,skipHoshimachiShare:true});});return total;}
             }
@@ -1793,7 +1793,7 @@
                 const ally=randomAlive(teamOf(f).filter(a=>a.id!==f.id));if(ally){ally._starSingerStacks=(ally._starSingerStacks||0)+1;ally.phy+=2;ally.spd+=2;f.phy+=3;f.def+=2;f.spd+=2;logMsg("  ✨【星詠者】"+ally.name+"獲得星詠者標記，物攻+2、速度+2；星街彗星屬性提升！");}
                 const singerCount=teamOf(f).filter(x=>x.hp>0).reduce((n,x)=>n+(x._starSingerStacks||0),0),streetCount=enemiesOf(f).filter(x=>x.hp>0&&x._streetMarked).length;
                 if(singerCount>=4){teamOf(f).filter(x=>x.hp>0&&x.id!==f.id).forEach(a=>{dealRaw(a,target,Math.max(1,Math.max(a.phy,a.mag)*50*0.20),"星詠者・20%協同普攻");});}
-                if(streetCount>=4){for(let i=0;i<3;i++){const ricochet=randomAlive(enemiesOf(f).filter(e=>e.hp>0&&e.id!==target.id));if(ricochet)dealRaw(f,ricochet,Math.max(1,(context.damage||0)*0.40),"街友・40%彈射");}}
+                if(streetCount>=4){for(let i=0;i<3;i++){const ricochet=randomAlive(enemiesOf(f).filter(e=>e.hp>0&&e.id!==target.id));if(ricochet)dealRaw(f,ricochet,Math.max(1,Math.max(f.phy,f.mag)*50*0.40),"街友・40%彈射");}}
             }
             if(owner==="涼麵龍（麻將）"&&event==="afterAttack"&&actor===f&&target&&(context.damage||0)>0){
                 f.phy+=1;f.mag+=1;f.def+=1;f.spd+=1;f.critRate=(f.critRate||0)+0.30;f.critDamageRate=(f.critDamageRate||0)+40;f.dodgeRate=Math.min(0.75,(f.dodgeRate||0)+0.10);f.damageReduction=Math.min(0.75,(f.damageReduction||0)+0.10);
@@ -1934,10 +1934,9 @@
             if(sourceName==="WD-40"){executeWD40Turn(f);return;}
             if(sourceName==="潘宥程"){executePanCollectionTurn(f);return;}
             if(sourceName==="傳奇貸款王"){
-                if(f.hp<=1000&&!f._loanBlastStarted){f._loanBlastStarted=true;f._loanBlastCountdown=2;logMsg("  💸【我將在此立下束縛】生命值≤1000，兩次自身行動後引爆全場！");}
-                else if(f._loanBlastStarted&&!f._loanBlastResolved&&f._loanBlastCountdown>0){
-                    f._loanBlastCountdown--;
-                    if(f._loanBlastCountdown===0){f._loanBlastResolved=true;f.def-=2000;logMsg("  💸【我將在此立下束縛】防禦永久-2000，全場所有角色各受到700點傷害！");battleState.fighters.filter(x=>x.hp>0).slice().forEach(x=>dealRaw(f,x,700,"束縛・全場貸款傷害"));}
+                if(f.hp<=1000&&!f._loanBlastStarted){f._loanBlastStarted=true;f._loanBlastRound=(battleState.round||1)+2;logMsg("  💸【我將在此立下束縛】生命值≤1000，兩回合後引爆全場！");}
+                else if(f._loanBlastStarted&&!f._loanBlastResolved&&(battleState.round||1)>=f._loanBlastRound){
+                    f._loanBlastResolved=true;f.def-=2000;logMsg("  💸【我將在此立下束縛】防禦永久-2000，全場所有存活角色各受到700點傷害！");battleState.fighters.filter(x=>x.hp>0).slice().forEach(x=>dealRaw(f,x,700,"束縛・全場貸款傷害"));
                 }
                 return;
             }
@@ -2132,10 +2131,10 @@
                 const owner=f.replacedSkillSource||f.name,enhanced=owner==="傳奇貸款王";
                 const maxHits=enhanced?7:5,repeatChance=enhanced?0.75:0.50;
                 let hits=0;
+                if(enhanced&&Math.random()<0.01){const victim=randomAlive(enemiesOf(f));if(victim){defeatFighter(victim,"我將在此立下束縛・1%直接擊倒",true);logMsg("  💸【我將在此立下束縛】觸發1%直接擊倒："+victim.name+"！");}}
                 while(hits<maxHits){
                     const t=randomAlive(enemiesOf(f));if(!t)break;
-                    if(enhanced&&Math.random()<0.01){const victim=randomAlive(enemiesOf(f));if(victim){defeatFighter(victim,"我將在此立下束縛・1%直接擊倒",true);logMsg("  💸【我將在此立下束縛】觸發1%直接擊倒："+victim.name+"！");}}
-                    else dealRaw(f,t,(Math.max(0,f.phy)+Math.max(0,f.mag))*12,"解");
+                    dealRaw(f,t,(Math.max(0,f.phy)+Math.max(0,f.mag))*12,"解");
                     hits++;if(hits>=maxHits||!genericSkillRoll(f,repeatChance))break;
                 }
                 if(enhanced)logMsg("  💸【我將在此立下束縛】連擊共執行"+hits+"段（最高7段、每段係數不衰減）。");
