@@ -68,11 +68,11 @@
                 </div>
                 <div id="changelog-content" class="hidden px-4 pb-4 space-y-3">
                     <div class="flex items-center justify-between gap-3">
-                        <span class="text-xs font-bold rounded-full px-3 py-1 bg-amber-500/15 text-amber-300 border border-amber-500/30">目前版本 v2.0</span>
+                        <span class="text-xs font-bold rounded-full px-3 py-1 bg-amber-500/15 text-amber-300 border border-amber-500/30">目前版本 v2.1</span>
                         <span class="text-xs text-slate-500">更新紀錄</span>
                     </div>
                     <article class="bg-slate-900/70 rounded-lg p-4 border border-amber-500/20">
-                        <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v2.0</span><span class="text-xs text-slate-500">修正Super Idol雙方傷害暫存顯示，調整電風扇觸發方式</span></div>
+                        <div class="flex items-center gap-2 mb-2"><span class="text-amber-300 font-bold">v2.1</span><span class="text-xs text-slate-500">修正Super Idol雙方傷害暫存顯示，調整電風扇觸發方式</span></div>
                         <ul class="list-disc list-inside space-y-1 text-sm text-slate-300"><li>Super Idol的藍方與紅方原始傷害分開累積、分開比較，戰鬥卡同時顯示雙方暫存值。</li><li>電風扇改為持有者每次實際造成傷害後，永久增傷+7%、速度+1；不再於自身回合開始時觸發。</li></ul>
                     </article>
                     <article class="bg-slate-900/70 rounded-lg p-4 border border-amber-500/20">
@@ -337,7 +337,7 @@
         <div id="tab-codex" class="hidden space-y-6">
             <div class="bg-slate-800 rounded-xl p-4 border border-slate-700 flex flex-wrap items-center justify-between gap-4">
                 <div class="flex space-x-2">
-                    <button onclick="switchCodexSubTab('chars')" id="subnav-chars" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">角色圖鑑 (81)</button>
+                    <button onclick="switchCodexSubTab('chars')" id="subnav-chars" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">角色圖鑑 (86)</button>
                     <button onclick="switchCodexSubTab('skills')" id="subnav-skills" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-300">通用技能庫 (50)</button>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -900,7 +900,7 @@
             ["phy","mag","def","spd"].forEach(stat=>{let value=fighter[stat];Object.defineProperty(fighter,stat,{enumerable:true,configurable:true,get(){return value;},set(next){const old=value,parsed=Number(next)||0;if(fighter._specialPrisonTurns>0&&parsed>old)return;value=parsed;notifyTrackedStatChange(fighter,stat,old,value);}});});
             return fighter;
         }
-        function initializeSpecialFighterState(f){if(!f)return f;if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer"))f.statuses.taunt=999;if(f.name==="我是L"||f.genericSkill==="我是L"){f.pendingLethalImmune=true;f.usedLethalGuard=false;}if(f.name==="蚊子")f.dodgeRate=Math.min(0.75,(f.dodgeRate||0)+0.45);if(f.name==="很壯的路人")f.critRate=(f.critRate||0)+0.45;if(f.genericSkill==="大盾牌"){f.damageReduction=Math.min(0.75,(f.damageReduction||0)+0.15);f.def+=2;}return f;}
+        function initializeSpecialFighterState(f){if(!f)return f;if(f.name==="缺血的老大哥")f.damageReduction=Math.min(0.75,(f.damageReduction||0)+0.45);if(hasSkillTrait(f,"defenseShield")||hasSkillTrait(f,"lunaTransfer"))f.statuses.taunt=999;if(f.name==="我是L"||f.genericSkill==="我是L"){f.pendingLethalImmune=true;f.usedLethalGuard=false;}if(f.name==="蚊子")f.dodgeRate=Math.min(0.75,(f.dodgeRate||0)+0.45);if(f.name==="很壯的路人")f.critRate=(f.critRate||0)+0.45;if(f.genericSkill==="大盾牌"){f.damageReduction=Math.min(0.75,(f.damageReduction||0)+0.15);f.def+=2;}return f;}
         function createBabySummon(owner){return {id:owner.id+"_baby",name:"寶寶",displayName:"寶寶",team:owner.team,hp:100,maxHp:100,phy:25,mag:0,def:0,spd:100,role:"支援單位",isSummon:true,isBaby:true,ownerId:owner.id,genericSkill:"無額外通用技能",intrinsicSkill:"特殊普攻",intrinsicDesc:"物攻×10特殊普攻",lives:1,roundsInBattle:0,_deathResolved:false,_totalDamageDealt:0,_totalDamageTaken:0,baseDamageMult:1,damageBonus:0,damageReduction:0,critRate:0,critDamageRate:0,dodgeRate:0,skillRateBonus:0,votes:0,permanentStatuses:[],_combatBuffs:[],_timedSpeedBuffs:[],_timedDamageBuffs:[],_trainDamageBuffs:[],statuses:{burn:0,imprisoned:0,fear:0,weakness:0,disarm:0,silence:0,taunt:0,shieldBreak:0,confidence:0,confusion:0,fatigue:0,damageDown:0,damageUp:0,speedDown:0}};}
         function applyPetCommunicatorProtection(team){
             const communicators=(team==="alpha"?battleState.alpha:battleState.beta).filter(x=>x.hp>0&&x.name==="寵物溝通師");
@@ -1272,7 +1272,17 @@
         function resolvePendingTeamHeal(teamKey,state){const team=teamKey==="alpha"?state.alpha:state.beta;const owner=team.find(a=>a.hp>0&&a.genericSkill==="你別死啊！"&&a._teamHealPending);if(!owner||!team.some(a=>a.hp>0&&a.hp<a.maxHp*0.5))return false;owner._teamHealPending=false;logMsg("  💚【你別死啊！】待命條件達成，全隊恢復45%最大生命值！");team.filter(a=>a.hp>0).forEach(a=>heal(a,a.maxHp*0.45,"你別死啊！"));return true;}
         function applyDamage(attacker,defender,rawDmg,dmgType,battleState,opts={}){
             if(!defender||defender.hp<=0||!(rawDmg>0))return 0;
+            if(attacker&&(attacker.replacedSkillSource||attacker.name)==="缺血的老大哥"){
+                attacker.hp-=200;rawDmg+=200;
+                logMsg("  🩸【總之就是特別能扛】消耗200生命，這次攻擊傷害+200。");
+                if(attacker.hp<=0){defeatFighter(attacker,"總之就是特別能扛・生命代價",true);if(attacker.hp<=0)return 0;}
+                if(attacker.hp<=1000&&attacker.mag>0){attacker.mag=Math.max(0,attacker.mag-1);heal(attacker,300,"總之就是特別能扛");}
+            }
             const idolState=battleState._superIdolState;if(attacker&&idolState&&!idolState.released&&!idolState.releasing&&["alpha","beta"].includes(attacker.team)){idolState.totals[attacker.team]+=Math.max(0,Number(rawDmg)||0);logMsg("  💧【現在全體保持乾燥】"+attacker.name+"的"+Math.floor(rawDmg)+"點原始傷害被暫存。");return 0;}
+            if(!opts.skipHoshimachiShare&&(defender.replacedSkillSource||defender.name)==="星街彗星"&&attacker&&attacker.team!==defender.team){
+                const singers=teamOf(defender).filter(x=>x.hp>0&&(x._starSingerStacks||0)>0);
+                if(singers.length){const portion=rawDmg/singers.length;logMsg("  ✨【星詠者】"+defender.name+"受到的傷害由"+singers.map(x=>x.name).join("、")+"分攤！");let total=0;singers.forEach(x=>{total+=applyDamage(attacker,x,portion,dmgType,battleState,{...opts,skipHoshimachiShare:true});});return total;}
+            }
             if(!opts.skipClassmateRedirect&&attacker&&attacker.team!==defender.team&&rawDmg>150){const protector=(defender.team==="alpha"?battleState.alpha:battleState.beta).find(x=>x.hp>0&&x.name==="你的好同學"&&x.id!==defender.id);if(protector&&Math.random()<0.80){logMsg("  🛡️【別打他，打我】"+protector.name+"替"+defender.name+"承受攻擊！");const dealt=applyDamage(attacker,protector,rawDmg,dmgType,battleState,{...opts,skipClassmateRedirect:true});if(attacker&&attacker.hp>0&&Math.random()<0.45){const healed=heal(attacker,Math.max(0,attacker.def)*10,"別打他，打我");if(healed>0)logMsg("  💚【別打他，打我】治療攻擊者"+healed+"點生命。");}return dealt;}}
             if(attacker&&attacker.team!==defender.team&&defender.name==="蔣萬安"&&defender.permanentStatuses?.includes("你的市長")){const gained=(1+Math.floor(Math.random()*7))*5;defender.votes=(defender.votes||0)+gained;logMsg("  🗳️【你的市長】觸發！蔣萬安獲得 "+gained+" 張選票，目前 "+defender.votes+" 張。");}
             if(!opts.skipRickTrigger){const promoters=[attacker,defender].filter((x,i,a)=>x&&x._rickPromoter&&a.indexOf(x)===i);promoters.forEach(promoter=>{const rick=(promoter.team==="alpha"?battleState.alpha:battleState.beta).find(x=>x.hp>0&&x.name==="Rick Astley");const enemy=promoter===attacker?defender:attacker;if(rick&&enemy&&enemy.hp>0&&enemy.team!==rick.team)dealRaw(rick,enemy,Math.max(0,rick.mag)*15,"Never gonna give you up・瑞克搖反擊",{skipRickTrigger:true});});if(defender.hp<=0)return 0;}
@@ -1302,7 +1312,7 @@
                 if(attacker.statuses.damageDown>0)outgoingMultiplier*=0.85;
                 if(teamOf(attacker).some(a=>a.hp>0&&a._ignoreTauntForTeam)&&(defender.statuses.taunt||0)<=0)outgoingMultiplier*=2;
             }
-            let defStat=(opts.trueDamage||opts.ignoreDefense)?0:(defender.statuses.shieldBreak>0?0:defender.def);
+            let defStat=(opts.trueDamage||opts.ignoreDefense||(attacker&&(attacker.replacedSkillSource||attacker.name)==="星街彗星"))?0:(defender.statuses.shieldBreak>0?0:defender.def);
             let finalDmg=Math.max(1,Math.floor(rawDmg-defStat));
             if(attacker)finalDmg=Math.max(1,Math.floor(finalDmg*outgoingMultiplier));
             if(finalDmg<=0)return 0;
@@ -1320,8 +1330,10 @@
             if(defender._nameDaoReady&&(battleState.round||1)<=defender._nameDaoExpiresRound&&finalDmg>=defender.hp){defender._nameDaoReady=false;defender.spd+=3;defender.damageBonus=Math.min(5,(defender.damageBonus||0)+0.15);logMsg("  ⚔️【名刀司命】"+defender.name+"免除致命傷害，速度+3、增傷+15%！");renderFighterCards();return 0;}
             if(defender.pendingLethalImmune&&canActivateSkill(defender,false)&&finalDmg>=defender.hp){defender.pendingLethalImmune=false;defender.usedLethalGuard=true;if(defender.pendingLethalFullHeal)defender.hp=defender.maxHp;defender.pendingLethalFullHeal=false;return 0;}
             // 統計實際扣除的生命值，不把超過當前生命值的溢傷灌進輸出/承傷榜。
+            if(defender._streetMarked)finalDmg=Math.floor(finalDmg*1.5);
             const appliedDmg=Math.min(finalDmg,Math.max(0,defender.hp));
             defender.hp-=finalDmg;
+            if(defender.hp<=0&&attacker&&(attacker.replacedSkillSource||attacker.name)==="涼麵龍（麻將）"&&!defender._liangNoodleKillCounted){defender._liangNoodleKillCounted=true;attacker.damageBonus=Math.min(5,(attacker.damageBonus||0)+0.75);logMsg("  🀄【你最好不要被我胡到】擊倒"+defender.name+"，本局傷害永久+75%！");}
             if(defender.hp>0)triggerDreamSacrifice(defender);
             checkAllIn(defender,{fromLethal:defender.hp<=0});
             if(defender.name==="超粗健身熊"&&appliedDmg>0){const before=defender.damageReduction||0;defender.damageReduction=Math.min(0.40,before+0.05);if(defender.damageReduction>before)logMsg("  🐻【練它！】受到傷害後減傷提升至"+Math.round(defender.damageReduction*100)+"%（上限40%）。");}defender._totalDamageTaken=(defender._totalDamageTaken||0)+appliedDmg;
@@ -1427,7 +1439,8 @@
                 }
             }
 
-            const aliveEnemies = enemies.filter(isTargetable);
+            let aliveEnemies = enemies.filter(isTargetable);
+            if((attacker.replacedSkillSource||attacker.name)==="星街彗星"){const unmarked=aliveEnemies.filter(e=>!e._streetMarked);if(unmarked.length)aliveEnemies=unmarked;}
             if (aliveEnemies.length === 0) return null;
             const ignoresTaunt=allies.some(a=>a.hp>0&&a._ignoreTauntForTeam);
             if(ignoresTaunt){const untaunted=aliveEnemies.filter(e=>(e.statuses.taunt||0)<=0);return randomAlive(untaunted.length?untaunted:aliveEnemies);}
@@ -1513,6 +1526,7 @@
             if((f._bombStacks||0)>0){f._bombStacks++;logMsg("  💣"+f.name+"的爆炸累積回合 "+f._bombStacks+"/4。");if(f._bombStacks>=4){const owner=battleState.fighters.find(x=>x.id===f._bombSourceId);const amount=f.maxHp*0.60+Math.max(0,f.spd)*15;f._bombStacks=0;dealRaw(owner&&owner.hp>0?owner:null,f,amount,"爆彈魔・炸彈爆炸",{trueDamage:true,skipRickTrigger:true});if(owner&&alive(enemiesOf(owner)).every(x=>(x._bombStacks||0)<=0))endGenthruHide(owner);}}
             triggerPassiveSkills("turn",f,f,{});
             if(f.hp<=0)return;
+            if(f._skipCurrentAction){f._skipCurrentAction=false;logMsg("  🎭【無賴遊戲】"+f.name+"的本次行動被取消！");return;}
             if(f._hangIdleDelayed&&(battleState.round||1)>=f._hangIdleDelayed.round){const source=battleState.fighters.find(x=>x.id===f._hangIdleDelayed.sourceId)||null;addStatus(f,"confusion",1,99,source);addStatus(f,"fear",1,99,source);delete f._hangIdleDelayed;logMsg("  🕒【把你掛機一小時】延遲效果生效，"+f.name+"混亂、恐懼1回合！");}
             if((f.statuses.imprisoned||0)>0){logMsg("  🔒 "+f.name+" 處於【監禁】，本回合普攻及所有技能均被封鎖！");return;}
             if((f._specialPrisonTurns||0)>0){logMsg("  🏫 "+f.name+" 處於特殊效果【坐牢】（"+(f._prisonLayers||1)+"層），本回合無法行動且不能增加屬性！");return;}
@@ -1767,6 +1781,26 @@
         function executeIntrinsicPassive(f,event,actor,target,context={}){
             if(!f||f.hp<=0)return;
             const owner=f.replacedSkillSource||f.name;
+            if(owner==="你的無賴摯友"&&event==="turn"&&actor&&actor.team!==f.team&&!f._friendInterruptResolving&&Math.random()<0.10){
+                actor._skipCurrentAction=true;f._friendInterruptResolving=true;logMsg("  🎭【無賴遊戲】"+f.name+"取消"+actor.name+"的行動，自己立即插隊！");try{executeFighterTurn(f,"extra");}finally{f._friendInterruptResolving=false;}
+            }
+            if(owner==="你的無賴摯友"&&event==="turn"&&actor===f&&!f._friendAllyExtraResolving&&Math.random()<0.10){
+                const ally=teamOf(f).find(x=>x.hp>0&&x.name==="很壯的路人");
+                if(ally){f._friendAllyExtraResolving=true;ally.critRate=(ally.critRate||0)+0.20;logMsg("  🎭【無賴遊戲】"+f.name+"召喚"+ally.name+"立即行動，爆擊率+20%！");try{executeFighterTurn(ally,"extra");}finally{f._friendAllyExtraResolving=false;}}
+            }
+            if(owner==="星街彗星"&&event==="afterAttack"&&actor===f&&target&&target.team!==f.team&&(context.damage||0)>0){
+                if(!target._streetMarked){target._streetMarked=true;target.phy=Math.max(0,target.phy-2);target.spd=Math.max(0,target.spd-2);f.phy+=3;f.def+=2;f.spd+=2;logMsg("  ☄️【順閃金斧頭】"+target.name+"獲得街友標記，物攻-2、速度-2、受到傷害+50%；星街彗星屬性提升！");}
+                const ally=randomAlive(teamOf(f));if(ally){ally._starSingerStacks=(ally._starSingerStacks||0)+1;ally.phy+=2;ally.spd+=2;f.phy+=3;f.def+=2;f.spd+=2;logMsg("  ✨【星詠者】"+ally.name+"獲得星詠者標記，物攻+2、速度+2；星街彗星屬性提升！");}
+                const singerCount=teamOf(f).reduce((n,x)=>n+(x._starSingerStacks||0),0),streetCount=enemiesOf(f).filter(x=>x._streetMarked).length;
+                if(singerCount>=4){teamOf(f).filter(x=>x.hp>0&&x.id!==f.id).forEach(a=>{dealRaw(a,target,Math.max(1,Math.max(a.phy,a.mag)*50*0.20),"星詠者・20%協同普攻");});}
+                if(streetCount>=4){for(let i=0;i<3;i++){const ricochet=randomAlive(enemiesOf(f).filter(e=>e.hp>0&&e.id!==target.id));if(ricochet)dealRaw(f,ricochet,Math.max(1,(context.damage||0)*0.40),"街友・40%彈射");}}
+            }
+            if(owner==="涼麵龍（麻將）"&&event==="afterAttack"&&actor===f&&target&&(context.damage||0)>0){
+                f.phy+=1;f.mag+=1;f.def+=1;f.spd+=1;f.critRate=(f.critRate||0)+0.30;f.critDamageRate=(f.critDamageRate||0)+40;f.dodgeRate=Math.min(0.75,(f.dodgeRate||0)+0.10);f.damageReduction=Math.min(0.75,(f.damageReduction||0)+0.10);
+                const foes=enemiesOf(f),idx=foes.indexOf(target),adjacent=[foes[idx-1],foes[idx+1]].filter(x=>x&&x.hp>0);
+                adjacent.forEach(x=>dealRaw(f,x,Math.max(1,Math.max(f.phy,f.mag)*50*0.40),"你最好不要被我胡到・相鄰擴散"));
+                logMsg("  🀄【你最好不要被我胡到】攻擊後全屬性+1、爆率+30%、爆傷+40%、閃避+10%、減傷+10%，並擴散至相鄰敵人！");
+            }
             if(f.genericSkill==="嗜血"&&event==="dealtDamage"&&actor===f&&(context.damage||0)>0){const rate=Math.max(0,Number(f.phy)||0)*0.03+0.35;heal(f,Math.floor(context.damage*rate),"嗜血");}
             if(owner==="WD-40"&&event==="dealtDamage"&&actor===f&&(context.damage||0)>0&&Math.random()<0.60){f._wd40NextAttack=true;logMsg("  🛠️【萬能】WD-40造成傷害，60%判定成功：下一次普攻將轉為兩種隨機支援效果！");}
             if(owner==="陳羿岐"&&event==="healed"&&target&&target!==f&&target.team===f.team&&(context.healing||0)>0){const amount=Math.floor(context.healing*0.75);if(amount>0)heal(f,amount,"我也沒想法・治療同步");}
