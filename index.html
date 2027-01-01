@@ -2057,6 +2057,11 @@
                     if(genericSkillRoll(f,0.65)){teamOf(f).filter(a=>a.hp>0).forEach(a=>{a.statuses.burn=0;a._burnSourcePower=0;});const t=randomAlive(enemiesOf(f));if(t){t.spd=Math.max(0,t.spd-2);logMsg("  💦【噴水】解除我方全體焚燒，並使"+t.name+"速度-2。");}}break;
                 case "Royal Straight Flush（皇家同花順）": if(genericSkillRoll(f,0.25))enemiesOf(f).filter(x=>x.hp>0).forEach(e=>dealRaw(f,e,Math.max(0,f.phy)*15,"Royal Straight Flush")); break;
                 case "孤注一擲": if(genericSkillRoll(f,0.45)){const cost=Math.floor(f.maxHp*0.08);f.hp-=cost;if(f.hp<=0){defeatFighter(f,"孤注一擲・生命代價",true);break;}const xie=teamOf(f).find(a=>a.name==="謝羿捷");if(xie)xie.reroll=true;logMsg("  🎲 "+f.name+" 扣除最大生命值8%（"+cost+"），謝羿捷獲得重新抽取能力！");} break;
+                case "把你掛機一小時": {
+                    const t=target&&target.hp>0?target:randomAlive(enemiesOf(f));
+                    if(t){dealRaw(f,t,236,"把你掛機一小時");if(t.hp>0){addStatus(t,"imprisoned",1,99,f);addStatus(t,"disarm",1,99,f);t._hangIdleDelayed={round:(battleState.round||1)+1,sourceId:f.id};logMsg("  🕒【把你掛機一小時】"+t.name+"監禁、繳械1回合，下一回合將混亂與恐懼1回合。");}}
+                    break;
+                }
                 default:
                     // Other generic skills are driven by passive/chase/round handlers.
                     break;
@@ -2138,10 +2143,6 @@
                     hits++;if(hits>=maxHits||!genericSkillRoll(f,repeatChance))break;
                 }
                 if(enhanced)logMsg("  💸【我將在此立下束縛】連擊共執行"+hits+"段（最高7段、每段係數不衰減）。");
-            }
-            if(s==="把你掛機一小時"){
-                const t=randomAlive(enemiesOf(f));
-                if(t){dealRaw(f,t,236,"把你掛機一小時");if(t.hp>0){addStatus(t,"imprisoned",1,99,f);addStatus(t,"disarm",1,99,f);t._hangIdleDelayed={round:(battleState.round||1)+1,sourceId:f.id};logMsg("  🕒【把你掛機一小時】"+t.name+"監禁、繳械1回合，下一回合將混亂與恐懼1回合。");}}
             }
         }
         function executeXieSkill(f){
